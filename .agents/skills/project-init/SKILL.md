@@ -78,6 +78,7 @@ description: "Use when a project is first created from this template and needs i
 - 技术栈是否已定？如果已定，是什么？如果未定，是否希望本技能只留 `TODO`？
 - 测试要求：只做单测，还是需要集成 / 端到端 / 性能 / 安全？
 - 文档语言：中文 / 英文 / 双语？
+- 是否需要英文 README（`README_en.md`）？中文单语项目可删除，避免长期维护两份。
 - 版本起点：`0.1.0` 还是 `1.0.0`？
 - 版本号的单一来源放在哪里？（如 `VERSION` 文件、`package.json`、`pyproject.toml`、其他）
 - 默认分支名：`main` 还是其他？
@@ -92,8 +93,10 @@ description: "Use when a project is first created from this template and needs i
 | 文件 | 动作 | 依据 |
 |---|---|---|
 | `AGENTS.md` | 填 ① 项目理解；按实际产物改 ② 文档表 | 访谈结果 |
-| `README.md` / `README_en.md` | 填项目名、定位、简介、快速开始；删除中文「使用本模板」与英文「Using This Template」两节 | 访谈结果 |
+| `README.md` | 填项目名、定位、简介、快速开始；删除模板说明横幅与「使用本模板」一节 | 访谈结果 |
+| `README_en.md` | 填英文镜像；不需要则删除 | 是否需要英文镜像 |
 | `CHANGELOG.md` | 填初始版本号与日期 | 版本起点 |
+| `.template-version` | 读取版本写入 CHANGELOG 初始条目，然后删除 | 模板版本溯源 |
 | `LICENSE` | 填年份与版权人；模板自带版权人时改为项目版权人 | 访谈结果 |
 | `doc/system-design/01-数据字典.csv` | 保留 / 删除 | 是否有持久化数据或结构化对象 |
 | `doc/system-design/02-页面设计.md` | 保留 / 改名 / 合并 / 删除 | 是否有 UI 或交互面 |
@@ -121,17 +124,17 @@ description: "Use when a project is first created from this template and needs i
 
 按已确认的方案改文件：
 
-1. 替换所有 `{{...}}` 占位符；删除 `project-init` 注释。注意：`.github/workflows/` 里的 `${{ ... }}` 是 GitHub Actions 表达式，不是模板占位符，不要替换。
+1. 替换所有 `{{...}}` 占位符；确实未知的值写成 `TODO:`，不保留 `{{...}}`（否则阶段 4 的占位符检查会失败）。删除 `project-init` 注释。注意：`.github/workflows/` 里的 `${{ ... }}` 是 GitHub Actions 表达式，不是模板占位符，不要替换。
 2. 填写 `AGENTS.md` ①，控制在 5–10 行，不写成需求文档。
 3. 更新 `AGENTS.md` ② 的文档表：只列实际存在的产物；删除的不要留。
-4. 填写 README / README_en 的项目名、定位、简介、快速开始；删除中文「使用本模板」与英文「Using This Template」两节。
-5. 填 `CHANGELOG.md` 的初始版本与日期；`LICENSE` 的年份与版权人。模板自带版权人（如 `Copyright (c) 2026 SpeakingBottle`）时，改为项目版权人，不保留模板作者。如果版本号单一来源是尚不存在的文件（如 `VERSION`），创建它并写入初始版本号。
+4. 填写 README / README_en 的项目名、定位、简介、快速开始；删除顶部的模板说明横幅（以 `> **模板仓库**` / `> **Template repository**` 开头的块）、中文「使用本模板」与英文「Using This Template」两节。若用户不要英文镜像，删除 `README_en.md`，并从 README 的目录树移除对应引用。
+5. 填 `CHANGELOG.md` 的初始版本与日期；`LICENSE` 的年份与版权人。模板自带版权人（如 `Copyright (c) 2026 SpeakingBottle`）时，改为项目版权人，不保留模板作者。如果版本号单一来源是尚不存在的文件（如 `VERSION`），创建它并写入初始版本号。如果根目录存在 `.template-version`，读取其中的版本号，在初始版本条目下补一行「基于 [project-template](https://github.com/SpeakingBottle/project-template) v<版本号> 初始化。」，然后删除 `.template-version`。
 6. 按方案处理四份设计模板：
    - 保留的：删掉顶部「本文件是默认模板」说明，换成项目口径；
    - 改名的：同步改所有引用；
    - 合并的：保留一个主文件，删除另一个；
    - 删除的：从文档表与 README 中移除引用。
-7. 填 `project-development.md` 与 `testing-strategy.md` 的已知部分；未知处统一写 `TODO:`，不要编造。
+7. 填 `project-development.md` 与 `testing-strategy.md` 的已知部分；未知处统一写 `TODO:`，不要编造。`testing-strategy.md` 里的 `{{..._COMMAND}}` 占位符必须替换为实际命令或 `TODO:`，不保留占位符。
 8. 按技术栈追加 `.gitignore`；能确定构建/测试命令就填 CI，不能确定就保留 `TODO` 与故意失败。
 9. 删除不再需要的 `.gitkeep`。
 10. 如果文档语言不是中文，同步修改 `AGENTS.md` ③ 的交流语言，并把保留的模板标题与说明翻成对应语言；不要中英文混写同一份文档。
@@ -148,27 +151,37 @@ description: "Use when a project is first created from this template and needs i
 逐项检查并报告：
 
 ```bash
-# 1. 占位符应归零
-grep -R -n -E '\{\{[A-Z][A-Z0-9_]*\}\}' AGENTS.md README.md README_en.md CHANGELOG.md LICENSE doc .agents
+# 1. 占位符应归零（README_en 若已删除则不检查）
+targets="AGENTS.md README.md CHANGELOG.md LICENSE doc .agents"
+[ -f README_en.md ] && targets="$targets README_en.md"
+grep -R -n -E '\{\{[A-Z][A-Z0-9_]*\}\}' $targets
 
-# 2. 版本演进标注检查
+# 2. 版本演进标注、文档表格与钩子自测
 python .agents/hooks/check_version_annotations.py .
+python .agents/hooks/check_doc_tables.py .
+python .agents/hooks/test_check_version_annotations.py
 
 # 3. 根文件与目录
-test -f AGENTS.md && test -f README.md && test -f README_en.md
+test -f AGENTS.md && test -f README.md
 test -f CHANGELOG.md && test -f LICENSE
+test -f .editorconfig
 test -d doc/system-design && test -d doc/system-develop && test -d doc/history-version
+test ! -f .template-version
 
 # 4. 初始化残留（技能自身除外；此时应无输出）
-grep -R -n 'project-init' AGENTS.md README.md README_en.md CHANGELOG.md doc .agents --exclude-dir=project-init
+grep -R -n 'project-init' AGENTS.md README.md CHANGELOG.md doc .agents --exclude-dir=project-init
+[ -f README_en.md ] && grep -n 'project-init' README_en.md || true
 ```
 
 另外人工核对：
 
 - [ ] `AGENTS.md` ② 的文档表与实际文件一致。
-- [ ] README 与 README_en 的章节结构一一对应。
+- [ ] README 与 README_en 的章节结构一一对应；若删除 README_en，README 目录树已移除引用。
+- [ ] README 顶部没有模板说明横幅。
 - [ ] 四份设计产物中，保留的与删除的都有明确依据。
 - [ ] `.agents/skills/system-design/SKILL.md` 的产物表、写入路径与目录树已同步为实际文件名。
+- [ ] `.template-version` 已删除，`CHANGELOG.md` 初始条目含模板版本。
+- [ ] `doc/system-design/*.csv` 每行列数与表头一致。
 - [ ] `LICENSE` 的版权人与项目一致，不是模板作者。
 - [ ] 全仓没有 `project-init` 残留引用（技能自身除外）。
 - [ ] 剩余 `TODO` 都是有意保留，并在汇报里列出。
@@ -192,7 +205,9 @@ grep -R -n 'project-init' AGENTS.md README.md README_en.md CHANGELOG.md doc .age
 3. 检查是否还有 `project-init` 的残留引用：
 
    ```bash
-   grep -R "project-init" -n AGENTS.md README.md README_en.md doc .agents 2>/dev/null
+   targets="AGENTS.md README.md doc .agents"
+   [ -f README_en.md ] && targets="$targets README_en.md"
+   grep -R "project-init" -n $targets 2>/dev/null
    ```
 
    如果 README 的「使用本模板」/「Using This Template」已删除、`AGENTS.md` 没有点名该技能，应当无输出。

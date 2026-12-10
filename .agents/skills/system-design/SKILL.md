@@ -52,6 +52,8 @@ description: "Use when a project needs requirements analysis and design artifact
 
 ## 阶段 1：数据字典
 
+> 阶段 0 判定本产物不适用时，跳过本节，不创建空文件。
+
 **目标**：把核心对象、字段、约束写成可直接落地的表。
 
 1. 先列对象清单（表、实体、消息、配置组），让用户确认不遗漏、不多余。
@@ -78,6 +80,8 @@ description: "Use when a project needs requirements analysis and design artifact
 
 ## 阶段 2：页面 / 交互设计
 
+> 阶段 0 判定本产物不适用时，跳过本节，不创建空文件。
+
 **目标**：让用户看懂入口、层级、跳转与每个界面的操作。
 
 1. 列出页面 / 界面 / 命令清单，确定英文名（PascalCase 或项目约定）。
@@ -98,6 +102,8 @@ description: "Use when a project needs requirements analysis and design artifact
 - Markdown 表格逐块检查未转义竖线数一致；单元格内行内代码里的竖线要转义。
 
 ## 阶段 3：业务流程 / 功能设计
+
+> 阶段 0 判定本产物不适用时，跳过本节，不创建空文件。
 
 **目标**：把「谁在什么条件下做什么、状态怎么变」写清。
 

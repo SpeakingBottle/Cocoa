@@ -1,3 +1,5 @@
+> **Template repository**: click "Use this template" to create a new project, then run `project-init`. Initialization removes this note.
+
 <h1 align="center">{{PROJECT_NAME}}</h1>
 
 <p align="center">{{ONE_LINE_POSITIONING}}</p>
@@ -8,7 +10,7 @@
 
 ## Quick Start
 
-> The commands below are filled in during project initialization. Keep the placeholders while the stack is undecided.
+> The commands below are filled in during project initialization. When the stack is undecided, write `TODO:` instead of keeping placeholders.
 
 ```bash
 # Install dependencies
@@ -28,11 +30,12 @@
 ├── .agents/
 │   ├── hooks/                 Repository hygiene hooks
 │   └── skills/                Agent skills
-├── .github/workflows/         CI
+├── .github/                   CI and PR template
 ├── doc/
 │   ├── system-design/         Design documents (authoritative source)
 │   ├── system-develop/        Engineering docs (mechanisms, testing, regression, tech debt)
 │   └── history-version/       Archived version documents
+├── .editorconfig              Shared editor settings
 ├── AGENTS.md                  Agent working guide
 ├── CHANGELOG.md               Version history
 └── README.md / README_en.md   Project documentation

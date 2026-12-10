@@ -1,3 +1,5 @@
+> **模板仓库**：点击 “Use this template” 创建新项目，再运行 `project-init` 完成初始化。初始化会删除本说明。
+
 <h1 align="center">{{PROJECT_NAME}}</h1>
 
 <p align="center">{{ONE_LINE_POSITIONING}}</p>
@@ -8,7 +10,7 @@
 
 ## 快速开始
 
-> 以下命令在项目初始化时填写；技术栈未定时保留占位符。
+> 以下命令在项目初始化时填写；技术栈未定的写成 `TODO:`，不保留占位符。
 
 ```bash
 # 安装依赖
@@ -28,11 +30,12 @@
 ├── .agents/
 │   ├── hooks/                 仓库卫生钩子
 │   └── skills/                智能体技能
-├── .github/workflows/         CI
+├── .github/                   CI 与 PR 模板
 ├── doc/
 │   ├── system-design/         设计文档（需求与设计权威来源）
 │   ├── system-develop/        开发文档（机制、测试、回归、技术债）
 │   └── history-version/       历史版本归档
+├── .editorconfig              编辑器统一配置
 ├── AGENTS.md                  智能体工作指引
 ├── CHANGELOG.md               版本变更记录
 └── README.md / README_en.md   项目说明

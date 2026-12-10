@@ -1,0 +1,15 @@
+# 编辑器统一配置；与 .gitattributes 配套。
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+# Markdown 行尾双空格表示硬换行，不自动裁剪。
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf

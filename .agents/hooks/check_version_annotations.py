@@ -87,6 +87,12 @@ SKIP_DIRS = {
 }
 
 VERSION = r"[vV]\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?"
+
+ENGLISH_VERBS = (
+    "added|changed|fixed|updated|removed|deprecated|introduced|"
+    "refactored|migrated|replaced|renamed"
+)
+
 PATTERNS = (
     # vX.Y.Z：说明
     re.compile(rf"{VERSION}\s*[：:]"),
@@ -96,6 +102,24 @@ PATTERNS = (
     re.compile(
         rf"{VERSION}\s*(审查|新增|修改|修复|调整|下线|上线|引入|废弃|迁移|重构|补充|移除)"
     ),
+    # 自 vX.Y.Z 起 / 从 vX.Y.Z 开始
+    re.compile(rf"(?:自|从)\s*{VERSION}\s*(?:起|开始)"),
+    # 本版新增：... / 本次修改：...
+    re.compile(
+        r"(?:本版|本次|本版本)\s*"
+        r"(?:新增|修改|修复|调整|删除|移除|引入|下线|上线|重构)\s*[：:]"
+    ),
+    # 反馈编号：F-2026-001
+    re.compile(r"反馈编号\s*[：:]\s*[A-Za-z0-9_-]+"),
+    # Added in vX.Y.Z / Fixed as of vX.Y.Z
+    re.compile(
+        rf"\b(?:{ENGLISH_VERBS})\b\s+(?:in|as of)\s+{VERSION}\b",
+        re.IGNORECASE,
+    ),
+    # Since vX.Y.Z / From vX.Y.Z
+    re.compile(rf"\b(?:since|from)\s+{VERSION}\b", re.IGNORECASE),
+    # vX.Y.Z added / fixed ...
+    re.compile(rf"{VERSION}\s+(?:{ENGLISH_VERBS})\b", re.IGNORECASE),
 )
 
 
@@ -113,6 +137,32 @@ def is_exempt(rel_path: str) -> bool:
     return False
 
 
+def find_comment_start(line: str, markers) -> int:
+    """返回引号外的首个注释标记位置；找不到返回 -1。
+
+    只做行内判断，避免把字符串字面量里的 `#`、`//` 当成注释。
+    跨行块注释与三引号字符串不做完整解析。
+    """
+    quote = ""
+    escaped = False
+    for index, char in enumerate(line):
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = ""
+            continue
+        if char in "\"'`":
+            quote = char
+            continue
+        for marker in markers:
+            if line.startswith(marker, index):
+                return index
+    return -1
+
+
 def comment_part(path: str, line: str) -> str:
     """取一行中的注释段；整行文档直接返回。"""
     ext = os.path.splitext(path)[1].lower()
@@ -121,10 +171,10 @@ def comment_part(path: str, line: str) -> str:
     markers = COMMENT_MARKERS.get(ext)
     if not markers:
         return ""
-    positions = [line.find(marker) for marker in markers if marker in line]
-    if not positions:
+    start = find_comment_start(line, markers)
+    if start < 0:
         return ""
-    return line[min(positions):]
+    return line[start:]
 
 
 def scan_text(path: str, text: str, rel_path: str):

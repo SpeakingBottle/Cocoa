@@ -1,10 +1,11 @@
-# CI —— 必要文件检查 + 仓库卫生 + 项目构建与测试
+# CI —— 必要文件检查 + 仓库卫生 + 设计文档检查 + 项目构建与测试 + 发布一致性
 #
 # 说明：
 # 1. repo-gate 与具体技术栈无关，原样保留即可。
 # 2. build-test 是占位 job，初始化时替换为项目的构建与测试命令。
 #    在替换之前它会故意失败，避免 CI 变成永远绿的摆设。
-#    模板仓库自身通过仓库变量 IS_TEMPLATE_REPO=true 跳过此 job；
+# 3. release-check 只在推送 vX.Y.Z tag 时运行，校验 CHANGELOG 有对应版本节。
+# 4. 模板仓库自身通过仓库变量 IS_TEMPLATE_REPO=true 跳过 build-test 与 release-check；
 #    从模板创建的新项目没有该变量，会按预期保持红灯，直到完成配置。
 
 name: CI
@@ -33,15 +34,46 @@ jobs:
           set -e
           test -f AGENTS.md
           test -f README.md
-          test -f README_en.md
           test -f CHANGELOG.md
           test -f LICENSE
+          test -f .editorconfig
           test -d doc/system-design
           test -d doc/system-develop
           test -d doc/history-version
+          test -f doc/system-develop/project-development.md
+          test -f doc/system-develop/testing-strategy.md
+          test -f .agents/skills/system-design/SKILL.md
 
       - name: 检查版本演进标注
         run: python .agents/hooks/check_version_annotations.py .
+
+      - name: 检查设计文档表格
+        run: python .agents/hooks/check_doc_tables.py .
+
+      - name: 运行钩子自测
+        run: python .agents/hooks/test_check_version_annotations.py
+
+  release-check:
+    name: 发布 · CHANGELOG 一致性
+    if: vars.IS_TEMPLATE_REPO != 'true' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 校验 tag 与 CHANGELOG
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "tag 不是语义化版本：$GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          if ! grep -qE "^## \[${version}\]" CHANGELOG.md; then
+            echo "CHANGELOG.md 缺少 ## [${version}] 节" >&2
+            exit 1
+          fi
+          echo "CHANGELOG 校验通过：$version"
 
   build-test:
     name: 项目 · 构建与测试

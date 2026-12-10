@@ -7,6 +7,8 @@
 - `vX.Y.Z：xxx`
 - `（vX.Y.Z）`
 - `vX.Y.Z 审查` / `vX.Y.Z 新增` / `vX.Y.Z 修复`
+- `本版新增：xxx` / `反馈编号：F-001`
+- `Added in vX.Y.Z` / `Since vX.Y.Z` / `vX.Y.Z fixed ...`
 
 约定见 `AGENTS.md` ②「文档规则①」：活文档只写系统**当前**状态，更新时把段落重写成最终形态，不叠加「本版新增 / 修改」「反馈编号」等演进注释。演进记录只留 `doc/history-version/` 与 `CHANGELOG.md`。
 
@@ -25,7 +27,8 @@
 - **扫描范围**：代码文件只扫注释段；`.md` / `.csv` / `.drawio` 等文档扫整行。
 - **代码扩展名**：`.java`、`.xml`、`.vue`、`.ts`、`.js`、`.py`、`.yml`、`.sql`、`.go`、`.rs`、`.sh` 等，完整列表见脚本。
 - **文档扩展名**：`.md`、`.csv`、`.drawio`、`.txt`、`.rst`、`.adoc`。
-- **只扫注释文本段**：代码里的字符串字面量不扫，避免把测试数据、横幅、断言标签误报成演进标注。
+- **只扫注释文本段**：先按引号状态排除字符串字面量，再取行内注释段；跨行块注释与三引号字符串不做完整解析。
+- **中英文都覆盖**：中文动词、`本版新增：`、`反馈编号：`，英文 `Added in`、`Since`、`vX.Y.Z fixed` 等。
 - **豁免**：
   - `doc/history-version/`：历史归档，本来就该有版本记录；
   - `CHANGELOG.md`：版本演进记录的唯一去处；
@@ -43,6 +46,14 @@ python .agents/hooks/check_version_annotations.py .
 echo '{"tool_input":{"file_path":"a.py","new_string":"# vX.Y.Z：x"}}' \
   | python .agents/hooks/check_version_annotations.py --hook
 ```
+
+### 自测
+
+```bash
+python .agents/hooks/test_check_version_annotations.py
+```
+
+覆盖中英文命中、依赖版本不误报、字符串字面量不误报、豁免路径。
 
 ### 本机钩子注册（可选）
 
@@ -76,6 +87,18 @@ echo '{"tool_input":{"file_path":"a.py","new_string":"# vX.Y.Z：x"}}' \
 
 ```bash
 python .agents/hooks/check_version_annotations.py .
+python .agents/hooks/check_doc_tables.py .
+python .agents/hooks/test_check_version_annotations.py
 ```
 
-命中即失败；修复后重新提交。
+命中或自测失败即红；修复后重新提交。
+
+## check_doc_tables.py
+
+校验 `doc/system-design/*.csv` 每行列数与表头一致；空行忽略，带引号的逗号由 `csv` 模块处理。
+
+```bash
+python .agents/hooks/check_doc_tables.py .
+```
+
+列数不一致或表头有空列名时 exit 1，输出 `文件:行号: 列数 N，表头 M`。
