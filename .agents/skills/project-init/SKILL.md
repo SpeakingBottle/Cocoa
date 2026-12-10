@@ -94,7 +94,7 @@ description: "Use when a project is first created from this template and needs i
 | `AGENTS.md` | 填 ① 项目理解；按实际产物改 ② 文档表 | 访谈结果 |
 | `README.md` / `README_en.md` | 填项目名、定位、简介、快速开始；删除中文「使用本模板」与英文「Using This Template」两节 | 访谈结果 |
 | `CHANGELOG.md` | 填初始版本号与日期 | 版本起点 |
-| `LICENSE` | 填年份与版权人 | 访谈结果 |
+| `LICENSE` | 填年份与版权人；模板自带版权人时改为项目版权人 | 访谈结果 |
 | `doc/system-design/01-数据字典.csv` | 保留 / 删除 | 是否有持久化数据或结构化对象 |
 | `doc/system-design/02-页面设计.md` | 保留 / 改名 / 合并 / 删除 | 是否有 UI 或交互面 |
 | `doc/system-design/03-业务流程.md` | 保留 / 改名 / 合并 / 删除 | 是否有多角色或状态流转 |
@@ -125,7 +125,7 @@ description: "Use when a project is first created from this template and needs i
 2. 填写 `AGENTS.md` ①，控制在 5–10 行，不写成需求文档。
 3. 更新 `AGENTS.md` ② 的文档表：只列实际存在的产物；删除的不要留。
 4. 填写 README / README_en 的项目名、定位、简介、快速开始；删除中文「使用本模板」与英文「Using This Template」两节。
-5. 填 `CHANGELOG.md` 的初始版本与日期；`LICENSE` 的年份与版权人。如果版本号单一来源是尚不存在的文件（如 `VERSION`），创建它并写入初始版本号。
+5. 填 `CHANGELOG.md` 的初始版本与日期；`LICENSE` 的年份与版权人。模板自带版权人（如 `Copyright (c) 2026 SpeakingBottle`）时，改为项目版权人，不保留模板作者。如果版本号单一来源是尚不存在的文件（如 `VERSION`），创建它并写入初始版本号。
 6. 按方案处理四份设计模板：
    - 保留的：删掉顶部「本文件是默认模板」说明，换成项目口径；
    - 改名的：同步改所有引用；
@@ -169,6 +169,7 @@ grep -R -n 'project-init' AGENTS.md README.md README_en.md CHANGELOG.md doc .age
 - [ ] README 与 README_en 的章节结构一一对应。
 - [ ] 四份设计产物中，保留的与删除的都有明确依据。
 - [ ] `.agents/skills/system-design/SKILL.md` 的产物表、写入路径与目录树已同步为实际文件名。
+- [ ] `LICENSE` 的版权人与项目一致，不是模板作者。
 - [ ] 全仓没有 `project-init` 残留引用（技能自身除外）。
 - [ ] 剩余 `TODO` 都是有意保留，并在汇报里列出。
 - [ ] 没有编造技术栈、命令或需求。
