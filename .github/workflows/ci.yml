@@ -1,0 +1,59 @@
+# CI —— 必要文件检查 + 仓库卫生 + 项目构建与测试
+#
+# 说明：
+# 1. repo-gate 与具体技术栈无关，原样保留即可。
+# 2. build-test 是占位 job，初始化时替换为项目的构建与测试命令。
+#    在替换之前它会故意失败，避免 CI 变成永远绿的摆设。
+
+name: CI
+
+on: [push, pull_request]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo-gate:
+    name: 仓库 · 必要文件与卫生
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 检查必要文件与目录
+        run: |
+          set -e
+          test -f AGENTS.md
+          test -f README.md
+          test -f README_en.md
+          test -f CHANGELOG.md
+          test -f LICENSE
+          test -d doc/system-design
+          test -d doc/system-develop
+          test -d doc/history-version
+
+      - name: 检查版本演进标注
+        run: python .agents/hooks/check_version_annotations.py .
+
+  build-test:
+    name: 项目 · 构建与测试
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # TODO: 替换为项目的构建与测试命令。
+      # 例如：
+      #   - run: npm ci && npm test && npm run build
+      #   - run: mvn -B test
+      #   - run: pytest
+      - name: 构建与测试（未配置）
+        run: |
+          echo "尚未配置构建/测试命令。请修改 .github/workflows/ci.yml 的 build-test job。" >&2
+          exit 1

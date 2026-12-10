@@ -1,0 +1,81 @@
+# .agents/hooks —— 仓库卫生钩子
+
+## check_version_annotations.py
+
+检测活文档与代码注释里的**版本演进标注**，例如：
+
+- `vX.Y.Z：xxx`
+- `（vX.Y.Z）`
+- `vX.Y.Z 审查` / `vX.Y.Z 新增` / `vX.Y.Z 修复`
+
+约定见 `AGENTS.md` ②「文档规则①」：活文档只写系统**当前**状态，更新时把段落重写成最终形态，不叠加「本版新增 / 修改」「反馈编号」等演进注释。演进记录只留 `doc/history-version/` 与 `CHANGELOG.md`。
+
+### 为什么需要它
+
+约定写在 `AGENTS.md` 里，但**约定不是检查**——上下文一长模型就会漏；历史片段复制粘贴也可能重新带进来。
+
+| 入口 | 时机 | 生效范围 | 价值 |
+|---|---|---|---|
+| 本机 PostToolUse 钩子 | 写入瞬间 | 本机 | 反馈最早，模型上下文还热，当场改 |
+| 手动自查 | 收尾 / 发布前 | 本机 | 全仓复查 |
+| CI 门禁 | 每次 push / PR | 全员 | 兜住同事与其他工具 |
+
+### 检测口径
+
+- **扫描范围**：代码文件只扫注释段；`.md` / `.csv` / `.drawio` 等文档扫整行。
+- **代码扩展名**：`.java`、`.xml`、`.vue`、`.ts`、`.js`、`.py`、`.yml`、`.sql`、`.go`、`.rs`、`.sh` 等，完整列表见脚本。
+- **文档扩展名**：`.md`、`.csv`、`.drawio`、`.txt`、`.rst`、`.adoc`。
+- **只扫注释文本段**：代码里的字符串字面量不扫，避免把测试数据、横幅、断言标签误报成演进标注。
+- **豁免**：
+  - `doc/history-version/`：历史归档，本来就该有版本记录；
+  - `CHANGELOG.md`：版本演进记录的唯一去处；
+  - `.agents/skills/`、`.agents/hooks/`：规范文本与工具自身；
+  - 依赖 / 型号版本号（如 `RuoYi v3.9.2`、`model-v2.5`）不会被命中，因为规则要求三段式版本号后接冒号、括号或演进动词。
+- **宁可少报，不可错报**：误报会让门禁被绕过，所以豁免是显式的，新增豁免要写进本节。
+
+### 用法
+
+```bash
+# 全仓自查：命中即 exit 1
+python .agents/hooks/check_version_annotations.py .
+
+# 钩子模式：从 stdin 读工具调用 JSON，只扫本次写入的片段
+echo '{"tool_input":{"file_path":"a.py","new_string":"# vX.Y.Z：x"}}' \
+  | python .agents/hooks/check_version_annotations.py --hook
+```
+
+### 本机钩子注册（可选）
+
+在项目根建 `.claude/settings.json`（该目录默认在 `.gitignore` 中）：
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"<仓库绝对路径>/.agents/hooks/check_version_annotations.py\" --hook",
+            "timeout": 20,
+            "statusMessage": "检查版本演进标注"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+写好若未生效：会话开始时 `.claude/` 下还没有 settings 文件，配置监听不会覆盖该目录——打开一次 `/hooks` 或重启 Claude Code 即可。
+
+### CI
+
+`.github/workflows/ci.yml` 的 `repo-gate` job 会执行：
+
+```bash
+python .agents/hooks/check_version_annotations.py .
+```
+
+命中即失败；修复后重新提交。
