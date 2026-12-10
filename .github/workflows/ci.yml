@@ -4,6 +4,8 @@
 # 1. repo-gate 与具体技术栈无关，原样保留即可。
 # 2. build-test 是占位 job，初始化时替换为项目的构建与测试命令。
 #    在替换之前它会故意失败，避免 CI 变成永远绿的摆设。
+#    模板仓库自身通过仓库变量 IS_TEMPLATE_REPO=true 跳过此 job；
+#    从模板创建的新项目没有该变量，会按预期保持红灯，直到完成配置。
 
 name: CI
 
@@ -43,6 +45,7 @@ jobs:
 
   build-test:
     name: 项目 · 构建与测试
+    if: vars.IS_TEMPLATE_REPO != 'true'
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
