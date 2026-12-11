@@ -104,7 +104,7 @@ description: "Use when a project is first created from this template and needs i
 | `doc/system-design/04-permission-matrix.csv` | 保留 / 改名 / 合并 / 删除 | 是否有权限模型或接口契约 |
 | `doc/system-develop/project-development.md` | 填已知架构、核心对象、约束；未知标 `TODO` | 访谈结果 |
 | `doc/system-develop/testing-strategy.md` | 勾选适用层级；命令未知标 `TODO` | 测试要求 |
-| `.gitignore` | 按技术栈追加构建产物与依赖目录 | 技术栈 |
+| `.gitignore` | 在通用基线之上按技术栈追加构建产物与依赖目录 | 技术栈 |
 | `.github/workflows/ci.yml` | 填 `build-test` 的构建与测试命令；未定则保留 `TODO` 与故意失败 | 技术栈 |
 | `.agents/skills/system-design/SKILL.md` | 同步阶段 0 产物表、各阶段写入路径与目录树为实际文件名；删除的产物标为不适用 | 设计产物取舍 |
 | `.agents/skills/project-init/` | **删除整个目录** | 初始化完成后不再需要 |
@@ -135,7 +135,7 @@ description: "Use when a project is first created from this template and needs i
    - 合并的：保留一个主文件，删除另一个；
    - 删除的：从文档表与 README 中移除引用。
 7. 填 `project-development.md` 与 `testing-strategy.md` 的已知部分；未知处统一写 `TODO:`，不要编造。`testing-strategy.md` 里的 `{{..._COMMAND}}` 占位符必须替换为实际命令或 `TODO:`，不保留占位符。
-8. 按技术栈追加 `.gitignore`；能确定构建/测试命令就填 CI，不能确定就保留 `TODO` 与故意失败。
+8. 在 `.gitignore` 的通用基线之上按技术栈追加构建产物与依赖目录，不加入与本项目无关的条目；能确定构建/测试命令就填 CI，不能确定就保留 `TODO` 与故意失败。
 9. 删除不再需要的 `.gitkeep`。
 10. 如果文档语言不是中文，同步修改 `AGENTS.md` ③ 的交流语言，并把保留的模板标题与说明翻成对应语言；不要中英文混写同一份文档。
 11. 同步 `.agents/skills/system-design/SKILL.md` 的项目产物现状：
