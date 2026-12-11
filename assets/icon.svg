@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="cocoaTitle cocoaDesc">
   <title id="cocoaTitle">Cocoa</title>
-  <desc id="cocoaDesc">A cream cocoa bean with a sprouting green leaf and a golden spark on a dark cocoa tile.</desc>
+  <desc id="cocoaDesc">A cream cocoa bean with a sprouting green leaf on a dark cocoa tile.</desc>
 
   <defs>
     <linearGradient id="cocoa-bg" x1="0" y1="0" x2="1" y2="1">
@@ -21,10 +21,6 @@
     <linearGradient id="cocoa-leaf" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ADD78F"/>
       <stop offset="1" stop-color="#5C8A4B"/>
-    </linearGradient>
-    <linearGradient id="cocoa-spark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFE09B"/>
-      <stop offset="1" stop-color="#EFAF3E"/>
     </linearGradient>
   </defs>
 
@@ -49,7 +45,4 @@
   <path d="M216 152C198 114 166 86 126 76C124 112 146 146 216 152Z" fill="url(#cocoa-leaf)"/>
   <path d="M208 145C184 120 158 96 132 80" fill="none" stroke="#446E39" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
 
-  <!-- AI spark -->
-  <path d="M400 86C403 106 412 115 432 118C412 121 403 130 400 150C397 130 388 121 368 118C388 115 397 106 400 86Z"
-        fill="url(#cocoa-spark)"/>
 </svg>
