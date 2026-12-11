@@ -1,5 +1,7 @@
 > **模板仓库**：点击 “Use this template” 创建新项目，再运行 `project-init` 完成初始化。初始化会把本 README 改写为项目自己的说明。
 
+<p align="center"><img src="assets/icon.svg" width="104" height="104" alt="Cocoa"></p>
+
 <p align="center"><a href="README.md">简体中文</a> · <a href="README_en.md">English</a></p>
 
 <h1 align="center">Cocoa</h1>
@@ -34,6 +36,7 @@ Cocoa 是面向 AI 协作开发的项目模板。它不绑定技术栈，也不�
 │   ├── hooks/                 仓库卫生钩子
 │   └── skills/                智能体技能（project-init、system-design）
 ├── .github/                   CI 与 PR 模板
+├── assets/                    仓库图标（SVG / PNG）
 ├── doc/
 │   ├── system-design/         设计文档（需求与设计权威来源）
 │   ├── system-develop/        开发文档（机制、测试、回归、技术债）

@@ -3,10 +3,10 @@
 
 做两件事：
 
-1. 检查模板仓库仍处于「未初始化」状态：占位符、模板横幅、设计骨架、版权人、
-   `.template-version` 与项目专属残留。
+1. 检查模板仓库仍处于「未初始化」状态：占位符、模板横幅、仓库图标、设计骨架、
+   版权人、`.template-version` 与项目专属残留。
 2. 把模板复制到临时目录，按 `project-init` 的契约做一次参考初始化，再跑
-   初始化后的静态检查，确认新项目不会继承模板说明、版权人与占位符。
+   初始化后的静态检查，确认新项目不会继承模板说明、版权人、模板图标与占位符。
 
 已初始化的项目缺少 `.template-version`，直接跳过。
 
@@ -66,6 +66,9 @@ REQUIRED_PATHS = [
     ".github/ISSUE_TEMPLATE/bug_report.yml",
     ".github/ISSUE_TEMPLATE/feature_request.yml",
     ".github/ISSUE_TEMPLATE/config.yml",
+    "assets/icon.svg",
+    "assets/icon-512.png",
+    "assets/icon-1024.png",
     "doc/system-design/01-data-dictionary.csv",
     "doc/system-design/02-page-design.md",
     "doc/system-design/03-business-flow.md",
@@ -182,12 +185,12 @@ def scan_cocoa(root: Path) -> list[str]:
     """初始化后，除 CHANGELOG 的溯源行外不应再出现 Cocoa。"""
     hits: list[str] = []
     targets = [root / "AGENTS.md", root / "README.md", root / "LICENSE", root / ".gitignore"]
-    for directory in ("doc", ".github", ".agents"):
+    for directory in ("assets", "doc", ".github", ".agents"):
         targets.extend(sorted((root / directory).rglob("*")))
     for path in targets:
         if not path.is_file() or path.name == "CHANGELOG.md":
             continue
-        if path.suffix not in {".md", ".csv", ".yml", ".yaml", ".py", ".txt"}:
+        if path.suffix not in {".md", ".csv", ".yml", ".yaml", ".py", ".txt", ".svg"}:
             continue
         for number, line in enumerate(read_text(path).splitlines(), start=1):
             if "Cocoa" in line:
@@ -238,6 +241,8 @@ def check_source(root: Path, checker: Checker, version: str) -> None:
         "Template repository" in readme_en and "Cocoa" in readme_en,
         "README_en.md 不是 Cocoa 模板说明",
     )
+    checker.require('src="assets/icon.svg"' in readme, "README.md 未引用仓库图标")
+    checker.require('src="assets/icon.svg"' in readme_en, "README_en.md 未引用仓库图标")
 
     changelog = read_text(root / "CHANGELOG.md")
     checker.require(TEMPLATE_CHANGELOG_NOTE in changelog, "CHANGELOG.md 缺少模板说明引用块")
@@ -305,6 +310,13 @@ def simulate_initialization(root: Path, dest: Path, version: str) -> None:
     shutil.rmtree(dest / ".github/ISSUE_TEMPLATE", ignore_errors=True)
     (dest / ".agents/hooks/check_template.py").unlink(missing_ok=True)
 
+    # 模板品牌图标
+    assets_dir = dest / "assets"
+    for name in ("icon.svg", "icon-512.png", "icon-1024.png"):
+        (assets_dir / name).unlink(missing_ok=True)
+    if assets_dir.exists() and not any(assets_dir.iterdir()):
+        assets_dir.rmdir()
+
     ci_path = dest / ".github/workflows/ci.yml"
     write_text(ci_path, remove_yaml_job(read_text(ci_path), "template-selftest"))
 
@@ -353,6 +365,11 @@ def check_initialized(root: Path, dest: Path, checker: Checker, version: str) ->
         not (dest / ".agents/hooks/check_template.py").exists(),
         "初始化后 check_template.py 未删除",
     )
+    for name in ("icon.svg", "icon-512.png", "icon-1024.png"):
+        checker.require(
+            not (dest / "assets" / name).exists(),
+            f"初始化后模板图标未删除：assets/{name}",
+        )
     checker.require(
         "template-selftest" not in read_text(dest / ".github/workflows/ci.yml"),
         "初始化后 CI 仍保留 template-selftest job",

@@ -99,12 +99,12 @@ python .agents/hooks/test_check_version_annotations.py
 模板仓库专用自测，确保从模板创建的新项目不会继承模板残留：
 
 1. **源仓库状态**：`.template-version` 是语义化版本；`AGENTS.md`、`CHANGELOG.md`、
-   `testing-strategy.md` 保留约定占位符；README 仍是 Cocoa 模板说明；LICENSE 版权人是
-   模板作者；两份 CSV 仍是骨架表头；`.gitignore` 没有混入项目专属条目。
+   `testing-strategy.md` 保留约定占位符；README 仍是 Cocoa 模板说明并引用仓库图标；
+   LICENSE 版权人是模板作者；两份 CSV 仍是骨架表头；`.gitignore` 没有混入项目专属条目。
 2. **初始化契约**：把仓库复制到临时目录，按 `project-init` 的口径做一次参考初始化，
-   再断言占位符归零、README 不含 Cocoa、LICENSE 不保留模板作者、`.template-version`
-   与 `project-init` 已删除、CHANGELOG 含初始版本与模板溯源，并跑一遍
-   `check_version_annotations.py` 与 `check_doc_tables.py`。
+   再断言占位符归零、README 不含 Cocoa、模板图标已删除、LICENSE 不保留模板作者、
+   `.template-version` 与 `project-init` 已删除、CHANGELOG 含初始版本与模板溯源，
+   并跑一遍 `check_version_annotations.py` 与 `check_doc_tables.py`。
 
 ```bash
 python .agents/hooks/check_template.py .

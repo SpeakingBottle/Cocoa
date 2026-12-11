@@ -93,8 +93,9 @@ description: "Use when a project is first created from this template and needs i
 | 文件 | 动作 | 依据 |
 |---|---|---|
 | `AGENTS.md` | 填 ① 项目理解；按实际产物改 ② 文档表 | 访谈结果 |
-| `README.md` | 整体重写：删除模板说明横幅、Cocoa 项目介绍、快速开始与 Wiki 链接，填入项目名、定位、简介、快速开始命令 | 访谈结果 |
+| `README.md` | 整体重写：删除模板说明横幅、仓库图标、Cocoa 项目介绍、快速开始与 Wiki 链接，填入项目名、定位、简介、快速开始命令 | 访谈结果 |
 | `README_en.md` | 整体重写为英文镜像；不需要则删除 | 是否需要英文镜像 |
+| `assets/icon.svg`、`assets/icon-512.png`、`assets/icon-1024.png` | 删除模板图标；用户提供品牌图标时用同名文件替换；`assets/` 为空则一并删除 | 模板品牌资源不应带入新项目 |
 | `CHANGELOG.md` | 填初始版本号与日期；删除模板说明引用块 | 版本起点 |
 | `.template-version` | 读取版本写入 CHANGELOG 初始条目，然后删除 | 模板版本溯源 |
 | `LICENSE` | 填年份与版权人；把模板作者 `SpeakingBottle` 替换为项目版权人 | 访谈结果 |
@@ -130,7 +131,7 @@ description: "Use when a project is first created from this template and needs i
 1. 替换所有 `{{...}}` 占位符；确实未知的值写成 `TODO:`，不保留 `{{...}}`（否则阶段 4 的占位符检查会失败）。删除 `project-init` 注释。注意：`.github/workflows/` 里的 `${{ ... }}` 是 GitHub Actions 表达式，不是模板占位符，不要替换；`.agents/hooks/check_template.py` 里的 `{{...}}` 是自测脚本的字面量，该文件随后会删除，不要改。
 2. 填写 `AGENTS.md` ①，控制在 5–10 行，不写成需求文档。
 3. 更新 `AGENTS.md` ② 的文档表：只列实际存在的产物；删除的不要留。
-4. 重写 README / README_en：删除顶部的模板说明横幅（以 `> **模板仓库**` / `> **Template repository**` 开头的块）、Cocoa 项目介绍、模板自带的快速开始、Cocoa Wiki 链接行，替换为项目的项目名、定位、简介、快速开始命令与文档表。改写后 README 中不得再出现 Cocoa 模板相关内容。若用户不要英文镜像，删除 `README_en.md`，并从 README 的目录树移除对应引用。
+4. 重写 README / README_en：删除顶部的模板说明横幅（以 `> **模板仓库**` / `> **Template repository**` 开头的块）、仓库图标、Cocoa 项目介绍、模板自带的快速开始、Cocoa Wiki 链接行，替换为项目的项目名、定位、简介、快速开始命令与文档表。改写后 README 中不得再出现 Cocoa 模板相关内容。若用户不要英文镜像，删除 `README_en.md`，并从 README 的目录树移除对应引用。
 5. 填 `CHANGELOG.md` 的初始版本与日期，并删除顶部的模板说明（以 `> 本文件是从 Cocoa 模板创建` 开头的引用块）。把 `LICENSE` 的版权行 `Copyright (c) <年份> <版权人>` 改为项目的年份与版权人；模板作者 `SpeakingBottle` 必须替换掉，不得保留。如果版本号单一来源是尚不存在的文件（如 `VERSION`），创建它并写入初始版本号。如果根目录存在 `.template-version`，读取其中的版本号，在初始版本条目下补一行「基于 [Cocoa](https://github.com/SpeakingBottle/Cocoa) v<版本号> 初始化。」，然后删除 `.template-version`。
 6. 按方案处理四份设计模板：
    - 保留的：删掉顶部「本文件是默认模板」说明，换成项目口径；
@@ -139,7 +140,10 @@ description: "Use when a project is first created from this template and needs i
    - 删除的：从文档表与 README 中移除引用。
 7. 填 `project-development.md` 与 `testing-strategy.md` 的已知部分；未知处统一写 `TODO:`，不要编造。`testing-strategy.md` 里的 `{{..._COMMAND}}` 占位符必须替换为实际命令或 `TODO:`，不保留占位符。
 8. 把 `.gitignore` 顶部说明改写为项目自己的标题，去掉 Cocoa 与 `project-init` 字样；在通用基线之上按技术栈追加构建产物与依赖目录，不加入与本项目无关的条目。能确定构建/测试命令就填 CI，不能确定就保留 `TODO` 与故意失败。
-9. 清理模板专属文件与配置：删除 `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/` 整个目录、`.agents/hooks/check_template.py`；从 `.github/workflows/ci.yml` 删除 `template-selftest` job，并从 `.agents/hooks/README.md` 删除 `check_template.py` 一节及其在 CI 说明中的对应句。
+9. 清理模板专属文件与配置：
+   - 删除 `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/` 整个目录、`.agents/hooks/check_template.py`。
+   - 删除 `assets/icon.svg`、`assets/icon-512.png`、`assets/icon-1024.png`；`assets/` 为空时一并删除。用户已提供品牌图标时，用同名文件替换而不是删除。
+   - 从 `.github/workflows/ci.yml` 删除 `template-selftest` job，并从 `.agents/hooks/README.md` 删除 `check_template.py` 一节及其在 CI 说明中的对应句。
 10. 删除不再需要的 `.gitkeep`。
 11. 如果文档语言不是中文，同步修改 `AGENTS.md` ③ 的交流语言，并把保留的模板标题与说明翻成对应语言；不要中英文混写同一份文档。
 12. 同步 `.agents/skills/system-design/SKILL.md` 的项目产物现状：
@@ -192,6 +196,8 @@ test ! -d .github/ISSUE_TEMPLATE
 test ! -f .agents/hooks/check_template.py
 ! grep -q "template-selftest" .github/workflows/ci.yml
 ! grep -q "check_template" .agents/hooks/README.md
+# 模板图标：应已删除；若替换为项目图标，其内容不应再含 Cocoa
+if [ -f assets/icon.svg ]; then ! grep -q "Cocoa" assets/icon.svg; fi
 
 # 9. 除 CHANGELOG 的溯源行外，不应再有 Cocoa 内容（技能自身除外；此时应无输出）
 grep -R -n "Cocoa" AGENTS.md README.md LICENSE .gitignore doc .github .agents --exclude-dir=project-init 2>/dev/null
@@ -208,6 +214,7 @@ grep -R -n "Cocoa" AGENTS.md README.md LICENSE .gitignore doc .github .agents --
 - [ ] `doc/system-design/*.csv` 每行列数与表头一致。
 - [ ] `LICENSE` 的版权人与项目一致，已替换模板作者 `SpeakingBottle`。
 - [ ] `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/`、`.agents/hooks/check_template.py` 已删除，CI 无 `template-selftest` job。
+- [ ] `assets/` 下的模板图标已删除；若替换为项目图标，文件中不再含 Cocoa 模板标识。
 - [ ] 除 `CHANGELOG.md` 的溯源行外，全仓没有 Cocoa 模板内容；`.gitignore` 顶部说明已改写。
 - [ ] 全仓没有 `project-init` 残留引用（技能自身除外）。
 - [ ] 剩余 `TODO` 都是有意保留，并在汇报里列出。

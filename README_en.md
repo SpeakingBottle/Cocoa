@@ -1,5 +1,7 @@
 > **Template repository**: click "Use this template" to create a new project, then run `project-init`. Initialization rewrites this README for your project.
 
+<p align="center"><img src="assets/icon.svg" width="104" height="104" alt="Cocoa"></p>
+
 <p align="center"><a href="README.md">简体中文</a> · <a href="README_en.md">English</a></p>
 
 <h1 align="center">Cocoa</h1>
@@ -34,6 +36,7 @@ Suitable for any software project — web, API, CLI, desktop, data pipeline, gam
 │   ├── hooks/                 Repository hygiene hooks
 │   └── skills/                Agent skills (project-init, system-design)
 ├── .github/                   CI and PR template
+├── assets/                    Repository icon (SVG / PNG)
 ├── doc/
 │   ├── system-design/         Design documents (authoritative source)
 │   ├── system-develop/        Engineering docs (mechanisms, testing, regression, tech debt)
