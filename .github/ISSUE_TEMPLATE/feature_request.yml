@@ -1,0 +1,38 @@
+name: 功能建议
+description: 建议模板新增或调整的机制
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: 现在哪里不好用，或哪种项目形态没有被覆盖。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 希望模板怎么变；涉及哪个技能、钩子、文档或流程。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案
+      description: 考虑过的其他做法，以及为什么不选。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 适用范围
+      options:
+        - label: 该机制适用于任意技术栈，不绑定具体框架或业务
+          required: true
+        - label: 我愿意提交 PR 实现
+          required: false

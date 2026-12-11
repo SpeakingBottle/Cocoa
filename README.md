@@ -24,6 +24,8 @@ Cocoa 是面向 AI 协作开发的项目模板。它不绑定技术栈，也不�
 3. 运行 `system-design` 技能，完成第一版需求分析与实现指南。
 4. 按 `AGENTS.md` 的工作流逐版本开发。
 
+> 新项目从模板创建后，CI 会保持红灯，直到把 `.github/workflows/ci.yml` 的 `build-test` 换成项目自己的构建与测试命令。这是刻意设计：未配置的 CI 不应该显示为绿色。
+
 ## 目录结构
 
 ```
@@ -50,7 +52,8 @@ Cocoa 是面向 AI 协作开发的项目模板。它不绑定技术栈，也不�
 | `doc/system-develop/` | 开发文档：项目机制、测试策略、回归清单、技术债 |
 | `doc/history-version/` | 历史版本归档：实现指南与测试报告 |
 | `AGENTS.md` | 智能体工作指引 |
-| `CHANGELOG.md` | 版本变更记录 |
+| `CHANGELOG.md` | 版本变更记录（模板自身的版本见 [Releases](https://github.com/SpeakingBottle/Cocoa/releases)） |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指南：本地检查、提交与发布流程 |
 | [Wiki](https://github.com/SpeakingBottle/Cocoa/wiki) | 项目说明与操作指南（中英文） |
 
 ## 开发工作流

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用说明与操作指南
+    url: https://github.com/SpeakingBottle/Cocoa/wiki
+    about: 提交 issue 前先看 Wiki，常见问题与完整初始化流程都在这里。

@@ -95,7 +95,7 @@ description: "Use when a project is first created from this template and needs i
 | `AGENTS.md` | 填 ① 项目理解；按实际产物改 ② 文档表 | 访谈结果 |
 | `README.md` | 整体重写：删除模板说明横幅、Cocoa 项目介绍、快速开始与 Wiki 链接，填入项目名、定位、简介、快速开始命令 | 访谈结果 |
 | `README_en.md` | 整体重写为英文镜像；不需要则删除 | 是否需要英文镜像 |
-| `CHANGELOG.md` | 填初始版本号与日期 | 版本起点 |
+| `CHANGELOG.md` | 填初始版本号与日期；删除模板说明引用块 | 版本起点 |
 | `.template-version` | 读取版本写入 CHANGELOG 初始条目，然后删除 | 模板版本溯源 |
 | `LICENSE` | 填年份与版权人；把模板作者 `SpeakingBottle` 替换为项目版权人 | 访谈结果 |
 | `doc/system-design/01-data-dictionary.csv` | 保留 / 删除 | 是否有持久化数据或结构化对象 |
@@ -128,7 +128,7 @@ description: "Use when a project is first created from this template and needs i
 2. 填写 `AGENTS.md` ①，控制在 5–10 行，不写成需求文档。
 3. 更新 `AGENTS.md` ② 的文档表：只列实际存在的产物；删除的不要留。
 4. 重写 README / README_en：删除顶部的模板说明横幅（以 `> **模板仓库**` / `> **Template repository**` 开头的块）、Cocoa 项目介绍、模板自带的快速开始、Cocoa Wiki 链接行，替换为项目的项目名、定位、简介、快速开始命令与文档表。改写后 README 中不得再出现 Cocoa 模板相关内容。若用户不要英文镜像，删除 `README_en.md`，并从 README 的目录树移除对应引用。
-5. 填 `CHANGELOG.md` 的初始版本与日期。把 `LICENSE` 的版权行 `Copyright (c) <年份> <版权人>` 改为项目的年份与版权人；模板作者 `SpeakingBottle` 必须替换掉，不得保留。如果版本号单一来源是尚不存在的文件（如 `VERSION`），创建它并写入初始版本号。如果根目录存在 `.template-version`，读取其中的版本号，在初始版本条目下补一行「基于 [Cocoa](https://github.com/SpeakingBottle/Cocoa) v<版本号> 初始化。」，然后删除 `.template-version`。
+5. 填 `CHANGELOG.md` 的初始版本与日期，并删除顶部的模板说明（以 `> 本文件是从 Cocoa 模板创建` 开头的引用块）。把 `LICENSE` 的版权行 `Copyright (c) <年份> <版权人>` 改为项目的年份与版权人；模板作者 `SpeakingBottle` 必须替换掉，不得保留。如果版本号单一来源是尚不存在的文件（如 `VERSION`），创建它并写入初始版本号。如果根目录存在 `.template-version`，读取其中的版本号，在初始版本条目下补一行「基于 [Cocoa](https://github.com/SpeakingBottle/Cocoa) v<版本号> 初始化。」，然后删除 `.template-version`。
 6. 按方案处理四份设计模板：
    - 保留的：删掉顶部「本文件是默认模板」说明，换成项目口径；
    - 改名的：同步改所有引用；
@@ -178,6 +178,9 @@ if [ -f README_en.md ]; then ! grep -q "Cocoa" README_en.md; fi
 # 6. 初始化残留（技能自身除外；此时应无输出）
 grep -R -n 'project-init' AGENTS.md README.md CHANGELOG.md doc .agents --exclude-dir=project-init
 [ -f README_en.md ] && grep -n 'project-init' README_en.md || true
+
+# 7. CHANGELOG 不应保留模板说明
+! grep -q "本文件是从 Cocoa 模板创建" CHANGELOG.md
 ```
 
 另外人工核对：
@@ -187,7 +190,7 @@ grep -R -n 'project-init' AGENTS.md README.md CHANGELOG.md doc .agents --exclude
 - [ ] README / README_en 已改写为项目说明，没有 Cocoa 模板内容、模板横幅与 Wiki 链接。
 - [ ] 四份设计产物中，保留的与删除的都有明确依据。
 - [ ] `.agents/skills/system-design/SKILL.md` 的产物表、写入路径与目录树已同步为实际文件名。
-- [ ] `.template-version` 已删除，`CHANGELOG.md` 初始条目含模板版本。
+- [ ] `.template-version` 已删除，`CHANGELOG.md` 初始条目含模板版本，且模板说明引用块已删除。
 - [ ] `doc/system-design/*.csv` 每行列数与表头一致。
 - [ ] `LICENSE` 的版权人与项目一致，已替换模板作者 `SpeakingBottle`。
 - [ ] 全仓没有 `project-init` 残留引用（技能自身除外）。

@@ -1,0 +1,63 @@
+name: Bug 报告
+description: 报告模板、技能、钩子或 CI 的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请确认模板版本，并先看一遍 Wiki 的使用说明。
+
+  - type: input
+    id: version
+    attributes:
+      label: 模板版本
+      description: 仓库根目录 `.template-version` 的内容；已初始化项目可填写来源版本。
+      placeholder: 1.1.1
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 现象、触发的技能或命令、涉及的文件。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 从克隆或「Use this template」开始，尽量给出最小步骤。
+      placeholder: |
+        1. 从模板创建项目
+        2. 运行 project-init
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境
+      description: 操作系统、智能体客户端与版本、Git 版本。
+      placeholder: Windows 11 / Claude Code 2.x / Git 2.4x
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 相关命令输出、钩子报错、CI 链接。
+      render: shell
+    validations:
+      required: false

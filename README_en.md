@@ -24,6 +24,8 @@ Suitable for any software project — web, API, CLI, desktop, data pipeline, gam
 3. Run the `system-design` skill to complete the first version's requirements analysis and implementation guide.
 4. Develop version by version according to `AGENTS.md`.
 
+> After a new project is created from this template, CI stays red until `build-test` in `.github/workflows/ci.yml` is replaced with the project's own build and test commands. This is deliberate: an unconfigured CI should not look green.
+
 ## Project Structure
 
 ```
@@ -50,7 +52,8 @@ Suitable for any software project — web, API, CLI, desktop, data pipeline, gam
 | `doc/system-develop/` | Engineering docs: project mechanisms, testing strategy, regression checklist, tech debt |
 | `doc/history-version/` | Archived implementation guides and test reports |
 | `AGENTS.md` | Agent working guide |
-| `CHANGELOG.md` | Version history |
+| `CHANGELOG.md` | Version history (the template's own versions are in [Releases](https://github.com/SpeakingBottle/Cocoa/releases)) |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution guide: local checks, commits, and release flow |
 | [Wiki](https://github.com/SpeakingBottle/Cocoa/wiki) | Project overview and operation guide (Chinese and English) |
 
 ## Development Workflow
