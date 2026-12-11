@@ -1,5 +1,7 @@
 > **Template repository**: click "Use this template" to create a new project, then run `project-init`. Initialization removes this note.
 
+<p align="center"><a href="README.md">简体中文</a> · <a href="README_en.md">English</a></p>
+
 <h1 align="center">{{PROJECT_NAME}}</h1>
 
 <p align="center">{{ONE_LINE_POSITIONING}}</p>
@@ -50,6 +52,7 @@
 | `doc/history-version/` | Archived implementation guides and test reports |
 | `AGENTS.md` | Agent working guide |
 | `CHANGELOG.md` | Version history |
+| [Wiki](https://github.com/SpeakingBottle/Cocoa/wiki) | Project overview and operation guide (Chinese and English) |
 
 ## Development Workflow
 

@@ -1,5 +1,7 @@
 > **模板仓库**：点击 “Use this template” 创建新项目，再运行 `project-init` 完成初始化。初始化会删除本说明。
 
+<p align="center"><a href="README.md">简体中文</a> · <a href="README_en.md">English</a></p>
+
 <h1 align="center">{{PROJECT_NAME}}</h1>
 
 <p align="center">{{ONE_LINE_POSITIONING}}</p>
@@ -50,6 +52,7 @@
 | `doc/history-version/` | 历史版本归档：实现指南与测试报告 |
 | `AGENTS.md` | 智能体工作指引 |
 | `CHANGELOG.md` | 版本变更记录 |
+| [Wiki](https://github.com/SpeakingBottle/Cocoa/wiki) | 项目说明与操作指南（中英文） |
 
 ## 开发工作流
 
