@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="cocoaTitle cocoaDesc">
+  <title id="cocoaTitle">Cocoa</title>
+  <desc id="cocoaDesc">A cream cocoa bean with a sprouting green leaf and a golden spark on a dark cocoa tile.</desc>
+
+  <defs>
+    <linearGradient id="cocoa-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6B3A20"/>
+      <stop offset="0.55" stop-color="#432313"/>
+      <stop offset="1" stop-color="#29130C"/>
+    </linearGradient>
+    <radialGradient id="cocoa-glow" cx="0.28" cy="0.16" r="0.8">
+      <stop offset="0" stop-color="#C97C42" stop-opacity="0.42"/>
+      <stop offset="0.6" stop-color="#C97C42" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#C97C42" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cocoa-bean" x1="0.18" y1="0" x2="0.82" y2="1">
+      <stop offset="0" stop-color="#FFF8EC"/>
+      <stop offset="0.55" stop-color="#F7E4C7"/>
+      <stop offset="1" stop-color="#E7C99C"/>
+    </linearGradient>
+    <linearGradient id="cocoa-leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ADD78F"/>
+      <stop offset="1" stop-color="#5C8A4B"/>
+    </linearGradient>
+    <linearGradient id="cocoa-spark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE09B"/>
+      <stop offset="1" stop-color="#EFAF3E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect width="512" height="512" rx="112" fill="url(#cocoa-bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#cocoa-glow)"/>
+  <rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#FFE9CF" stroke-opacity="0.09" stroke-width="3"/>
+
+  <!-- bean -->
+  <g transform="translate(256 272) rotate(-20)">
+    <path d="M0-132C48-116 86-66 86-16C86 46 50 106 0 132C-44 102 -76 44 -74-18C-72-66 -38-116 0-132Z"
+          fill="#1C0B06" opacity="0.45" transform="translate(8 14)"/>
+    <path d="M0-132C48-116 86-66 86-16C86 46 50 106 0 132C-44 102 -76 44 -74-18C-72-66 -38-116 0-132Z"
+          fill="url(#cocoa-bean)"/>
+    <path d="M-2-108C-10-74 12-36 2 0C-6 32 12 74 0 110"
+          fill="none" stroke="#7A4528" stroke-width="11" stroke-linecap="round"/>
+    <path d="M-62-58C-70-30 -70 8 -58 40"
+          fill="none" stroke="#D9B98B" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <!-- sprouting leaf -->
+  <path d="M216 152C198 114 166 86 126 76C124 112 146 146 216 152Z" fill="url(#cocoa-leaf)"/>
+  <path d="M208 145C184 120 158 96 132 80" fill="none" stroke="#446E39" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- AI spark -->
+  <path d="M400 86C403 106 412 115 432 118C412 121 403 130 400 150C397 130 388 121 368 118C388 115 397 106 400 86Z"
+        fill="url(#cocoa-spark)"/>
+</svg>
