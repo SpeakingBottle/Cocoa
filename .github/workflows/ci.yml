@@ -36,6 +36,7 @@ jobs:
           test -f README.md
           test -f CHANGELOG.md
           test -f LICENSE
+          test -f CONTRIBUTING.md
           test -f .editorconfig
           test -d doc/system-design
           test -d doc/system-develop
@@ -52,6 +53,22 @@ jobs:
 
       - name: 运行钩子自测
         run: python .agents/hooks/test_check_version_annotations.py
+
+  template-selftest:
+    name: 模板 · 初始化自测
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 已初始化的项目没有 .template-version，脚本会自动跳过。
+      - name: 校验未初始化状态与初始化后契约
+        run: python .agents/hooks/check_template.py .
 
   release-check:
     name: 发布 · CHANGELOG 一致性
