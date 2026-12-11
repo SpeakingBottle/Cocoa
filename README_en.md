@@ -1,29 +1,28 @@
-> **Template repository**: click "Use this template" to create a new project, then run `project-init`. Initialization removes this note.
+> **Template repository**: click "Use this template" to create a new project, then run `project-init`. Initialization rewrites this README for your project.
 
 <p align="center"><a href="README.md">简体中文</a> · <a href="README_en.md">English</a></p>
 
-<h1 align="center">{{PROJECT_NAME}}</h1>
+<h1 align="center">Cocoa</h1>
 
-<p align="center">{{ONE_LINE_POSITIONING}}</p>
+<p align="center">A project template for AI-assisted development: requirements, design, implementation, verification, and release each have their place.</p>
 
 ## Overview
 
-{{PROJECT_DESCRIPTION_EN}}
+Cocoa is a project template for AI-assisted development. It is stack-agnostic and ships no business code; instead it turns the conventions, document structure, version workflow, and quality gates for long-term collaboration between people and AI agents into a reusable skeleton.
+
+- **Documents are the source of truth**: business semantics live in `doc/system-design/`; code and documents stay in sync.
+- **Staged gates**: requirements, design, implementation, verification, release, and archive proceed stage by stage, each confirmed before the next.
+- **Automate what can be checked**: recurring issues become hooks or CI checks instead of long-lived review notes.
+- **Every version leaves a trail**: each release has an implementation guide, a test report, and archive records.
+
+Suitable for any software project — web, API, CLI, desktop, data pipeline, games. Not intended for one-off scripts or throwaway prototypes.
 
 ## Quick Start
 
-> The commands below are filled in during project initialization. When the stack is undecided, write `TODO:` instead of keeping placeholders.
-
-```bash
-# Install dependencies
-{{INSTALL_COMMAND}}
-
-# Start
-{{START_COMMAND}}
-
-# Run tests
-{{TEST_COMMAND}}
-```
+1. Click **Use this template** on GitHub, or copy this repository.
+2. Run the `project-init` skill in an AI session in the new project: it interviews you about the project, clears placeholders, decides which design artifacts apply, and rewrites `README`, `AGENTS.md`, `CHANGELOG.md`, and `LICENSE` for your project, then deletes itself.
+3. Run the `system-design` skill to complete the first version's requirements analysis and implementation guide.
+4. Develop version by version according to `AGENTS.md`.
 
 ## Project Structure
 
@@ -31,7 +30,7 @@
 .
 ├── .agents/
 │   ├── hooks/                 Repository hygiene hooks
-│   └── skills/                Agent skills
+│   └── skills/                Agent skills (project-init, system-design)
 ├── .github/                   CI and PR template
 ├── doc/
 │   ├── system-design/         Design documents (authoritative source)
@@ -64,15 +63,6 @@
 6. Archive: move documents into `doc/history-version/`, then update the CHANGELOG and README.
 
 See `AGENTS.md` for details.
-
-## Using This Template
-
-> Delete this section after initialization.
-
-1. Copy this template into a new project directory, or use GitHub's "Use this template".
-2. Run the `project-init` skill in an AI session. It interviews you about the project, removes placeholders, determines which design artifacts apply, and deletes itself when finished.
-3. Run the `system-design` skill to complete the first version's requirements and implementation guide.
-4. Develop according to `AGENTS.md`.
 
 ## License
 

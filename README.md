@@ -1,29 +1,28 @@
-> **模板仓库**：点击 “Use this template” 创建新项目，再运行 `project-init` 完成初始化。初始化会删除本说明。
+> **模板仓库**：点击 “Use this template” 创建新项目，再运行 `project-init` 完成初始化。初始化会把本 README 改写为项目自己的说明。
 
 <p align="center"><a href="README.md">简体中文</a> · <a href="README_en.md">English</a></p>
 
-<h1 align="center">{{PROJECT_NAME}}</h1>
+<h1 align="center">Cocoa</h1>
 
-<p align="center">{{ONE_LINE_POSITIONING}}</p>
+<p align="center">面向 AI 协作开发的项目模板：需求、设计、实现、验证、发布各有其位。</p>
 
 ## 项目简介
 
-{{PROJECT_DESCRIPTION}}
+Cocoa 是面向 AI 协作开发的项目模板。它不绑定技术栈，也不提供业务代码，而是把「人和 AI 智能体如何一起长期开发一个项目」所需的约定、文档结构、版本流程与质量门禁固化成可复制的骨架。
+
+- **文档是权威来源**：业务语义写在 `doc/system-design/`，代码与文档保持同口径。
+- **阶段门控**：需求、设计、实现、验证、发布、归档逐阶段推进，每个阶段确认后才进入下一阶段。
+- **能自动检查的不靠记忆**：重复出现的问题升级为钩子或 CI 检查，而不是长期留在评审报告里。
+- **版本有迹可循**：每个版本都有实现指南、测试报告与归档记录。
+
+适用于 Web / API / CLI / 桌面 / 数据管道 / 游戏等任意软件项目；不适用于一次性脚本与临时验证代码。
 
 ## 快速开始
 
-> 以下命令在项目初始化时填写；技术栈未定的写成 `TODO:`，不保留占位符。
-
-```bash
-# 安装依赖
-{{INSTALL_COMMAND}}
-
-# 启动
-{{START_COMMAND}}
-
-# 运行测试
-{{TEST_COMMAND}}
-```
+1. 在 GitHub 点击 **Use this template** 创建新项目，或直接复制本仓库。
+2. 在新项目的 AI 会话中运行 `project-init` 技能：它访谈项目需求、清理占位符、取舍设计产物，并把 `README`、`AGENTS.md`、`CHANGELOG.md`、`LICENSE` 改写为项目自己的内容，完成后删除自身。
+3. 运行 `system-design` 技能，完成第一版需求分析与实现指南。
+4. 按 `AGENTS.md` 的工作流逐版本开发。
 
 ## 目录结构
 
@@ -31,7 +30,7 @@
 .
 ├── .agents/
 │   ├── hooks/                 仓库卫生钩子
-│   └── skills/                智能体技能
+│   └── skills/                智能体技能（project-init、system-design）
 ├── .github/                   CI 与 PR 模板
 ├── doc/
 │   ├── system-design/         设计文档（需求与设计权威来源）
@@ -64,15 +63,6 @@
 6. 归档：移入 `doc/history-version/`，更新 CHANGELOG 与 README。
 
 细节见 `AGENTS.md`。
-
-## 使用本模板
-
-> 初始化完成后删除本节。
-
-1. 复制本模板到新项目目录，或使用 GitHub 的 “Use this template”。
-2. 在 AI 会话中运行 `project-init` 技能：它会访谈项目需求、清理占位符、确定设计产物，并在完成后删除自身。
-3. 运行 `system-design` 技能，完成第一版需求与实现指南。
-4. 按 `AGENTS.md` 的工作流开发。
 
 ## 许可证
 
