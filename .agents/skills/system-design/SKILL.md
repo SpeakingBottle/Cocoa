@@ -33,10 +33,10 @@ description: "Use when a project needs requirements analysis and design artifact
 
 | 编号 | 产物 | 是否适用 | 默认文件名 | 说明 |
 |---|---|---|---|---|
-| 01 | 数据字典 | 是 / 否 | `01-数据字典.csv` | 有结构化数据或核心对象时适用 |
-| 02 | 页面 / 交互设计 | 是 / 否 | `02-页面设计.md` | 有 UI、命令树或配置界面时适用 |
-| 03 | 业务流程 / 功能设计 | 是 / 否 | `03-业务流程.md` | 多角色或状态流转用流程；单角色无状态用功能设计 |
-| 04 | 权限矩阵 / 接口清单 | 是 / 否 | `04-权限矩阵.csv` | 有角色权限用矩阵；有 API/CLI/库契约用清单 |
+| 01 | 数据字典 | 是 / 否 | `01-data-dictionary.csv` | 有结构化数据或核心对象时适用 |
+| 02 | 页面 / 交互设计 | 是 / 否 | `02-page-design.md` | 有 UI、命令树或配置界面时适用 |
+| 03 | 业务流程 / 功能设计 | 是 / 否 | `03-business-flow.md` | 多角色或状态流转用流程；单角色无状态用功能设计 |
+| 04 | 权限矩阵 / 接口清单 | 是 / 否 | `04-permission-matrix.csv` | 有角色权限用矩阵；有 API/CLI/库契约用清单 |
 
 5. 对不适用的产物，明确处理方式：**删除 / 改名 / 合并到哪一份**。
 6. 用一段话复述项目范围与端侧/交付面，让用户确认；未确认不得进入阶段 1。
@@ -62,7 +62,7 @@ description: "Use when a project needs requirements analysis and design artifact
    - 说明列写字段语义、枚举值、编码规则、字段级约束；
    - 不写流程叙事（放 03）、不写页面布局（放 02）、不写权限（放 04）。
 3. 标记不确定项，逐一向用户确认。
-4. 写入 `doc/system-design/01-数据字典.csv`（或阶段 0 确认的文件名）。
+4. 写入 `doc/system-design/01-data-dictionary.csv`（或阶段 0 确认的文件名）。
 
 **CSV 列**：
 
@@ -91,7 +91,7 @@ description: "Use when a project needs requirements analysis and design artifact
    - **UI**：展示内容、筛选/搜索、操作、表单字段、状态与空态、特殊规则；
    - **CLI**：命令、参数、输出、错误码、交互确认、配置文件；
    - **GUI**：窗口/面板、控件、快捷键、状态。
-5. 写入 `doc/system-design/02-页面设计.md`（或阶段 0 确认的文件名）。
+5. 写入 `doc/system-design/02-page-design.md`（或阶段 0 确认的文件名）。
 
 **质量检查**：
 
@@ -122,7 +122,7 @@ description: "Use when a project needs requirements analysis and design artifact
   - 依赖与前置条件。
 - **两者都有** → 以业务流程为主文件，功能设计作为其中一节；不另起第二份。
 
-写入 `doc/system-design/03-业务流程.md`（或阶段 0 确认的文件名）。
+写入 `doc/system-design/03-business-flow.md`（或阶段 0 确认的文件名）。
 
 **Mermaid 要求**：
 
@@ -146,7 +146,7 @@ description: "Use when a project needs requirements analysis and design artifact
 
 ### 权限矩阵
 
-写入 `doc/system-design/04-权限矩阵.csv`（或阶段 0 确认的文件名）：
+写入 `doc/system-design/04-permission-matrix.csv`（或阶段 0 确认的文件名）：
 
 ```csv
 资源/页面,操作,角色1,角色2,角色3,数据范围,说明
@@ -158,7 +158,7 @@ description: "Use when a project needs requirements analysis and design artifact
 
 ### 接口清单
 
-写入 `doc/system-design/04-接口清单.csv`（阶段 0 确认）：
+写入 `doc/system-design/04-interface-list.csv`（阶段 0 确认）：
 
 ```csv
 接口/命令,方法/触发,入参,出参,错误码,权限,说明
@@ -219,10 +219,10 @@ description: "Use when a project needs requirements analysis and design artifact
 ```
 doc/
 ├── system-design/
-│   ├── 01-数据字典.csv
-│   ├── 02-页面设计.md          # 或阶段 0 确认的交互/功能设计
-│   ├── 03-业务流程.md          # 或阶段 0 确认的功能设计
-│   └── 04-权限矩阵.csv         # 或阶段 0 确认的接口清单
+│   ├── 01-data-dictionary.csv
+│   ├── 02-page-design.md        # 或阶段 0 确认的交互/功能设计
+│   ├── 03-business-flow.md      # 或阶段 0 确认的功能设计
+│   └── 04-permission-matrix.csv # 或阶段 0 确认的接口清单
 ├── vX.Y.Z-implementation-guide.md
 ├── vX.Y.Z-test-report.md
 └── history-version/
