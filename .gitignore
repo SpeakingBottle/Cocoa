@@ -1,37 +1,131 @@
-# OS
-.DS_Store
-Thumbs.db
-desktop.ini
+######################################################################
+# Build Tools (Backend)
+######################################################################
+.gradle
+/build/
+!gradle/wrapper/gradle-wrapper.jar
+target/
+!.mvn/wrapper/maven-wrapper.jar
 
+######################################################################
+# Dependencies (Frontend)
+######################################################################
+node_modules/
+dist/
+.vite/
+.pnpm-store/
+
+######################################################################
 # IDE
-.idea/
-.vscode/
-*.swp
-*.swo
+######################################################################
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
 
-# Local agent settings
-.claude/
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
 
-# Environment and secrets
-.env
-.env.*
-!.env.example
+### VS Code ###
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
 
-# Logs and temporary files
+### JRebel ###
+rebel.xml
+
+### NetBeans ###
+nbproject/private/
+build/*
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+### Claude Code 本地配置（忽略；skills 已迁移 .agents/） ###
+.claude/*
+
+### Superpowers 本地过程文档（项目不保留） ###
+docs/
+
+######################################################################
+# Logs & Temp
+######################################################################
+.codex-tmp/
+logs/
 *.log
-tmp/
-temp/
-.cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+selenium-debug.log
+*.xml.versionsBackup
+*.swp
+*.local
+.DS_Store
+logs
 
-# Python tooling (hooks)
+######################################################################
+# Test
+######################################################################
+tests/**/coverage/
+tests/e2e/reports
+
+######################################################################
+# Upload (Runtime)
+######################################################################
+D:/ruoyi/uploadPath
+
+######################################################################
+# Redis
+######################################################################
+dump.rdb
+
+######################################################################
+# drawio缓存
+######################################################################
+.$mockup*
+
+######################################################################
+# playwright
+######################################################################
+.playwright-mcp
+e2e/__pycache__/
+.agents/skills/**/__pycache__/
+.playwright-cli
+
+######################################################################
+# 数据库备份
+######################################################################
+**/sql/backup/
+
+######################################################################
+# 部署/调试残留：Windows 保留名文件 NUL（ssh-keyscan 重定向产生）、dist 打包产物（可重建、体积大）
+######################################################################
+NUL
+*.tar.gz
+.claude
+.logs
+
+# Python 缓存（仓库卫生钩子本机执行会产生；原仅忽略 e2e/ 与 .agents/skills/ 两处）
 __pycache__/
 *.pyc
-.pytest_cache/
 
-# Build outputs
-# 按项目技术栈取消注释或追加，例如：
-# dist/
-# build/
-# target/
-# node_modules/
-# .venv/
+# 本地运行/交付残留：上传目录（含用户文档）、本机 SSH 代理脚本、临时脚本
+/uploadPath/
+.git-ssh-proxy.cmd
+/tmp_*.py
+/tmp_*.out
+/tmp_*.err
+
+# 本地过程目录
+.doc-build/
+.tmp-contest/
+.tmp-*
