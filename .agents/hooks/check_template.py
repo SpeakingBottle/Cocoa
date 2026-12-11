@@ -63,11 +63,28 @@ REQUIRED_PATHS = [
     ".template-version",
     ".agents/skills/project-init/SKILL.md",
     ".agents/skills/system-design/SKILL.md",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    ".github/ISSUE_TEMPLATE/feature_request.yml",
+    ".github/ISSUE_TEMPLATE/config.yml",
     "doc/system-design/01-data-dictionary.csv",
     "doc/system-design/02-page-design.md",
     "doc/system-design/03-business-flow.md",
     "doc/system-design/04-permission-matrix.csv",
 ]
+
+TEMPLATE_GITIGNORE_HEADER = """######################################################################
+# Cocoa 模板 .gitignore 基线
+#
+# 只放与具体技术栈无关的通用忽略项。
+# 项目初始化时由 project-init 按项目技术栈追加构建产物与依赖目录，
+# 不要把项目专属路径（上传目录、备份目录、本机脚本）加进模板。
+######################################################################"""
+
+PROJECT_GITIGNORE_HEADER = """######################################################################
+# 示例项目 .gitignore
+#
+# 通用忽略项在前，项目专属条目追加在后。
+######################################################################"""
 
 # 模板基线里不应出现的项目专属残留。
 FORBIDDEN_IN_GITIGNORE = ["ruoyi", "rebel.xml", "dump.rdb", "D:/", "/uploadPath/"]
@@ -126,6 +143,58 @@ def write_text(path: Path, text: str) -> None:
         handle.write(text)
 
 
+def remove_yaml_job(text: str, job: str) -> str:
+    """按 2 空格缩进的 job 边界整块删除，保留其余内容。"""
+    lines = text.splitlines()
+    kept: list[str] = []
+    skipping = False
+    for line in lines:
+        if line == f"  {job}:":
+            skipping = True
+            continue
+        if skipping:
+            if line.startswith("  ") and not line.startswith("    "):
+                skipping = False
+            else:
+                continue
+        kept.append(line)
+    return "\n".join(kept) + ("\n" if text.endswith("\n") else "")
+
+
+def remove_markdown_section(text: str, heading: str) -> str:
+    lines = text.splitlines()
+    kept: list[str] = []
+    skipping = False
+    for line in lines:
+        if line.strip() == heading:
+            skipping = True
+            continue
+        if skipping:
+            if line.startswith("## "):
+                skipping = False
+            else:
+                continue
+        kept.append(line)
+    return "\n".join(kept).rstrip("\n") + "\n"
+
+
+def scan_cocoa(root: Path) -> list[str]:
+    """初始化后，除 CHANGELOG 的溯源行外不应再出现 Cocoa。"""
+    hits: list[str] = []
+    targets = [root / "AGENTS.md", root / "README.md", root / "LICENSE", root / ".gitignore"]
+    for directory in ("doc", ".github", ".agents"):
+        targets.extend(sorted((root / directory).rglob("*")))
+    for path in targets:
+        if not path.is_file() or path.name == "CHANGELOG.md":
+            continue
+        if path.suffix not in {".md", ".csv", ".yml", ".yaml", ".py", ".txt"}:
+            continue
+        for number, line in enumerate(read_text(path).splitlines(), start=1):
+            if "Cocoa" in line:
+                hits.append(f"{path.relative_to(root)}:{number}: {line.strip()}")
+    return hits
+
+
 def scan_placeholders(root: Path) -> list[str]:
     """扫描应当保持干净的文档位置；钩子脚本自身含有占位符字面量，不在扫描范围。"""
     hits: list[str] = []
@@ -182,6 +251,9 @@ def check_source(root: Path, checker: Checker, version: str) -> None:
     gitignore = read_text(root / ".gitignore")
     for marker in FORBIDDEN_IN_GITIGNORE:
         checker.require(marker not in gitignore, f".gitignore 混入项目专属条目：{marker}")
+    checker.require(
+        TEMPLATE_GITIGNORE_HEADER in gitignore, ".gitignore 缺少模板基线说明"
+    )
 
 
 def simulate_initialization(root: Path, dest: Path, version: str) -> None:
@@ -228,6 +300,31 @@ def simulate_initialization(root: Path, dest: Path, version: str) -> None:
     (dest / ".template-version").unlink(missing_ok=True)
     shutil.rmtree(dest / ".agents/skills/project-init", ignore_errors=True)
 
+    # 模板专属文件与配置
+    (dest / "CONTRIBUTING.md").unlink(missing_ok=True)
+    shutil.rmtree(dest / ".github/ISSUE_TEMPLATE", ignore_errors=True)
+    (dest / ".agents/hooks/check_template.py").unlink(missing_ok=True)
+
+    ci_path = dest / ".github/workflows/ci.yml"
+    write_text(ci_path, remove_yaml_job(read_text(ci_path), "template-selftest"))
+
+    hooks_readme = dest / ".agents/hooks/README.md"
+    hooks_text = remove_markdown_section(read_text(hooks_readme), "## check_template.py")
+    hooks_text = hooks_text.replace(
+        "命中或自测失败即红；修复后重新提交。`template-selftest` job 另外执行\n"
+        "`python .agents/hooks/check_template.py .`。",
+        "命中或自测失败即红；修复后重新提交。",
+    )
+    write_text(hooks_readme, hooks_text)
+
+    gitignore_path = dest / ".gitignore"
+    gitignore = read_text(gitignore_path)
+    assert TEMPLATE_GITIGNORE_HEADER in gitignore, ".gitignore 缺少模板基线说明"
+    write_text(
+        gitignore_path,
+        gitignore.replace(TEMPLATE_GITIGNORE_HEADER, PROJECT_GITIGNORE_HEADER),
+    )
+
 
 def check_initialized(root: Path, dest: Path, checker: Checker, version: str) -> None:
     hits = scan_placeholders(dest)
@@ -244,6 +341,34 @@ def check_initialized(root: Path, dest: Path, checker: Checker, version: str) ->
     checker.require(
         not (dest / ".agents/skills/project-init").exists(),
         "初始化后 project-init 技能未删除",
+    )
+    checker.require(
+        not (dest / "CONTRIBUTING.md").exists(), "初始化后 CONTRIBUTING.md 未删除"
+    )
+    checker.require(
+        not (dest / ".github/ISSUE_TEMPLATE").exists(),
+        "初始化后 ISSUE_TEMPLATE 未删除",
+    )
+    checker.require(
+        not (dest / ".agents/hooks/check_template.py").exists(),
+        "初始化后 check_template.py 未删除",
+    )
+    checker.require(
+        "template-selftest" not in read_text(dest / ".github/workflows/ci.yml"),
+        "初始化后 CI 仍保留 template-selftest job",
+    )
+    checker.require(
+        "check_template" not in read_text(dest / ".agents/hooks/README.md"),
+        "初始化后钩子文档仍提到 check_template",
+    )
+    checker.require(
+        "Cocoa" not in read_text(dest / ".gitignore"),
+        "初始化后 .gitignore 仍包含 Cocoa",
+    )
+
+    cocoa_hits = scan_cocoa(dest)
+    checker.require(
+        not cocoa_hits, "初始化后仍有 Cocoa 内容：\n    " + "\n    ".join(cocoa_hits[:5])
     )
 
     changelog = read_text(dest / "CHANGELOG.md")

@@ -104,9 +104,12 @@ description: "Use when a project is first created from this template and needs i
 | `doc/system-design/04-permission-matrix.csv` | 保留 / 改名 / 合并 / 删除 | 是否有权限模型或接口契约 |
 | `doc/system-develop/project-development.md` | 填已知架构、核心对象、约束；未知标 `TODO` | 访谈结果 |
 | `doc/system-develop/testing-strategy.md` | 勾选适用层级；命令未知标 `TODO` | 测试要求 |
-| `.gitignore` | 在通用基线之上按技术栈追加构建产物与依赖目录 | 技术栈 |
-| `.github/workflows/ci.yml` | 填 `build-test` 的构建与测试命令；未定则保留 `TODO` 与故意失败 | 技术栈 |
+| `.gitignore` | 改写顶部说明为项目自己的；在通用基线之上按技术栈追加构建产物与依赖目录 | 技术栈 |
+| `.github/workflows/ci.yml` | 填 `build-test` 的构建与测试命令；删除 `template-selftest` job；未定则保留 `TODO` 与故意失败 | 技术栈 |
 | `.agents/skills/system-design/SKILL.md` | 同步阶段 0 产物表、各阶段写入路径与目录树为实际文件名；删除的产物标为不适用 | 设计产物取舍 |
+| `CONTRIBUTING.md` | **删除** | 模板贡献指南不适用于新项目 |
+| `.github/ISSUE_TEMPLATE/` | **删除整个目录** | 表单面向模板仓库，新项目需要时自建 |
+| `.agents/hooks/check_template.py` | **删除** | 模板专用自测，新项目无 `.template-version` |
 | `.agents/skills/project-init/` | **删除整个目录** | 初始化完成后不再需要 |
 
 ### 四份设计产物的取舍规则
@@ -124,7 +127,7 @@ description: "Use when a project is first created from this template and needs i
 
 按已确认的方案改文件：
 
-1. 替换所有 `{{...}}` 占位符；确实未知的值写成 `TODO:`，不保留 `{{...}}`（否则阶段 4 的占位符检查会失败）。删除 `project-init` 注释。注意：`.github/workflows/` 里的 `${{ ... }}` 是 GitHub Actions 表达式，不是模板占位符，不要替换。
+1. 替换所有 `{{...}}` 占位符；确实未知的值写成 `TODO:`，不保留 `{{...}}`（否则阶段 4 的占位符检查会失败）。删除 `project-init` 注释。注意：`.github/workflows/` 里的 `${{ ... }}` 是 GitHub Actions 表达式，不是模板占位符，不要替换；`.agents/hooks/check_template.py` 里的 `{{...}}` 是自测脚本的字面量，该文件随后会删除，不要改。
 2. 填写 `AGENTS.md` ①，控制在 5–10 行，不写成需求文档。
 3. 更新 `AGENTS.md` ② 的文档表：只列实际存在的产物；删除的不要留。
 4. 重写 README / README_en：删除顶部的模板说明横幅（以 `> **模板仓库**` / `> **Template repository**` 开头的块）、Cocoa 项目介绍、模板自带的快速开始、Cocoa Wiki 链接行，替换为项目的项目名、定位、简介、快速开始命令与文档表。改写后 README 中不得再出现 Cocoa 模板相关内容。若用户不要英文镜像，删除 `README_en.md`，并从 README 的目录树移除对应引用。
@@ -135,10 +138,11 @@ description: "Use when a project is first created from this template and needs i
    - 合并的：保留一个主文件，删除另一个；
    - 删除的：从文档表与 README 中移除引用。
 7. 填 `project-development.md` 与 `testing-strategy.md` 的已知部分；未知处统一写 `TODO:`，不要编造。`testing-strategy.md` 里的 `{{..._COMMAND}}` 占位符必须替换为实际命令或 `TODO:`，不保留占位符。
-8. 在 `.gitignore` 的通用基线之上按技术栈追加构建产物与依赖目录，不加入与本项目无关的条目；能确定构建/测试命令就填 CI，不能确定就保留 `TODO` 与故意失败。
-9. 删除不再需要的 `.gitkeep`。
-10. 如果文档语言不是中文，同步修改 `AGENTS.md` ③ 的交流语言，并把保留的模板标题与说明翻成对应语言；不要中英文混写同一份文档。
-11. 同步 `.agents/skills/system-design/SKILL.md` 的项目产物现状：
+8. 把 `.gitignore` 顶部说明改写为项目自己的标题，去掉 Cocoa 与 `project-init` 字样；在通用基线之上按技术栈追加构建产物与依赖目录，不加入与本项目无关的条目。能确定构建/测试命令就填 CI，不能确定就保留 `TODO` 与故意失败。
+9. 清理模板专属文件与配置：删除 `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/` 整个目录、`.agents/hooks/check_template.py`；从 `.github/workflows/ci.yml` 删除 `template-selftest` job，并从 `.agents/hooks/README.md` 删除 `check_template.py` 一节及其在 CI 说明中的对应句。
+10. 删除不再需要的 `.gitkeep`。
+11. 如果文档语言不是中文，同步修改 `AGENTS.md` ③ 的交流语言，并把保留的模板标题与说明翻成对应语言；不要中英文混写同一份文档。
+12. 同步 `.agents/skills/system-design/SKILL.md` 的项目产物现状：
     - 阶段 0 产物表：产物名与文件名改为实际形态，表头「默认文件名」改为「文件名」，引导句改为「下表是本项目已确认的产物清单」；删除的产物标为「否 / —」；
     - 阶段 1–4 的写入路径改为实际文件名；删除的产物对应阶段改成一句「本项目不适用，跳过本节」，并清理正文中对它的引用，不保留会让人误创建文件的写入路径；
     - 末尾目录树改为实际产物；
@@ -181,6 +185,16 @@ grep -R -n 'project-init' AGENTS.md README.md CHANGELOG.md doc .agents --exclude
 
 # 7. CHANGELOG 不应保留模板说明
 ! grep -q "本文件是从 Cocoa 模板创建" CHANGELOG.md
+
+# 8. 模板专属文件与配置应已清理
+test ! -f CONTRIBUTING.md
+test ! -d .github/ISSUE_TEMPLATE
+test ! -f .agents/hooks/check_template.py
+! grep -q "template-selftest" .github/workflows/ci.yml
+! grep -q "check_template" .agents/hooks/README.md
+
+# 9. 除 CHANGELOG 的溯源行外，不应再有 Cocoa 内容（技能自身除外；此时应无输出）
+grep -R -n "Cocoa" AGENTS.md README.md LICENSE .gitignore doc .github .agents --exclude-dir=project-init 2>/dev/null
 ```
 
 另外人工核对：
@@ -193,6 +207,8 @@ grep -R -n 'project-init' AGENTS.md README.md CHANGELOG.md doc .agents --exclude
 - [ ] `.template-version` 已删除，`CHANGELOG.md` 初始条目含模板版本，且模板说明引用块已删除。
 - [ ] `doc/system-design/*.csv` 每行列数与表头一致。
 - [ ] `LICENSE` 的版权人与项目一致，已替换模板作者 `SpeakingBottle`。
+- [ ] `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/`、`.agents/hooks/check_template.py` 已删除，CI 无 `template-selftest` job。
+- [ ] 除 `CHANGELOG.md` 的溯源行外，全仓没有 Cocoa 模板内容；`.gitignore` 顶部说明已改写。
 - [ ] 全仓没有 `project-init` 残留引用（技能自身除外）。
 - [ ] 剩余 `TODO` 都是有意保留，并在汇报里列出。
 - [ ] 没有编造技术栈、命令或需求。
