@@ -128,7 +128,7 @@ description: "Use when a project is first created from this template and needs i
 2. 填写 `AGENTS.md` ①，控制在 5–10 行，不写成需求文档。
 3. 更新 `AGENTS.md` ② 的文档表：只列实际存在的产物；删除的不要留。
 4. 填写 README / README_en 的项目名、定位、简介、快速开始；删除顶部的模板说明横幅（以 `> **模板仓库**` / `> **Template repository**` 开头的块）、中文「使用本模板」与英文「Using This Template」两节。若用户不要英文镜像，删除 `README_en.md`，并从 README 的目录树移除对应引用。
-5. 填 `CHANGELOG.md` 的初始版本与日期；`LICENSE` 的年份与版权人。模板自带版权人（如 `Copyright (c) 2026 SpeakingBottle`）时，改为项目版权人，不保留模板作者。如果版本号单一来源是尚不存在的文件（如 `VERSION`），创建它并写入初始版本号。如果根目录存在 `.template-version`，读取其中的版本号，在初始版本条目下补一行「基于 [project-template](https://github.com/SpeakingBottle/project-template) v<版本号> 初始化。」，然后删除 `.template-version`。
+5. 填 `CHANGELOG.md` 的初始版本与日期；`LICENSE` 的年份与版权人。模板自带版权人（如 `Copyright (c) 2026 SpeakingBottle`）时，改为项目版权人，不保留模板作者。如果版本号单一来源是尚不存在的文件（如 `VERSION`），创建它并写入初始版本号。如果根目录存在 `.template-version`，读取其中的版本号，在初始版本条目下补一行「基于 [Cocoa](https://github.com/SpeakingBottle/Cocoa) v<版本号> 初始化。」，然后删除 `.template-version`。
 6. 按方案处理四份设计模板：
    - 保留的：删掉顶部「本文件是默认模板」说明，换成项目口径；
    - 改名的：同步改所有引用；
