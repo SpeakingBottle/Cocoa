@@ -42,7 +42,7 @@ git diff --check
 ## 分支与发布
 
 - 外部贡献从 `main` 拉分支，通过 PR 合入；维护者的小改动可直接提交到 `main`。
-- 发布：更新 `.template-version` → 提交 → 打 `vX.Y.Z` tag → push → 创建 GitHub Release → 合并。
+- 发布：更新 `.template-version` → 提交 → 打 `vX.Y.Z` tag → push → 创建 GitHub Release → 合并。必须完成上一次发布后才能开始下一版本的改动。
 - Release 正文手写，汇总上个版本以来的模板变化；`CHANGELOG.md` 是给新项目用的骨架，不记录模板自身的版本。
 
 ## 不要提交

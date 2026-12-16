@@ -16,6 +16,7 @@ Cocoa is a project template for AI-assisted development. It is stack-agnostic an
 - **Staged gates**: requirements, design, implementation, verification, release, and archive proceed stage by stage, each confirmed before the next.
 - **Automate what can be checked**: recurring issues become hooks or CI checks instead of long-lived review notes.
 - **Every version leaves a trail**: each release has an implementation guide, a test report, and archive records.
+- **One unreleased version at a time**: do not start work on the next version until the current one is fully released (tag, GitHub Release, merged into the default branch) and archived. Finished-but-unreleased versions must never pile up behind new work.
 
 Suitable for any software project — web, API, CLI, desktop, data pipeline, games. Not intended for one-off scripts or throwaway prototypes.
 
@@ -62,7 +63,7 @@ Suitable for any software project — web, API, CLI, desktop, data pipeline, gam
 ## Development Workflow
 
 1. Requirements and design: use the `system-design` skill to produce design documents and an implementation guide.
-2. Version preparation: create a version branch, update the single source of the version number, and record changes in `CHANGELOG.md`.
+2. Version preparation: first confirm the previous version is fully released and archived; then create a version branch, update the single source of the version number, and record changes in `CHANGELOG.md`.
 3. Implementation: work through the implementation guide task by task, verify, and commit.
 4. Verification and review: run layered tests, the regression checklist, and CI.
 5. Release: tag, create a release, and merge into the default branch.
