@@ -3,15 +3,19 @@
 """慕斯后台管理领域模板自测。
 
 未初始化（`.template-version` 存在）时：
-1. 校验模板源状态：版本一致、初始化技能/钩子/测试资产齐全、默认品牌仍属于慕斯；
+1. 校验模板源状态：版本一致、初始化技能/收尾器/模板资产/钩子齐全、默认品牌仍属于慕斯；
 2. 把仓库复制到临时目录，运行 project-init 的品牌初始化器，模拟新项目「杏子 / Apricot」，
-   断言品牌与路径改名、CHANGELOG 重置、旧品牌不残留、钩子检查通过。
+   断言品牌与路径改名、CHANGELOG 重置、旧品牌不残留、钩子检查通过；
+3. 再运行初始化收尾器：先断言预检不写入，再断言生成项目专属 README/AGENTS/CONTRIBUTING/
+   更新说明/Issue 与 PR 模板/实现指南与测试骨架、界面文案替换、示例设计归档、待办骨架、
+   模板入口与 CI 任务清理、残留为零、钩子与静态契约通过、重复收尾被拒绝。
 已初始化项目（缺少 .template-version 且无模板清单）直接跳过。
 退出码：0 通过或跳过；1 自测失败。
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -20,9 +24,17 @@ import tempfile
 from pathlib import Path
 
 IGNORE = shutil.ignore_patterns(".git", "node_modules", "target", "dist", "__pycache__", ".pytest_cache", ".playwright-mcp")
+ASSETS = [
+    "README.md.tmpl", "AGENTS.md.tmpl", "CONTRIBUTING.md.tmpl", "releaseNotes.ts.tmpl",
+    "PULL_REQUEST_TEMPLATE.md.tmpl", "bug_report.yml.tmpl", "feature_request.yml.tmpl",
+    "e2e_README.md.tmpl", "implementation-guide.md.tmpl", "test-report.md.tmpl",
+    "system-design_README.md.tmpl", "system-design_02-page-design.md.tmpl", "system-design_03-business-flow.md.tmpl",
+    "examples_demo-ticket_README.md.tmpl",
+]
 REQUIRED = [
     ".template-version", ".template-manifest.json", "AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE", "CONTRIBUTING.md",
     ".agents/skills/project-init/SKILL.md", ".agents/skills/project-init/scripts/init_project.py",
+    ".agents/skills/project-init/scripts/finalize_project.py",
     ".agents/skills/system-design/SKILL.md", ".agents/skills/local-dev-runbook/SKILL.md", ".agents/skills/leader-code-review/SKILL.md",
     ".agents/hooks/check_version_annotations.py", ".agents/hooks/check_doc_tables.py", ".agents/hooks/test_check_version_annotations.py",
     ".github/workflows/ci.yml", "e2e/run.py", "backend/sql/mousse_v0.1.0.sql",
@@ -30,7 +42,7 @@ REQUIRED = [
     "doc/system-develop/project-development.md", "doc/system-develop/testing-strategy.md", "doc/system-develop/tech-debt.md",
     "doc/system-develop/regression-checklist.md", "doc/system-develop/local-rebuild.md",
     "doc/system-develop/deployment.md", "doc/system-develop/go-live-checklist.md",
-]
+] + [f".agents/skills/project-init/assets/{name}" for name in ASSETS]
 
 
 class Checker:
@@ -81,6 +93,8 @@ def check_source(root: Path, c: Checker) -> str:
     c.require(manifest.get("template") == "Mousse", "模板清单 template 不是 Mousse")
     c.require(manifest.get("defaults", {}).get("zhName") == "慕斯", "模板清单缺少默认中文名")
     c.require(manifest.get("defaults", {}).get("enName") == "Mousse", "模板清单缺少默认英文名")
+    c.require(manifest.get("finalizer") == ".agents/skills/project-init/scripts/finalize_project.py", "模板清单缺少初始化收尾器入口")
+    c.require((root / str(manifest.get("finalizer", ""))).is_file(), "模板清单指向的初始化收尾器不存在")
     found = versions(root)
     c.require(set(found.values()) == {version}, f"模板版本与产品元数据不一致：{found} / {version!r}")
     c.require("SpeakingBottle" in text(root / "LICENSE"), "模板 LICENSE 版权人不是模板作者")
@@ -115,6 +129,144 @@ def scan_old_brand(root: Path, tokens: list[str]) -> list[str]:
     return hits
 
 
+RESIDUE_EXTS = {
+    ".md", ".csv", ".txt", ".py", ".java", ".xml", ".yml", ".yaml", ".properties", ".sql", ".json",
+    ".ts", ".tsx", ".js", ".jsx", ".cjs", ".vue", ".scss", ".css", ".html", ".svg", ".sh", ".ps1",
+    ".example", ".conf", ".cnf", ".dockerignore", ".editorconfig", ".gitattributes", ".gitignore", ".gitkeep",
+}
+MECHANISM_PATTERNS = [
+    r"project-init", r"check_template", r"template-selftest", r"\.template-(?:version|manifest)",
+    r"init_project\.py", r"finalize_project\.py", r"模板源", r"模板自身", r"模板默认", r"模板增量",
+    r"模板自测", r"模板初始化", r"模板专属", r"本模板", r"模板仓库", r"模板贡献", r"模板使用",
+    r"模板只", r"模板会", r"模板专用", r"初始化自测", r"初始化器", r"派生项目", r"派生新",
+]
+
+
+def scan_final_residue(root: Path) -> list[str]:
+    """收尾后独立复扫：除 CHANGELOG 溯源外不得有旧品牌；治理文档/脚本不得再有模板机制。"""
+    hits: list[str] = []
+    for path in sorted(root.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        if rel == "CHANGELOG.md" or any(part in {".git", "node_modules", "target", "dist", "__pycache__"} for part in path.relative_to(root).parts):
+            continue
+        if path.suffix.lower() not in RESIDUE_EXTS and path.name not in {"LICENSE", "Dockerfile", ".env.example", ".env.development", ".env.production", ".env.staging"}:
+            continue
+        content = text(path)
+        for token in ("慕斯", "Mousse", "MOUSSE", "mousse", "SpeakingBottle"):
+            if token in content:
+                hits.append(f"{rel}: 收尾后仍含模板品牌 {token!r}")
+                break
+        governance = rel in {"README.md", "AGENTS.md", "CONTRIBUTING.md"} or rel.startswith((".agents/", ".github/", "doc/", "e2e/"))
+        if governance:
+            for pattern in MECHANISM_PATTERNS:
+                if re.search(pattern, content):
+                    hits.append(f"{rel}: 收尾后仍含模板机制 {pattern!r}")
+                    break
+    return hits
+
+
+def run_python(script: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONUTF8"] = "1"
+    return subprocess.run([sys.executable, "-B", str(script), *args], env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def simulate_finalize(work: Path, version: str, c: Checker) -> None:
+    finalizer = work / ".agents/skills/project-init/scripts/finalize_project.py"
+    # 收尾后 work 内的脚本会按设计消失；保留一份到临时目录外侧，用于验证重复收尾被拒绝。
+    repeat_finalizer = work.parent / "finalize-repeat-check.py"
+    shutil.copyfile(finalizer, repeat_finalizer)
+    cmd = [
+        sys.executable, "-B", str(finalizer), "--root", str(work),
+        "--summary", "面向社区运营团队的活动筹备与协作后台",
+        "--tagline", "让每一次活动，都有清晰的流程与记录",
+        "--release-date", "2030-01-02",
+    ]
+    before_readme = text(work / "README.md")
+    before_state = text(work / ".agents/skills/project-init/.init-state.json")
+    preflight = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    c.require(preflight.returncode == 0, f"收尾预检失败：{preflight.stderr.strip() or preflight.stdout.strip()}")
+    c.require(text(work / "README.md") == before_readme and text(work / ".agents/skills/project-init/.init-state.json") == before_state, "收尾预检不应写入任何文件")
+    if preflight.returncode != 0:
+        return
+    applied = subprocess.run(cmd + ["--apply"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    c.require(applied.returncode == 0, f"收尾写入失败：{applied.stderr.strip() or applied.stdout.strip()}")
+    if applied.returncode != 0:
+        return
+
+    # 一次性入口、模板状态与 CI 模板任务彻底移除。
+    c.require(not (work / ".agents/skills/project-init").exists(), "收尾后仍保留 project-init 技能目录")
+    c.require(not (work / ".agents/hooks/check_template.py").exists(), "收尾后仍保留 check_template.py")
+    c.require(not (work / ".template-version").exists() and not (work / ".template-manifest.json").exists(), "收尾后仍保留模板状态文件")
+    c.require(not (work / ".github/ISSUE_TEMPLATE/config.yml").exists(), "收尾后仍保留模板 Issue 外链配置")
+    hooks_readme = text(work / ".agents/hooks/README.md")
+    c.require("check_template" not in hooks_readme and "check_version_annotations.py" in hooks_readme and "check_doc_tables.py" in hooks_readme, "钩子说明未只移除模板自测小节")
+    ci = text(work / ".github/workflows/ci.yml")
+    c.require(all(token not in ci for token in ("template-selftest", "check_template", "project-init", ".template-version", "慕斯", "模板自身")), "CI 仍引用模板专用任务、脚本或状态")
+    c.require("repo-gate:" in ci and "backend:" in ci and "frontend:" in ci and "hygiene:" in ci, "收尾后 CI 主体任务缺失")
+
+    # 项目专属治理文档与用户说明。
+    readme = text(work / "README.md")
+    c.require(readme.startswith("# 杏子 · Apricot\n") and "面向社区运营团队的活动筹备与协作后台" in readme, "README 未生成新项目身份与定位")
+    c.require("初始化待办" in readme and "原创品牌资产" in readme and "finalize_project.py" not in readme, "README 缺少待办或仍提到已删除的初始化脚本")
+    c.require("apricot_v0.1.0.sql" in readme and "apricot-mysql" in readme and "Copyright (c) 2030 Example Maintainer" in readme, "README 的 SQL/Compose/版权未使用新项目身份")
+    agents = text(work / "AGENTS.md")
+    c.require(agents.startswith("# AGENTS.md · 杏子（Apricot）\n") and "是面向社区运营团队的活动筹备与协作后台" in agents, "AGENTS.md 未按访谈定位生成")
+    c.require("### 4. 人工复核（硬性门禁）" in agents and "用户人工复核已完成并获明确确认" in agents, "AGENTS.md 缺少人工复核门禁或 DoD")
+    c.require("doc/examples/demo-ticket/" in agents and "doc/system-design/" in agents and "不是杏子的正式需求" in agents, "AGENTS.md 未区分正式设计与示例参考")
+    c.require("project-init" not in agents and "模板自身" not in agents, "AGENTS.md 仍残留模板入口说明")
+    contributing = text(work / "CONTRIBUTING.md")
+    c.require("杏子（Apricot）是面向社区运营团队的活动筹备与协作后台" in contributing and "人工复核" in contributing and "检查模板源" not in contributing and "模板" not in contributing, "CONTRIBUTING.md 未改写为项目贡献指南")
+    notes = text(work / "frontend/src/config/releaseNotes.ts")
+    c.require("version: '0.1.0'" in notes and "date: '2030-01-02'" in notes, "releaseNotes 版本或发布日期不正确")
+    c.require("杏子初始化版本：面向社区运营团队的活动筹备与协作后台" in notes and "原创" not in notes.split("export const releaseNotes", 1)[-1], "releaseNotes 未使用项目定位或仍冒称原创品牌")
+    pkg = json.loads(text(work / "frontend/package.json"))
+    c.require(pkg.get("description") == "杏子 · 面向社区运营团队的活动筹备与协作后台", "package.json description 未按定位更新")
+    for rel, marker in ((".github/PULL_REQUEST_TEMPLATE.md", "杏子（Apricot）"), (".github/ISSUE_TEMPLATE/bug_report.yml", "杏子可复现的问题"), (".github/ISSUE_TEMPLATE/feature_request.yml", "为杏子提交")):
+        c.require(marker in text(work / rel), f"{rel} 未生成项目专属模板")
+
+    # 界面文案：登录品牌语、首页定位与工作台特性标题。
+    login = text(work / "frontend/src/views/login.vue")
+    c.require("让每一次活动，都有清晰的流程与记录" in login and 'aria-label="产品特性"' in login, "登录页品牌语或特性标签未更新")
+    c.require(all(token not in login for token in ("后台管理模板", "模板特性", "轻盈的界面之下")), "登录页仍残留模板说明文案")
+    index = text(work / "frontend/src/views/index.vue")
+    c.require('class="hero-card__lead">面向社区运营团队的活动筹备与协作后台</p>' in index and "杏子当前处于初始化阶段" in index, "首页欢迎定位或初始化阶段说明未更新")
+    c.require("<h2 id=\"feature-title\">工作台特性</h2>" in index and "模板特性" not in index and "通用后台管理模板" not in index, "首页仍含模板特性或模板自述")
+
+    # 设计骨架与示例参考分离、版本过程文档重置。
+    skeleton = text(work / "doc/system-design/01-data-dictionary.csv").splitlines()
+    matrix = text(work / "doc/system-design/04-permission-matrix.csv").splitlines()
+    c.require(len(skeleton) == 1 and skeleton[0].startswith("对象,字段,") , "数据字典未生成仅有表头的待办骨架")
+    c.require(len(matrix) == 1 and "admin（超级管理员）" in matrix[0] and "common（普通用户）" in matrix[0], "权限矩阵未生成仅有表头的待办骨架")
+    c.require("待团队" in text(work / "doc/system-design/README.md") and "demo-ticket" in text(work / "doc/system-design/README.md"), "系统设计说明未标明待办状态与参考目录")
+    c.require("待办骨架" in text(work / "doc/system-design/02-page-design.md") and "待办骨架" in text(work / "doc/system-design/03-business-flow.md"), "页面或流程设计未生成待办骨架")
+    for name in ("01-data-dictionary.csv", "02-page-design.md", "03-business-flow.md", "04-permission-matrix.csv"):
+        c.require((work / "doc/examples/demo-ticket" / name).is_file(), f"示例参考缺少原设计文件：{name}")
+    c.require("demo:ticket:complete" in text(work / "doc/examples/demo-ticket/04-permission-matrix.csv"), "示例参考矩阵内容未完整归档")
+    c.require("示例工单参考" in text(work / "doc/examples/demo-ticket/README.md"), "示例参考目录缺少用途说明")
+    c.require("面向社区运营团队的活动筹备与协作后台" in text(work / "doc/v0.1.0-implementation-guide.md") and "待用户确认" in text(work / "doc/v0.1.0-implementation-guide.md"), "实现指南未重置为项目初始化骨架与待确认状态")
+    report = text(work / "doc/v0.1.0-test-report.md")
+    c.require("待实测" in report and "不得预填通过" in report and "待用户确认" in report, "测试报告未重置为待实测骨架")
+    changelog = text(work / "CHANGELOG.md")
+    c.require("慕斯（Mousse）" in changelog and "完成初始化收尾" in changelog and "`v0.1.0`" in changelog, "CHANGELOG 缺少模板溯源或收尾条目")
+
+    residues = scan_final_residue(work)
+    for hit in residues:
+        c.require(False, hit)
+    c.require(not residues, "收尾后仍存在模板品牌或机制残留")
+    for hook in ("check_version_annotations.py", "check_doc_tables.py", "test_check_version_annotations.py"):
+        p = run_python(work / ".agents/hooks" / hook, str(work)) if hook != "test_check_version_annotations.py" else run_python(work / ".agents/hooks" / hook)
+        c.require(p.returncode == 0, f"收尾后钩子 {hook} 失败：{p.stdout.strip()} {p.stderr.strip()}")
+    for contract in ("version_contract.py", "sql_contract.py", "permission_contract.py", "frontend_contract.py"):
+        p = run_python(work / "e2e" / contract)
+        c.require(p.returncode == 0, f"收尾后静态契约 {contract} 失败：{p.stdout.strip()} {p.stderr.strip()}")
+    again = subprocess.run([sys.executable, "-B", str(repeat_finalizer), "--root", str(work), "--summary", "重复收尾应被拒绝", "--apply"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    c.require(again.returncode == 1 and "收尾失败" in again.stderr and not (work / ".agents/skills/project-init").exists(), "收尾器应拒绝重复收尾且不再生成模板入口")
+
+
 def simulate(root: Path, version: str, c: Checker) -> None:
     with tempfile.TemporaryDirectory(prefix="mousse-template-") as tmp:
         work = Path(tmp) / "project"
@@ -147,6 +299,7 @@ def simulate(root: Path, version: str, c: Checker) -> None:
             c.require(p.returncode == 0, f"初始化后 {hook} 失败：{p.stdout.strip()} {p.stderr.strip()}")
         again = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         c.require(again.returncode == 1, "初始化器应拒绝覆盖已初始化项目")
+        simulate_finalize(work, version, c)
 
 
 def main(argv: list[str]) -> int:

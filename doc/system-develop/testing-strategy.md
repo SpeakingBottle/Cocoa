@@ -30,7 +30,8 @@
 - ESLint：`npm run lint` 必须 0 error；warning 不超过 `package.json` 的 `--max-warnings`（当前实测棘轮）。vue-tsc：`npm run typecheck` 错误数不得超过 `frontend/typecheck-baseline.json`，修掉旧错误同步调低，不调高；新增与重写慕斯文件 0 error。构建 `npm run build:prod` 仅由 Vite 转译，不替代类型检查。
 - 静态契约纯标准库 Python（SFC 点检需前端 node_modules 的 Vue 编译器）。所有脚本按 `__file__` 定位仓库根，不依赖 cwd；输出中文可读定位；每项登记在 `e2e/run.py` 唯一清单。
 - 当前 Mousse 基线契约：`version_contract`、`sql_contract`、`permission_contract`、`frontend_contract`、`vue_sfc_check`。后续新增状态/权限/主题规则优先补相应脚本，不靠评审记忆。
-- 模板初始化后由 `init_project.py` 改名 SQL/组件/加载器/背景路径；契约不得写死模板品牌目录，应匹配改名后的实际文件或约定模式。`check_template.py` 在临时副本实际初始化一次并跑初始化后钩子，防止模板自测只测源状态。
+- 模板初始化后由 `init_project.py` 改名 SQL/组件/加载器/背景路径；契约按改名后的实际约定定位，不写死某一品牌目录。`permission_contract.py` 优先读取 `doc/system-design/04-permission-matrix.csv`，初始化后的待办骨架尚无示例权限时回退到 `doc/examples/demo-ticket/04-permission-matrix.csv`。
+- `check_template.py` 在临时副本实际跑两阶段：品牌替换后断言新身份与钩子；收尾前验证 `--summary/--tagline` 预检零写入，收尾后断言项目文档/界面文案/骨架生成、参考归档、模板入口与 CI 任务清零、独立残留复扫为零、钩子与四项 Python 契约通过、重复收尾被拒绝。模板源 CI 的 `repo-gate` 还会对真实仓库跑完整 `e2e/run.py static`（含 Vue SFC）。
 
 ## 4. 本地 E2E 场景与数据规范
 

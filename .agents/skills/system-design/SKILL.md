@@ -1,11 +1,11 @@
 ---
 name: system-design
-description: "Use when requirements need analysis and design on the Mousse admin template — 需求分析 / 系统设计 / 数据字典 / 页面设计 / 业务流程 / 权限矩阵 / 实现指南 / 从示例工单扩展新业务模块。"
+description: "Use when requirements need analysis and design for the current project — 需求分析 / 系统设计 / 数据字典 / 页面设计 / 业务流程 / 权限矩阵 / 实现指南 / 从示例工单扩展新业务模块。"
 ---
 
 # System Design —— 需求分析 → 四件套 → 实现指南
 
-把用户需求转成可验证、可执行、能直接驱动慕斯后台开发的产物。适用于慕斯自身迭代，也适用于用 `project-init` 新建的后台项目；业务语义必须以本仓库当前的 `doc/system-design/` 为准。
+把用户需求转成可验证、可执行、能直接驱动当前后台项目开发的产物。适用于当前项目及其后续版本；业务语义必须以本仓库当前的 `doc/system-design/` 为准。若当前目录只有初始化待办骨架，先完成访谈与设计，不把示例工单误当作正式需求。
 
 ## 原则
 
@@ -20,7 +20,7 @@ description: "Use when requirements need analysis and design on the Mousse admin
 确认并简要记录：
 
 - 项目/版本目标、使用者、要解决的问题与本版明确不做的事项。
-- 交付面：慕斯默认是桌面 Web 后台，窄窗口用响应式抽屉与横向滚动表格；模板不内置独立移动 H5、小程序或第三方工作台入口。
+- 交付面：当前基座是桌面 Web 后台，窄窗口用响应式抽屉与横向滚动表格；若需求涉及独立移动 H5、小程序或第三方工作台入口，先明确是否另立产品或版本范围，不默认包含在当前后台中。
 - 新能力落点：保留原生模块、扩展示例工单，还是新增 `backend/ruoyi-<模块>` 与 `frontend/src/views/<模块>`。
 - 是否触及数据库、权限、菜单、状态机、部署、品牌主题；哪些需要新 Task，哪些不做。
 - 若在已发布版本上追加需求，先核对版本分支、标签与实现指南状态；未发布仍在飞的版本纳入当前版本，已发布才另开版本。
@@ -80,7 +80,7 @@ description: "Use when requirements need analysis and design on the Mousse admin
 5. 风险、回滚边界、需要人工验收的路径与账号准备方式（不写真实口令）。
 6. 收尾清单：全量验证、人工验收、文档同步、归档、CHANGELOG 与发布授权。
 
-慕斯当前基线：后端独立 `backend/ruoyi-demo` + 前端 `frontend/src/views/demo/ticket` + `backend/sql/` 下的幂等增量 + `doc/system-design/` 四件套。新项目初始化后的产物名称以实际确认为准。
+当前仓库基线：示例工单由后端独立 `backend/ruoyi-demo` + 前端 `frontend/src/views/demo/ticket` + `backend/sql/` 下的幂等增量实现，仅作分层参考，其设计资料位于 `doc/examples/demo-ticket/`；正式业务写进 `doc/system-design/` 四件套并以实际确认的模块名称为准。
 
 ## 交付前自检
 
@@ -88,4 +88,4 @@ description: "Use when requirements need analysis and design on the Mousse admin
 - [ ] `python .agents/hooks/check_doc_tables.py .` 与 `python .agents/hooks/check_version_annotations.py .` 通过。
 - [ ] 每个用户可见动作都有权限、状态、归属、错误语义；不把前端隐藏当安全边界。
 - [ ] 实现指南的验证命令真实可运行，未把计划写成已完成。
-- [ ] 未引入未确认范围、私有地址、真实凭证或与后台通用模板无关的私有流程。
+- [ ] 未引入未确认范围、私有地址、真实凭证或与本项目已确认范围无关的私有流程。

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * .vue 模板结构静态点检（慕斯）。
+ * .vue 模板结构静态点检（当前项目）。
  * 1. 使用 frontend/node_modules 里 Vue 官方 compiler-sfc 编译模板，提前发现缺结束标签等构建期错误；
  * 2. 禁止模板内部出现无结构指令的裸 <template>（会被当字面 <template> 元素而整段 display:none）；
  * 3. 检查模板中 HTML 注释成对闭合，防止提前闭合把注释文字渲染到页面。
@@ -26,7 +26,7 @@ function loadCompiler() {
 
 function checkTemplate(content, filename, compiler) {
   const errors = []
-  const result = compiler.compileTemplate({ source: content, filename, id: 'mousse-check' })
+  const result = compiler.compileTemplate({ source: content, filename, id: 'sfc-check' })
   for (const err of result.errors || []) errors.push('模板编译：' + (err.message || String(err)))
   // 裸 <template>：没有任何属性，或属性里没有结构指令/v-slot 简写。
   const tagRe = /<template(\s[^>]*)?>/g

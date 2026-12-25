@@ -19,7 +19,7 @@
 - **示例工单**：独立的 `ruoyi-demo` Maven 模块与前端 `views/demo/ticket`。包含提交、编辑、取消、受理、驳回、完成六个操作，状态机、时间线、表单校验、按钮权限、并发受理冲突与三种角色数据范围；是新增业务模块的参考实现。
 - **最小通用部署**：从源码构建 MySQL 8、Redis 7、后端与前端 Nginx 四个容器，配置全部来自环境变量。
 - **工程门禁与治理资产**：后端 JUnit 5 + Mockito 单测/打包/覆盖率汇总；前端 ESLint 与 vue-tsc 棘轮、生产构建；文档钩子、五项静态契约（版本、SQL、权限四方、设计系统、Vue SFC）、模板初始化自测与卫生扫描；中文变更日志、完整开发/测试/部署/上线文档、可复跑本地 HTTP 生命周期脚本与归档体制。
-- **技能与初始化**：`.agents/skills/` 随仓库受版本控制，含 `project-init`（新项目初始化）、`system-design`（需求设计四件套与实现指南）、`local-dev-runbook`（本地启停排障）、`leader-code-review`（用户明确触发的一次性验收评审）。
+- **技能与初始化**：`.agents/skills/` 随仓库受版本控制，含 `project-init`（新项目两阶段初始化：换品牌 → 收尾生成项目文档并清理模板入口）、`system-design`（需求设计四件套与实现指南）、`local-dev-runbook`（本地启停排障）、`leader-code-review`（用户明确触发的一次性验收评审）。
 
 ## 从模板派生新后台项目
 
@@ -34,10 +34,18 @@
      --zh-name "新项目" --en-name NewProject --slug newproject --author "版权人" --year 2026 --apply
    ```
 
-   脚本同步替换源码/配置/部署/文档中的默认品牌与版权、改名 `Mousse*` 组件目录与 `mousseLoading`/`login-mousse.svg`/`mousse_v0.1.0.sql` 等路径、重置中文 `CHANGELOG.md`、移除 `.template-version` 与模板清单；拒绝覆盖已初始化项目。
-4. 按技能人工重写 README、AGENTS ①、用户更新说明与新项目设计；原创 Logo/背景需新项目提供或后续设计，机械改名不等于品牌换新。验证通过后删除 `project-init` 与 `check_template.py`，再提交 `初始化：<项目名> 项目骨架`。
+   第一阶段只做机械、可复核的替换：品牌/版权/年份、`Mousse*` 组件目录与 `mousseLoading`/`login-mousse.svg`/`mousse_v0.1.0.sql` 等路径、CHANGELOG 重置，并在 `.agents/skills/project-init/.init-state.json` 记录一次性收尾身份；`.template-version` 与模板清单随即移除，脚本拒绝覆盖已初始化项目。
+4. 访谈得到一句话定位与登录品牌语后运行收尾器（先预检，确认后 `--apply`）：
 
-模板初始化自测由 `python .agents/hooks/check_template.py .` 实际把仓库复制到临时目录完成一次模拟初始化并验证无旧品牌/路径残留、初始化后钩子仍通过。
+   ```bash
+   python .agents/skills/project-init/scripts/finalize_project.py --root . \
+     --summary "面向某类团队的核心业务后台" --tagline "一句面向用户的品牌语" --release-date 2026-12-25 --apply
+   ```
+
+   收尾器在写入前完成全部锚点校验与残留预检，然后一次性：生成项目专属 `README.md`、`AGENTS.md`、`CONTRIBUTING.md`、`releaseNotes.ts`、Issue/PR 模板、进行中的实现指南与测试报告骨架；把登录品牌语、首页欢迎定位、工作台特性标题与 `package.json` 描述改成项目初稿；把示例原始设计移到 `doc/examples/demo-ticket/` 并在 `doc/system-design/` 建立空表头与待办提纲；改写 `doc/system-develop/` 中的模板条件说明；移除一次性初始化技能、`check_template.py`、CI 模板任务与 Issue 外链配置。默认不传 `--release-date` 时取当天日期。
+5. 审阅生成的文档与界面文案，按 README「初始化待办」安排原创 Logo/背景/加载与空态资产（需项目提供或后续设计，机械改名不等于品牌换新）、真实需求设计、示例工单去留与部署验收；检查通过后提交 `初始化：<项目名> 项目骨架`。
+
+模板初始化自测由 `python .agents/hooks/check_template.py .` 实际把仓库复制到临时目录完成两阶段模拟：先初始化为“杏子 / Apricot”，再生成“面向社区运营团队的活动筹备与协作后台”的项目文档并收尾；断言预检不写入、身份/文案/骨架正确、模板入口与 CI 任务清零、旧品牌与模板机制残留为零、钩子与静态契约仍通过、重复初始化/收尾被拒绝。
 
 ## 预览与体验
 
@@ -92,10 +100,10 @@
 │   ├── lib.py                       # 标准库 HTTP 客户端
 │   └── demo_ticket_lifecycle.py     # 专用测试实例的真实 HTTP 生命周期场景
 ├── .agents/
-│   ├── skills/                      # project-init / system-design / local-dev-runbook / leader-code-review
-│   └── hooks/                       # 版本标注、CSV、模板初始化自测与钩子自测
+│   ├── skills/                      # project-init（品牌/收尾两阶段） / system-design / local-dev-runbook / leader-code-review
+│   └── hooks/                       # 版本标注、CSV、模板两阶段自测与钩子自测
 ├── .template-version                # 模板源状态（新项目初始化后移除）
-├── .template-manifest.json          # 默认可替换品牌值、初始化器入口
+├── .template-manifest.json          # 默认可替换品牌值、初始化器与收尾器入口
 ├── AGENTS.md / CONTRIBUTING.md
 ├── CHANGELOG.md                     # 中文工程变更日志
 └── .github/workflows/ci.yml         # 后端、前端、仓库门禁、模板自测、卫生扫描与发布一致性
@@ -250,4 +258,4 @@ cd deploy && docker compose --env-file .env.example config
 
 - 开发约定、交互协议、DoD 与红线见 [AGENTS.md](AGENTS.md)；开发机制、技能/钩子/E2E/文档职责见[开发指引](doc/system-develop/project-development.md)；贡献与模板修改约束见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 - 变更记录见中文 [CHANGELOG.md](CHANGELOG.md)；版本号在 `frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`、`frontend/package.json` 与 `backend/pom.xml` 保持一致，模板源 `.template-version` 同步。用户向更新说明由 `releaseNotes.ts` 提供。
-- 代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 SpeakingBottle。派生新项目由 `project-init` 替换版权人与默认品牌；上游若依 RuoYi / RuoYi-Vue 采用 MIT License，Element Plus、Vue、Vite 等依赖保留各自许可与版权归属。
+- 代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 SpeakingBottle。派生新项目由 `project-init` 两阶段替换版权人、默认品牌与模板说明，原创品牌美术仍需项目提供；上游若依 RuoYi / RuoYi-Vue 采用 MIT License，Element Plus、Vue、Vite 等依赖保留各自许可与版权归属。

@@ -5,7 +5,7 @@
 
 ## ① 项目理解
 
-- **定位**：慕斯是 Cocoa 在后台管理方向的**领域项目模板**。它自身就是可运行、可迭代的默认后台，也是派生新后台项目的起点；从模板新建项目先使用 `.agents/skills/project-init` 更换默认品牌、文案与元数据并完成项目定位，慕斯模板自身不在源仓库运行初始化。
+- **定位**：慕斯是 Cocoa 在后台管理方向的**领域项目模板**。它自身就是可运行、可迭代的默认后台，也是派生新后台项目的起点；从模板新建项目使用 `.agents/skills/project-init` 的两阶段脚本（`init_project.py` 换品牌与路径，`finalize_project.py` 按项目定位生成专属文档、界面文案与设计待办并清理模板入口）完成初始化，慕斯模板自身不在源仓库运行初始化。
 - **技术栈**：Spring Boot 4.0.8 / Java 17 / MyBatis / Redis / MySQL 8；Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia。顶层 `backend/` 是 Maven 多模块根，`frontend/` 是 Vue 工程；`backend/ruoyi-admin` 等 Maven 子模块名沿用上游，不因顶层目录改名再改内部构件名。
 - **核心资产**：若依原生用户、角色、菜单、部门、岗位、字典、参数、公告、日志与监控；独立示例模块 `backend/ruoyi-demo` / `frontend/src/views/demo/ticket` 演示工单 `demo_ticket` 的提交、受理、驳回、完成、取消与时间线；原创五皮肤、明暗、加载、空态与登录视觉。
 - **默认角色**：`admin` 全部权限；`demo_requester` 仅本人申请可新建/查看/编辑待受理/取消；`demo_handler` 可看待受理池并受理、完成本人受理单；`demo_manager` 可看全部并驳回待受理单。`admin` 可代办动作但编辑仍只限申请人本人，详见 `doc/system-design/04-permission-matrix.csv`。
@@ -21,7 +21,7 @@
 | `doc/history-version/` | **历史版本归档**：已验收归档版本的实现指南与测试报告；归档不改写，新项目初始化后不继承模板自身归档 |
 | `doc/vX.Y.Z-implementation-guide.md` / `doc/vX.Y.Z-test-report.md` | **进行中版本**的实现指南与测试报告，位于 `doc/` 根；版本收尾时移入 `doc/history-version/` 对应子目录 |
 | `e2e/` | 可复跑工程资产：统一入口 `run.py`、静态契约、本地场景脚本；不是临时脚本堆放处 |
-| `.agents/skills/` | 随仓库治理资产：`project-init` 初始化新项目；`system-design` 需求与设计；`local-dev-runbook` 本地启停排障；`leader-code-review` 一次性验收评审。按需加载，不是版本归档 |
+| `.agents/skills/` | 随仓库治理资产：`project-init` 两阶段初始化并收尾新项目；`system-design` 需求与设计；`local-dev-runbook` 本地启停排障；`leader-code-review` 一次性验收评审。按需加载，不是版本归档 |
 | `.agents/hooks/` | 仓库卫生钩子与自测：版本演进标注、CSV 列一致性、模板初始化自测；说明见其 README |
 | `AGENTS.md` / `CHANGELOG.md` / `CONTRIBUTING.md` | 智能体与贡献者入口 / 中文工程变更日志 / 模板仓库贡献说明 |
 

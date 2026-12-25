@@ -1,6 +1,6 @@
 ---
 name: local-dev-runbook
-description: "Use when starting, restarting, verifying or stopping the Mousse local development stack — 启动后端 / 启动前端 / 本地没有 MySQL 或 Redis / 端口被占用 / 重启后改动不生效 / 登录失败 / 修改后该跑哪些检查。"
+description: "Use when starting, restarting, verifying or stopping the current project's local development stack — 启动后端 / 启动前端 / 本地没有 MySQL 或 Redis / 端口被占用 / 重启后改动不生效 / 登录失败 / 修改后该跑哪些检查。"
 ---
 
 # 本地开发运行手册 —— 启、验、停

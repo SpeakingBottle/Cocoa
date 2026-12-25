@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""慕斯工程 E2E / 静态契约统一入口。
+"""工程 E2E / 静态契约统一入口。
 
 分层与前置：
   static：纯源码扫描，不连后端/MySQL/Redis，秒级，Task 自检与 CI repo-gate 运行；
@@ -22,10 +22,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC_SUITE = [
-    ("version_contract.py", [], "版本四源一致、模板清单/初始化器与中文 CHANGELOG 口径"),
+    ("version_contract.py", [], "版本四源一致与中文 CHANGELOG 口径"),
     ("sql_contract.py", [], "示例增量 SQL 幂等、禁止写账号弱口令、菜单与字典集合"),
     ("permission_contract.py", [], "Controller @PreAuthorize、SQL 权限、权限矩阵、前端引用四方对账"),
-    ("frontend_contract.py", [], "五皮肤/令牌/加载/品牌资产/用户文案与已移除业务挂载点"),
+    ("frontend_contract.py", [], "五皮肤/令牌/加载/品牌资产、用户说明挂载点与登录页安全配置"),
     ("vue_sfc_check.cjs", [], "用前端本地 Vue 编译器点检 .vue 模板结构与注释配对"),
 ]
 LOCAL_SUITE = [
@@ -57,8 +57,18 @@ def precheck() -> list[str]:
     return errors
 
 
+def use_utf8_stdio() -> None:
+    """Windows 非 UTF-8 终端/管道下统一 UTF-8，避免中文输出或 ©、替换字符触发编码异常。"""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+        except (AttributeError, OSError, ValueError):
+            pass
+
+
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="慕斯静态契约 / 本地 E2E 统一入口")
+    use_utf8_stdio()
+    parser = argparse.ArgumentParser(description="静态契约 / 本地 E2E 统一入口")
     parser.add_argument("layer", choices=["static", "local"])
     parser.add_argument("--list", action="store_true", help="只列清单不执行")
     parser.add_argument("--only", default="", help="逗号分隔的场景名（不带 .py/.cjs）")
@@ -86,8 +96,11 @@ def main(argv: list[str]) -> int:
     for script, extra, desc in todo:
         cmd = (["node", str(ROOT / "e2e" / script)] if script.endswith(".cjs") else [sys.executable, "-B", str(ROOT / "e2e" / script)]) + extra
         started = time.monotonic()
+        child_env = os.environ.copy()
+        child_env["PYTHONIOENCODING"] = "utf-8"
+        child_env["PYTHONUTF8"] = "1"
         try:
-            proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=args.timeout)
+            proc = subprocess.run(cmd, cwd=ROOT, env=child_env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=args.timeout)
             elapsed = time.monotonic() - started
             output = (proc.stdout + proc.stderr).strip()
             ok = proc.returncode == 0

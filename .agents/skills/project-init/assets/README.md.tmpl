@@ -1,0 +1,144 @@
+# {{ZH_NAME}} · {{EN_NAME}}
+
+> {{SUMMARY}}
+
+{{ZH_NAME}}当前处于**初始化阶段**：通用后台基座与示例工单已经可以运行，用于承载后续真实业务；正式业务模块与原创品牌视觉仍按下方待办推进。产品版本为 `{{VERSION}}`。
+
+## 已具备的能力
+
+- **通用后台**：基于若依 RuoYi 前后端分离版，保留用户、角色、菜单、部门、岗位、字典、参数、通知公告（含已读）、操作与登录日志、在线用户、定时任务、缓存与服务监控。
+- **界面与外观**：账号登录、可选注册、锁屏与静态欢迎首页；五套皮肤均提供亮暗外观，支持跟随系统/浅色/深色三档，本机记住选择；提供品牌漩涡加载、空态、更新日志与响应式窄窗口。
+- **示例工单**：独立的 `ruoyi-demo` 模块演示提交、编辑、取消、受理、驳回、完成与时间线，三种示例角色拥有不同按钮权限和数据范围；它是团队编写新业务的参考实现，并非{{ZH_NAME}}的正式业务范围。
+- **工程治理**：`AGENTS.md` 工作流、人工复核门禁、`system-design` 等技能、文档钩子、五层静态契约、真实 HTTP 场景、技术债台账与 CI。
+
+## 技术栈与目录
+
+| 层 | 技术 |
+|---|---|
+| 后端 | Spring Boot 4.0.8 / Java 17 / MyBatis / Spring Security / Redis / MySQL 8 / Quartz |
+| 前端 | Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia |
+| 交付 | Node 22 构建、Maven 多模块、Docker Compose 最小四服务（源码构建） |
+
+```text
+{{EN_NAME}}/
+├── backend/                  # Maven 聚合根；ruoyi-admin/framework/system/quartz/common/demo
+│   ├── ruoyi-demo/           # 独立示例工单模块（com.ruoyi.demo）
+│   └── sql/                  # 原生基线 + 示例增量 {{SQL_FILE}}
+├── frontend/                 # Vue 3 管理端，.env.* 注入页面标题
+├── deploy/                   # docker-compose.yml、Dockerfile、Nginx、外置配置示例
+├── doc/
+│   ├── system-design/        # {{ZH_NAME}}设计真源：当前为待办骨架
+│   ├── examples/demo-ticket/ # 示例工单参考设计，非正式业务设计
+│   ├── system-develop/       # 机制、测试、技术债、回归、重建、部署、上线
+│   ├── history-version/      # 已归档版本（当前为空）
+│   └── v{{VERSION}}-implementation-guide.md / v{{VERSION}}-test-report.md
+├── e2e/                      # run.py 统一入口：static 静态契约 / local 真实服务场景
+├── .agents/                  # 随仓库受版本控制的技能与钩子
+├── .github/                  # CI、Issue 与 PR 模板
+├── AGENTS.md / CONTRIBUTING.md / CHANGELOG.md / LICENSE
+```
+
+## 快速开始
+
+前置：JDK 17+、Maven 3.9+、Node 22 与 npm、MySQL 8.0+、Redis 6+。首次使用请先阅读 `AGENTS.md`；涉及真实需求前先按 `.agents/skills/system-design/SKILL.md` 产出自己的设计四件套。
+
+### 1. 准备数据库
+
+在同一个 MySQL 库中按顺序执行三份脚本（脚本不会创建业务账号；请自行创建账号并在角色管理中绑定 `demo_requester`、`demo_handler`、`demo_manager` 验证示例工单）：
+
+```bash
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS {{SLUG}} DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -uroot -p --default-character-set=utf8mb4 {{SLUG}} < backend/sql/ry_20260417.sql
+mysql -uroot -p --default-character-set=utf8mb4 {{SLUG}} < backend/sql/quartz.sql
+mysql -uroot -p --default-character-set=utf8mb4 {{SLUG}} < backend/sql/{{SQL_FILE}}
+```
+
+- `ry_20260417.sql` 是若依原生基线；`quartz.sql` 建定时任务表；`{{SQL_FILE}}` 是幂等的示例模块增量（含表、字典、角色、菜单与授权）。
+- 原生默认管理员为 `admin`，初始口令是若依公开默认值 `admin123`。**首次登录立即改密**；非本地环境上线前先在数据库中替换公开口令散列，或由管理员完成初始化后禁用默认口令。
+- 重建开发库会清空数据，仅对确认可丢弃的本机库执行，详见 `doc/system-develop/local-rebuild.md`。
+
+### 2. 启动后端
+
+通过环境变量提供连接信息，不把真实值写入仓库：
+
+| 变量 | 说明 | 本地参考 |
+|---|---|---|
+| `SERVER_PORT` | 后端 HTTP 端口 | `8080` |
+| `DB_URL` | JDBC URL | `jdbc:mysql://localhost:3306/{{SLUG}}?...` |
+| `DB_USERNAME` / `DB_PASSWORD` | 数据库账号/口令 | 按本机环境设置 |
+| `REDIS_HOST` / `REDIS_PORT` / `REDIS_DATABASE` | Redis 连接 | `localhost` / `6379` / `0` |
+| `REDIS_PASSWORD` | Redis 口令 | 有认证时设置 |
+| `JWT_SECRET` | JWT 签名密钥 | **必须设置**足够长的随机串 |
+| `{{ENV_PREFIX}}_UPLOAD_PATH` / `LOG_PATH` | 上传与日志目录 | 指向本机有写权限的目录 |
+
+```bash
+cd backend
+mvn -B -ntp -DskipTests package
+java -jar ruoyi-admin/target/ruoyi-admin.jar
+```
+
+`GET http://localhost:8080/captchaImage` 返回 HTTP 200 可作为启动探针；真实口令只放在本机环境或未入库配置中。
+
+### 3. 启动前端
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite 将 `/dev-api` 代理到 `vite.config.ts` 的 `baseUrl`（默认 `http://localhost:8080`）；后端改端口时同步修改并重启。页面标题由 `frontend/.env.*` 的 `VITE_APP_TITLE` 注入，当前为 `{{ZH_NAME}}`。
+
+### 4. Docker Compose（可选）
+
+`deploy/` 提供从源码构建的四服务编排：`{{SLUG}}-mysql`、`{{SLUG}}-redis`、`{{SLUG}}-backend`、`{{SLUG}}-frontend`。
+
+```bash
+cd deploy
+cp .env.example .env    # 仅为 MYSQL_* / REDIS_PASSWORD / JWT_SECRET 填入强随机值，.env 不入库
+docker compose up -d --build
+docker compose ps
+```
+
+默认从 `http://localhost:8088` 访问（`HTTP_PORT` 可调）。MySQL、Redis 与后端端口不对外发布；Nginx 仅放行 `/prod-api/profile/avatar/` 只读头像，其它 `/prod-api/profile/` 直链返回 403。首次建卷才会导入 SQL；已有数据卷不会自动重跑，`docker compose down -v` 会清空本地卷，仅在确认可丢弃并获授权后使用。详细配置与排障见 `doc/system-develop/deployment.md`。仅校验编排可运行：
+
+```bash
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet
+```
+
+## 开发与质量门禁
+
+```bash
+# 文档钩子与静态契约（SFC 点检需要先在前端安装依赖）
+python .agents/hooks/check_version_annotations.py .
+python .agents/hooks/check_doc_tables.py .
+python e2e/run.py static -v
+
+# 后端单测与打包
+cd backend && mvn -B -ntp test && mvn -B -ntp -DskipTests package
+
+# 前端检查
+cd frontend && npm run lint && npm run typecheck && npm run build:prod
+```
+
+- 实际使用说明以 `AGENTS.md` 为准：需求设计 → 版本准备 → 开发实现 → **人工复核** → 验证审查与文档收口 → 归档 → 发布（另行授权）。
+- 新增业务放独立模块 `backend/ruoyi-<模块>` 与 `frontend/src/views/<模块>`，不要塞回 `ruoyi-system` 或 `ruoyi-admin`；状态机、数据范围、权限和测试写法可参考示例工单。
+- 前端 ESLint 与类型检查为棘轮：新写或重写文件必须 0 error，历史基线只降不升；测试证据须区分单测、静态契约、真库/HTTP、浏览器与容器，未执行项如实记录。
+- 真实服务场景 `e2e/run.py local` 只对专用测试实例运行，账号口令仅来自环境变量；准备步骤见 `e2e/README.md`。
+
+## 初始化待办（交付前处理）
+
+- [ ] **原创品牌资产**：当前 Logo、favicon、四枚风味徽记、皮肤背景、登录背景、加载与空态图形仍沿用初始化基座的基础美术，仅文字与引用已替换。请项目提供自己的原创 SVG 并替换 `frontend/src/assets/logo/*`、`public/favicon.svg`、`frontend/src/assets/images/skins/*`、`frontend/src/assets/images/{{LOGIN_SVG}}` 及加载/空态图形；同步更新 `doc/system-design/02-page-design.md`。
+- [ ] **真实需求设计**：按 `system-design` 技能把 `doc/system-design/` 的四份待办骨架写成{{ZH_NAME}}的真实数据字典、页面设计、业务流程与权限矩阵；`doc/examples/demo-ticket/` 只作参考。
+- [ ] **界面与用户说明**：登录品牌语、首页欢迎文案、`frontend/src/config/releaseNotes.ts` 与 `package.json` 描述由初始化收尾生成了项目初稿；随真实功能上线持续改写，确保只描述已交付能力。
+- [ ] **示例模块去留**：保留则作为团队分层范本并维护其测试；移出正式菜单或删除模块须另立 Task，同步清理后端、前端、SQL、权限矩阵参考、契约与文档，不能只隐藏页面。初始化 SQL 不创建任何账号，请通过后台自行建立测试账号并绑定示例角色。
+- [ ] **部署与验收**：首次部署替换所有占位密钥并改默认口令；按 `doc/system-develop/regression-checklist.md` 在真实数据库、浏览器与可用 Docker 环境完成人工复核，证据写入测试报告。
+
+## 文档与贡献
+
+- 需求与设计真源：`doc/system-design/`；开发机制、测试策略、技术债、回归与上线清单：`doc/system-develop/`；版本实况：`doc/v{{VERSION}}-implementation-guide.md`、`doc/v{{VERSION}}-test-report.md`。
+- 工程变更记录在中文 [CHANGELOG.md](CHANGELOG.md)；面向使用者的版本说明在 [releaseNotes.ts](frontend/src/config/releaseNotes.ts)。贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 许可
+
+以 [MIT License](LICENSE) 发布，Copyright (c) {{YEAR}} {{AUTHOR}}。后端沿用 RuoYi / RuoYi-Vue（MIT）；Vue、Vite、Element Plus 等第三方依赖保留各自许可与版权。

@@ -51,28 +51,20 @@ def main() -> int:
     directive = next((p for p in (FE / "src/directive").iterdir() if p.is_file() and p.name.lower().endswith("loading.ts")), None)
     directive_src = directive.read_text(encoding="utf-8") if directive else ""
     if not directive or "paintSwirl" not in directive_src or ".el-loading-spinner .circular" not in directive_src:
-        errors.append("未找到复用 Element Plus 遮罩并替换慕斯漩涡 SVG 的加载指令实现")
+        errors.append("未找到复用 Element Plus 遮罩并替换品牌漩涡 SVG 的加载指令实现")
     if "setAttribute('element-loading-svg'" in directive_src or 'setAttribute("element-loading-svg"' in directive_src:
         errors.append("加载指令不应向 Element Plus 传入自定义 svg 选项（开发态会触发 innerHTML 覆盖子节点警告），应挂载后替换 DOM")
     html = read("index.html")
     if 'id="loader-wrapper"' not in html or "prefers-reduced-motion" not in (FE / "src/assets/styles/loading.scss").read_text(encoding="utf-8"):
         errors.append("首屏加载器或减少动效退化缺失")
-    if "MOUSSE_LOADING" in loading:
-        # 模板源/初始化副本都允许，常量前缀由品牌初始化器统一替换；此处只确认导出模式。
-        pass
     settings = read("src/settings.ts")
     if "footerContent:" not in settings or "title:" not in settings:
         errors.append("settings.ts 缺少标题或页脚文案")
     releases = read("src/config/releaseNotes.ts")
     if not re.search(r"version: '\d+\.\d+\.\d+'", releases) or "summary:" not in releases:
         errors.append("releaseNotes.ts 缺少当前版本或摘要")
-    # 旧业务页头 teleport 目标已移除，原生页面不得再引用。
     for vue in (FE / "src").rglob("*.vue"):
         source = vue.read_text(encoding="utf-8")
-        if "ms-admin-header-actions" in source:
-            errors.append(f"仍引用已移除的业务页头插槽：{vue.relative_to(ROOT)}")
-        if re.search(r"<qa-|from ['\"]@/.*qa", source):
-            errors.append(f"仍残留原业务组件引用：{vue.relative_to(ROOT)}")
         # Vue scoped 样式中的 `:global(html.dark) .child` 会被当前 SFC 编译链错误降为 `html.dark`，
         # 把登录页/局部样式泄漏到整个应用（曾导致默认皮肤暗色整页底色变浅）。根状态样式必须整段写入 :global(...) 或独立非 scoped 样式块。
         if re.search(r":global\([^)]*html[^)]*\)\s+[.:#\[]", source):

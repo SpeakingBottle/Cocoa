@@ -1,0 +1,66 @@
+# e2e/ —— {{ZH_NAME}}工程门禁与端到端回归资产
+
+这里不是临时脚本堆放处，而是{{ZH_NAME}}工程治理的一部分：纯源码静态契约进入 CI，需要真实服务的场景由本地/验收环境运行并留下证据。新增或调整业务模块时同步维护本目录，不绕过失败断言。
+
+## 分层与入口
+
+```bash
+python e2e/run.py static --list                 # 列出静态契约（改代码/提交前先看）
+python e2e/run.py static                        # 全量静态契约，纯源码扫描，不连服务
+python e2e/run.py static --only permission_contract -v
+python e2e/run.py local --list                  # 列真实服务场景与前置
+# 配置好专用测试实例与账号环境变量后：
+python e2e/run.py local --only demo_ticket_lifecycle -v
+```
+
+退出码：0 全部通过；1 有失败、超时或前置不满足；2 用法错误。失败时完整输出在末尾回放，不闷掉。
+
+### static 层（每次改动 / CI `repo-gate`）
+
+| 脚本 | 守什么 |
+|---|---|
+| `version_contract.py` | 后端父 POM、前端 package、settings、releaseNotes 四处版本一致，CHANGELOG 有未发布或当前版本节 |
+| `sql_contract.py` | 示例增量仅一份；幂等表/字典/菜单关键字；禁止写账号/组织表、禁止弱口令散列与 DROP/DELETE；四字典三角色八权限九菜单 ID |
+| `permission_contract.py` | Controller 8 个 `@PreAuthorize`、SQL 菜单权限、权限矩阵、前端引用四方对账；`common` 不获示例权限。矩阵优先读 `doc/system-design/04-permission-matrix.csv`，该文件尚无示例权限时回退到 `doc/examples/demo-ticket/04-permission-matrix.csv` |
+| `frontend_contract.py` | 五皮肤键/主色/亮暗 SVG、徽记与登录背景、非默认皮肤选择器、加载 SVG 导出与 v-loading 注册、公告/用户更新日志挂载点、组件解析与登录页公开配置边界 |
+| `vue_sfc_check.cjs` | 借 `frontend/node_modules` 的 Vue 官方 `compiler-sfc` 编译模板，拦截缺结束标签、裸 `<template>`、注释提前闭合。先 `cd frontend && npm ci`；`--self-test` 验证检查有效 |
+
+静态契约不需要后端、MySQL、Redis；但 `vue_sfc_check.cjs` 需要本地已装前端依赖，CI 负责安装。新增契约统一登记到 `run.py` 的 `STATIC_SUITE`，不要另起第二份清单。
+
+当前 `sql_contract.py`、`permission_contract.py` 与 `demo_ticket_lifecycle.py` 针对示例工单模块；保留示例时它们必须继续通过。若团队决定移除示例模块，另立 Task 同时更新契约与本地场景，改为守护{{ZH_NAME}}自己的业务规则，不要直接删除测试后留下空门禁。
+
+### local 层（冻结验收 / 真实服务回归）
+
+`demo_ticket_lifecycle.py` 用标准库 HTTP 驱动真实后端，验证：
+
+- 申请人提交、处理人受理并完成；字符串工单 ID/日志 ID、列表不含 description、正文换行与时间线顺序；
+- 编辑仅申请人本人待受理且不写日志；管理员对非本人工单编辑仍 403；
+- 驳回空白原因 400、驳回原因 trim、取消与终态重复动作 409、各角色越权 403；
+- 空白/超长标题、非法字典、过去日期 400；
+- 处理人与管理员两个线程同时受理同一待受理单，恰一个成功，败者 403/409，时间线仅一条 accept；
+- 管理员自建可编辑、处理人受理后管理员可代办完成；跨范围详情 403、不存在 404、非法 ID 400。
+
+**仅对专用测试实例运行**，脚本不连接/清理数据库，不做生产兼容。准备：
+
+1. 用一个可丢弃的专用库按 README 初始化三份 SQL；不要对共享库或生产库执行。测试实例临时关闭验证码，仅限本机或隔离网络，不把测试开关带入交付配置。
+2. 通过管理后台建四个测试账号：一个申请人、一个处理人、一个主管、一个管理员；后三个角色绑定 `demo_requester`、`demo_handler`、`demo_manager`，只使用本专用实例创建的测试账号。可参考 `doc/examples/demo-ticket/04-permission-matrix.csv` 理解数据范围。
+3. 环境变量（只存在当前 shell 或本机私有环境，不入库）：
+
+```bash
+export E2E_BASE=http://127.0.0.1:18080
+export E2E_CAPTCHA_DISABLED=1
+export E2E_REQUESTER_USERNAME=... E2E_REQUESTER_PASSWORD=...
+export E2E_HANDLER_USERNAME=...   E2E_HANDLER_PASSWORD=...
+export E2E_MANAGER_USERNAME=...   E2E_MANAGER_PASSWORD=...
+export E2E_ADMIN_USERNAME=admin E2E_ADMIN_PASSWORD=...
+python e2e/run.py local --only demo_ticket_lifecycle -v
+```
+
+脚本每次创建带 `E2E自动化-<时间戳>` 前缀的 6 张工单并保留在专用测试库供复核，不写清理 SQL；重新初始化专用库或丢弃该测试库即可。不要把口令或带账号的环境文件提交到仓库。Redis 须持久化或使用全新测试库，避免当日工单编号计数器丢失后与既有编号冲突（见技术债台账）。
+
+## 尚未自动化的边界
+
+- 浏览器视觉与真实交互（五皮肤×亮暗、登录/首页/公告/锁屏、窄窗口、减少动效、表单键盘可达性）仍需人工回归，按 `doc/system-develop/regression-checklist.md` 执行并截图留证；当前仓库未引入 Playwright/Cypress。
+- 真实 MySQL 的 Mapper 条件/索引测试需专用库，由验收阶段脚本或后续 Testcontainers 集成任务补齐；`DemoTicketPolicy/ServiceImpl` 的 Mockito 单测不代替 SQL 执行证据。
+- 四容器 Compose 实跑与 Nginx 附件限制验收需要可用 Docker 守护进程，见 `doc/system-develop/deployment.md` 与 `go-live-checklist.md`。
+- 文档钩子与自测由 `.agents/hooks/` 与 CI `repo-gate` 负责；新增业务模块后应为其补充相应契约并在 `testing-strategy.md` 登记。

@@ -27,8 +27,14 @@ def main() -> int:
     sql_perms = set(re.findall(r"demo:ticket:([a-z]+)", sql))
     if sql_perms != EXPECTED:
         errors.append(f"菜单 SQL 权限集合不符：{sorted(sql_perms)}")
-    matrix_path = ROOT / "doc/system-design/04-permission-matrix.csv"
-    matrix = matrix_path.read_text(encoding="utf-8-sig") if matrix_path.exists() else ""
+    # 正式项目先读自己的权限矩阵；初始化阶段矩阵尚未填写示例权限时，回退到示例参考矩阵。
+    primary_matrix = ROOT / "doc/system-design/04-permission-matrix.csv"
+    reference_matrix = ROOT / "doc/examples/demo-ticket/04-permission-matrix.csv"
+    matrix_path = primary_matrix
+    matrix = primary_matrix.read_text(encoding="utf-8-sig") if primary_matrix.exists() else ""
+    if not re.search(r"demo:ticket:[a-z]+", matrix) and reference_matrix.is_file():
+        matrix_path = reference_matrix
+        matrix = reference_matrix.read_text(encoding="utf-8-sig")
     doc_perms = set(re.findall(r"demo:ticket:([a-z]+)", matrix))
     missing_doc = EXPECTED - doc_perms
     if missing_doc:

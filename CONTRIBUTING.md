@@ -13,8 +13,8 @@
 
 ## 修改模板时
 
-1. 保持模板源状态：`.template-version` 与产品版本一致，`.template-manifest.json` 的默认值/初始化器有效，`project-init`、`check_template.py` 和测试资产完整，README 仍说明领域模板与派生方式。
-2. `project-init/scripts/init_project.py` 的品牌替换、路径改名、CHANGELOG 重置与 CI 模板自测联动；改默认文案或 `Mousse/mousse` 命名时同步更新清单、自测断言与技能。
+1. 保持模板源状态：`.template-version` 与产品版本一致，`.template-manifest.json` 的默认值、初始化器/收尾器入口与 `project-init/assets/` 模板资产有效，`project-init`、`check_template.py` 和测试资产完整，README 仍说明领域模板与两阶段派生方式。
+2. `project-init/scripts/init_project.py` 的品牌替换、路径改名、CHANGELOG 重置与状态记录，以及 `project-init/scripts/finalize_project.py` 的项目文档生成、文案改写、模板入口清理与残留预检；改默认文案、模板文档或 `Mousse/mousse` 命名时同步更新清单、收尾资产、自测断言与技能。
 3. `.agents/skills` 与 `.agents/hooks` 是治理资产必须受版本控制；`.gitignore` 只忽略 `__pycache__` 等缓存，不忽略整个 `.agents/`。
 4. 改表结构同步数据字典、幂等 SQL、部署挂载与 `sql_contract.py`；改权限同步 Controller 注解、菜单 SQL、权限矩阵、前端并改 `permission_contract.py`；改版本源同步 `version_contract.py` 与 CI。
 5. 文档遵循 `AGENTS.md`：活文档只写当前口径，版本演进只进实现指南、ARCHIVE 与中文 CHANGELOG；临时评审报告用完即删。

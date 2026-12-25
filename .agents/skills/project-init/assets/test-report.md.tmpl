@@ -1,0 +1,65 @@
+# {{ZH_NAME}} v{{VERSION}} 测试报告
+
+> 状态：待实测。本报告由初始化工具生成于 {{RELEASE_DATE}}，只提供证据骨架；下列结果须由团队在真实环境执行并填写，未执行不得标记为通过。
+
+## 1. 元信息
+
+- 项目：{{ZH_NAME}}（{{EN_NAME}}，slug `{{SLUG}}`）
+- 产品版本：`{{VERSION}}`；分支 / 提交 HEAD：待填
+- 验证环境（OS、JDK、Maven、Node、npm、MySQL、Redis、Docker、浏览器）：待填
+- 验证日期与执行人：待填
+
+## 2. 执行结果总览
+
+| 检查 | 命令 | 实测结果 | 证据位置 / 说明 |
+|---|---|---|---|
+| 版本标注钩子 | `python .agents/hooks/check_version_annotations.py .` | 待实测 | |
+| 设计 CSV 列一致性 | `python .agents/hooks/check_doc_tables.py .` | 待实测 | |
+| 钩子自测 | `python .agents/hooks/test_check_version_annotations.py` | 待实测 | |
+| 静态契约 | `python e2e/run.py static -v` | 待实测 | 5 项：version / sql / permission / frontend / vue_sfc |
+| 后端单测 | `cd backend && mvn -B -ntp test` | 待实测 | 记录模块数、测试数、失败/错误/跳过 |
+| 后端打包 | `cd backend && mvn -B -ntp -DskipTests package` | 待实测 | 记录 jar 路径与大小 |
+| 前端 lint | `cd frontend && npm run lint` | 待实测 | 记录 error 与 warning 上限 |
+| 前端类型检查 | `cd frontend && npm run typecheck` | 待实测 | 记录错误数与基线 |
+| 前端生产构建 | `cd frontend && npm run build:prod` | 待实测 | 记录产物与大小 |
+| Compose 配置 | `docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet` | 待实测 | 仅证明编排可渲染 |
+| 真实 HTTP E2E | `python e2e/run.py local --only demo_ticket_lifecycle -v` | 待实测 | 仅专用测试实例与隔离账号；见 `e2e/README.md` |
+| 真实数据库初始化 | 顺序执行三份 SQL，再重跑增量 | 待实测 | 记录表、字典、角色授权计数与幂等结果 |
+
+## 3. 后端单测与构建
+
+- 模块清单、测试类与用例数、失败/错误/跳过、耗时、产物与 JaCoCo 覆盖率：待填。
+- 说明 mock 单测已覆盖的状态机分支、归属校验、异常与重试；真实 SQL 方言、CAS 行数仍需专用库或集成测试验证。
+
+## 4. 前端与静态契约
+
+- lint 实测 error/warning、typecheck 错误数与棘轮基线、构建结果：待填。
+- 五项静态契约逐项输出与通过数量：待填。Vue SFC 检查须在 `frontend` 安装依赖后执行。
+
+## 5. 真库与本地 E2E
+
+- 专用库初始化与增量重跑结果、四组字典/三角色/八权限/九菜单与授权计数：待填。
+- 真实 HTTP 场景断言数、并发受理结果、未执行项及原因：待填。脚本不清理数据库；测试账号与口令不入库。
+
+## 6. 人工复核、浏览器与容器验收
+
+- 人工复核记录：待用户实际体验后填写日期、环境、操作路径、结论与未关闭反馈；未获明确确认前写“待用户确认”。
+- 浏览器：待按 `doc/system-develop/regression-checklist.md` 检查五皮肤×明暗、登录/首页/空态/错误态/窄窗口/键盘/减少动效并保留证据索引；初始化阶段占位美术需如实标注。
+- 容器：待记录四服务构建/健康、首次初始化、登录/反代、非头像附件限制与 backend 未对外暴露；没有 Docker daemon 时写未执行，不用 `compose config` 冒充。
+
+## 7. 缺陷与修复复验
+
+| 编号 | 现象与影响 | 根因 | 修复与回归断言 | 复验结果 |
+|---|---|---|---|---|
+| 待填 | | | | |
+
+## 8. 文档同口径
+
+- [ ] `doc/system-design/` 已由团队按真实需求完成并确认；`doc/examples/demo-ticket/` 仅作参考。
+- [ ] README、AGENTS、CONTRIBUTING、releaseNotes、版权与部署名符合当前项目；README「初始化待办」已分派并关闭适用项。
+- [ ] 版本四处来源一致，CHANGELOG 与用户向说明只记录已交付内容；占位品牌、业务范围与技术债如实说明。
+
+## 9. 结论与遗留风险
+
+- 测试结论：待实测后填写“可进入人工复核 / 可发布 / 不通过”；不得预填通过。
+- 遗留风险对应 `doc/system-develop/tech-debt.md`，至少核对：初始化占位品牌、示例工单去留、真库自动化、浏览器端自动化、容器实跑环境与默认管理员首次改密。

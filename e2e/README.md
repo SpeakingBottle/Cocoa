@@ -19,10 +19,10 @@ python e2e/run.py local --only demo_ticket_lifecycle -v
 
 | 脚本 | 守什么 |
 |---|---|
-| `version_contract.py` | 后端父 POM、前端 package、settings、releaseNotes 四处版本一致；模板源 `.template-version` 与清单/初始化器/中文 CHANGELOG 状态 |
+| `version_contract.py` | 后端父 POM、前端 package、settings、releaseNotes 四处版本一致；CHANGELOG 使用中文标题并有未发布/当前版本节。只守当前项目自身口径，模板源状态由 `check_template.py` 校验 |
 | `sql_contract.py` | 示例增量仅一份；幂等表/字典/菜单关键字；禁止写账号/组织表、禁止弱口令散列与 DROP/DELETE；四字典三角色八权限九菜单 ID |
-| `permission_contract.py` | Controller 8 个 `@PreAuthorize`、SQL 菜单权限、权限矩阵、前端引用四方对账；common 不获示例权限 |
-| `frontend_contract.py` | 五皮肤键/主色/亮暗 SVG、徽记与登录背景、非默认皮肤选择器、加载 SVG 导出与 v-loading 注册、公告/用户更新日志挂载点、无已移除业务组件或插槽残留 |
+| `permission_contract.py` | Controller 8 个 `@PreAuthorize`、SQL 菜单权限、权限矩阵、前端引用四方对账；common 不获示例权限。矩阵优先读 `doc/system-design/04-permission-matrix.csv`，初始化后该骨架尚无示例权限时回退到 `doc/examples/demo-ticket/04-permission-matrix.csv` |
+| `frontend_contract.py` | 五皮肤键/主色/亮暗 SVG、徽记与登录背景、非默认皮肤选择器、加载 SVG 导出与 v-loading 注册、组件解析、登录页公开配置边界与用户说明挂载点 |
 | `vue_sfc_check.cjs` | 借 `frontend/node_modules` 的 Vue 官方 `compiler-sfc` 编译模板，拦截缺结束标签、裸 `<template>`、注释提前闭合。先 `cd frontend && npm ci`；`--self-test` 验证检查有效 |
 
 静态契约不需要后端、MySQL、Redis；但 `vue_sfc_check.cjs` 需要本地已装前端依赖，CI 负责安装。新增契约统一登记到 `run.py` 的 `STATIC_SUITE`，不要另起第二份清单。
@@ -61,4 +61,4 @@ python e2e/run.py local --only demo_ticket_lifecycle -v
 - 浏览器视觉与真实交互（五皮肤×亮暗、登录/首页/公告/锁屏、窄窗口、减少动效、表单键盘可达性）仍需人工回归，按 `doc/system-develop/regression-checklist.md` 执行并截图留证；本仓库未引入 Playwright/Cypress。
 - 真实 MySQL 的 Mapper 条件/索引测试需专用库，由验收阶段脚本或后续 Testcontainers 集成任务补齐；`DemoTicketPolicy/ServiceImpl` 的 Mockito 单测不代替 SQL 执行证据。
 - 四容器 Compose 实跑与 Nginx 附件限制验收需要可用 Docker 守护进程，见 `doc/system-develop/deployment.md` 与 `go-live-checklist.md`。
-- 模板初始化自测不在本入口重复：由 `.agents/hooks/check_template.py` 与 CI `template-selftest` 负责。
+- 模板两阶段初始化自测不在本入口重复：由 `.agents/hooks/check_template.py` 与 CI `template-selftest` 负责；新项目由 `project-init/scripts/finalize_project.py --apply` 收尾后不再保留模板自测，其 `e2e/README.md` 由收尾资产改写为项目版本。

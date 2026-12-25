@@ -14,7 +14,7 @@
 
 - [ ] 最终冻结代码上全量后端单测与打包通过；记录模块/测试数、失败/错误/跳过、jar 路径大小。
 - [ ] 前端 lint（0 error、warning 不超上限）、typecheck（不超基线且新写文件 0 error）、生产构建成功；记录实测数与产物大小。
-- [ ] `python e2e/run.py static` 全过、`python .agents/hooks/check_template.py .` 模板源通过、版本标注/CSV 钩子自测通过。
+- [ ] `python e2e/run.py static` 全过、`python .agents/hooks/check_template.py .` 模板源两阶段自测通过（仅模板维护仓库；收尾后的项目不再包含该钩子）、版本标注/CSV 钩子自测通过。
 - [ ] 测试报告含完整命令输出摘要与环境版本（OS、JDK、Maven、Node、npm、MySQL、Redis、Docker/browser），区分通过、修复复验、未执行、遗留风险。
 - [ ] 独立代码评审如被要求，报告已处理并按约定删除；没有把临时报告放进归档。
 

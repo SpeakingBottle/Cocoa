@@ -52,7 +52,7 @@
 ## 五、示例工单流程、表单与并发
 
 - [ ] 新建必填标题/类型/优先级/描述，期望日期不可早于今天；空白 trim、标题 >120、描述 >2000、非法类型/优先级/状态值均拒绝并内联提示保留输入。
-- [ ] 新增成功后列表出现新工单状态待受理，编号 `GD-YYYYMMDD-XXXX`（模板前缀以代码为准），类型提交后不可改；编辑时编号与类型禁用并说明不可改，过去历史期望日期保留不被前端强行清空，后端只接受未改历史日期或新合法日期。
+- [ ] 新增成功后列表出现新工单状态待受理，编号 `MT-yyyyMMdd-NNNN`（编号前缀以代码为准），类型提交后不可改；编辑时编号与类型禁用并说明不可改，过去历史期望日期保留不被前端强行清空，后端只接受未改历史日期或新合法日期。
 - [ ] 提交→受理→完成：状态分别为待受理/处理中/已完成，时间线依序 submit→accept→complete，操作人与备注正确，备注 trim；完成后无编辑/取消/受理/驳回/完成按钮。
 - [ ] 驳回：空白/全空格 400 保留输入；正常驳回进入已驳回，时间线记录原因与操作人，终态不能再取消/受理/完成。
 - [ ] 取消：本人待受理可取消；取消备注选填 trim；终态再取消 409 不新增日志；处理中不可取消 409。
@@ -80,9 +80,11 @@
 
 ## 八、新项目初始化专项（仅派生项目）
 
-- [ ] 访谈后运行 `project-init/scripts/init_project.py --apply` 成功；旧品牌名与旧路径（模板源 `Mousse`/`mousse`、版权作者）在除 CHANGELOG 溯源外的源码、文案、部署中清零；新中文名/英文名/slug/包名/页脚/版权正确。
-- [ ] `.template-version`、模板清单、`project-init`、`check_template.py` 已清理；README、AGENTS ①、releaseNotes 与新项目定位一致；新原创品牌资产已替换或明确列为待办。
-- [ ] 模板示例工单保留时后端单测、前端门禁、静态契约与示例权限矩阵仍通过；删除时另开 Task 同步移除模块/SQL/菜单/授权/文档，不留下失效权限或路由。
+- [ ] 访谈后依次运行 `init_project.py --apply` 与 `finalize_project.py --summary ... --tagline ... --release-date ... --apply` 成功且预检未写入；旧品牌名与旧路径（模板源 `Mousse`/`mousse`、版权作者）在除 CHANGELOG 溯源外的源码、文案、部署中清零；新中文名/英文名/slug/包名/页脚/版权正确。
+- [ ] `.template-version`、模板清单、`.init-state.json`、`project-init`、`check_template.py`、模板 Issue 外链配置已清理；CI 保留 repo-gate/backend/frontend/hygiene 且不再引用模板任务；除 CHANGELOG 溯源外无旧品牌或 `project-init`/`check_template`/`template-selftest`/`.template-*` 等机制引用。
+- [ ] 收尾生成的 README、AGENTS ①、CONTRIBUTING、releaseNotes、Issue/PR 模板、package 描述、登录品牌语与首页定位/阶段说明经审阅符合访谈口径；`doc/system-design/` 为待办骨架且示例原始设计归档到 `doc/examples/demo-ticket/` 并注明仅参考；`doc/v0.1.0-*` 为待实测/待确认骨架而非模板历史；用户文案不冒称已有原创品牌。
+- [ ] README「初始化待办」已列明仍为占位的原创品牌资产与责任人；替换后重新检查五皮肤亮暗、窄窗、键盘与减少动效。
+- [ ] 模板示例工单保留时后端单测/打包、前端门禁、`e2e/run.py static` 5 项（含 Vue SFC）、文档钩子与钩子自测、Compose 配置仍通过；删除时另开 Task 同步移除模块/SQL/菜单/授权/测试契约/参考目录，不留下失效权限、路由或空门禁。
 - [ ] 新项目 CHANGELOG 从自身 `[未发布]` 开始并保留基于慕斯模板的溯源；`doc/history-version/` 不夹带模板自身归档；新项目许可、贡献指南与安全联系方式由维护者确认。
 
 ## 九、新场景登记

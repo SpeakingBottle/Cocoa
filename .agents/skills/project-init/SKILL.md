@@ -1,114 +1,137 @@
 ---
 name: project-init
-description: "Use when creating a new project from the Mousse admin template — 从慕斯模板新建项目 / 初始化后台项目 / 更换模板默认品牌文案 / 清除模板残留 / 确定新项目交付面。只用于首次初始化，不用于慕斯模板或已初始化项目的版本开发。"
+description: "Use when creating a new project from the Mousse admin template — 从慕斯模板新建项目 / 初始化后台项目 / 更换默认品牌并生成项目专属文档 / 收尾清理模板入口 / 确定新项目交付面。只用于首次初始化，不用于慕斯模板或已完成收尾项目的版本开发。"
 ---
 
 # Project Init —— 从慕斯模板派生新后台项目
 
-慕斯是可直接运行的后台管理领域模板。派生新项目时，本技能把默认的慕斯品牌、版权、示例文案与模板专属文件换成本项目自己的身份，并让新项目保留相同的工程治理。模板自身继续以慕斯迭代，不在自身运行本技能。
+慕斯是可直接运行的后台管理领域模板。派生新项目时，本技能用两个受版本控制的脚本完成初始化：
+
+1. `init_project.py`：机械、可复核地更换品牌、版权、年份、路径并重置 CHANGELOG；写入一次性收尾状态。
+2. `finalize_project.py`：按访谈得到的项目定位生成项目专属说明、界面品牌初稿与设计待办；归档示例参考；移除一切模板入口与模板专用 CI；写入前做完整残留预检。
+
+两个脚本都支持预检，只有 `--apply` 才写入。模板自身继续以慕斯迭代，不在自身运行本技能。
 
 ## 边界
 
-- **做**：访谈项目身份与保留范围；替换默认品牌和用户可见文案；重置项目日志与 README/AGENTS 的项目理解；确认示例工单去留；初始化后自检并清理模板专属文件。
-- **不做**：改技术栈、重写业务模块、生成需求设计、修改若依原生包名或模板自身。详细需求交给 `system-design` 与后续 Task。
-- **不替用户决定**：新项目名称、版权人、是否保留示例工单都要问；不编造需求。
+- **做**：访谈项目身份与保留范围；替换默认品牌和用户可见文案；生成 README/AGENTS/CONTRIBUTING/用户更新说明/Issue 与 PR 模板/实现与测试骨架；归档示例设计、建立正式设计待办；验证并清理模板入口。
+- **不做**：改技术栈、生成真实业务需求与数据字典内容、重写业务模块、修改若依原生包名或模板自身；不伪造原创品牌美术。
+- **不替用户决定**：新项目名称、定位、版权人、是否保留示例工单都必须问；不编造需求、测试结果或用户确认。
 
 ## 阶段 0：探测
 
 只读检查仓库身份：
 
 1. 根目录是否同时存在 `.template-version`、`.template-manifest.json` 与 `.agents/skills/project-init/`？只有此时是未初始化的慕斯模板副本，可继续。
-2. 若两者都不存在而 README 已有独立项目身份：已初始化，停止，不重复改品牌。
-3. 仅残留其中一项：报告缺项并请用户确认恢复还是继续，不机械覆盖。
-4. 读取 `.template-manifest.json` 的默认值：中文名、英文名、slug、版权人、年份。
+2. 若模板版本文件与项目状态都不存在而 README 已是独立项目（例如 `doc/examples/demo-ticket/` 已存在）：已完成收尾，停止，不重复改品牌。
+3. 若 `.template-version` 已移除但 `.agents/skills/project-init/.init-state.json` 仍在：品牌阶段已完成、等待收尾。读取状态确认项目身份，从阶段 1 的定位/品牌语问题继续，不重新初始化。
+4. 仅残留其中一项或文件损坏：报告缺项并请用户确认恢复还是继续，不机械覆盖。读取 `.template-manifest.json` 的默认值：中文名、英文名、slug、版权人、年份。
 
 ## 阶段 1：访谈
 
 一次问一批，得到答案先复述。
 
-### 第一批：项目身份
+### 第一批：项目身份与定位
 
 - 中文名、英文显示名（帕斯卡英文标识，如 `Apricot`）、小写 slug（如 `apricot`，用于包名、容器名、库名、Redis 键前缀）。
-- 一句话定位、目标用户、项目形态（默认沿用若依前后端分离的后台管理 Web 应用）。
 - 版权年份与版权人。模板作者 `SpeakingBottle` 不应原样保留为新项目版权人。
+- **一句话定位**（`--summary`，2–160 字）：面向谁、解决什么、是什么形态的后台，例如“面向社区运营团队的活动筹备与协作后台”。它会进入 README、AGENTS ①、首页欢迎语、package 描述与用户更新说明。
+- **登录品牌语**（`--tagline`，可选）：一句面向使用者的短语，例如“让每一次活动，都有清晰的流程与记录”；省略时复用定位。
+- 初始版本日期（`--release-date`，默认当天），用于用户更新说明与测试报告骨架。
+- 项目形态默认沿用若依前后端分离的后台管理 Web 应用；若团队要改变形态，另开设计，不在初始化中改技术栈。
 
-### 第二批：范围
+### 第二批：保留范围与后续资产
 
-- 是否保留示例工单作为团队的业务分层范本？保留则只把“慕斯”品牌文案换掉，工单业务、角色键 `demo_*`、表名 `demo_ticket*` 与示例菜单保持；删除则须另立 Task 清理前后端、SQL、菜单与文档，不能只删页面。
+- 是否保留示例工单作为团队的业务分层范本？**当前收尾器始终保留并归档其参考设计**：保留时只替换品牌文案，工单业务、角色键 `demo_*`、表名 `demo_ticket*` 与示例菜单保持，原设计移到 `doc/examples/demo-ticket/` 仅作参考。决定移除则须另立 Task 清理前后端、SQL、菜单、测试契约与参考文档，不能只删页面或假装最终化已删除。
 - 新项目是否保留中文单语？模板现有文档为中文；如需英文 README 另行新增，不机械翻译归档。
-- 当前是否保留若依原生用户、角色、菜单、部门、字典、公告与监控能力？默认为是。
+- 原创品牌资产的安排：由团队提供 Logo、favicon、风味徽记、皮肤/登录背景、加载与空态素材的时间与责任人；收尾前没有原创素材时如实登记为占位待办。
 
-访谈后复述“新项目是什么、默认品牌换什么、示例是否保留、下一步做什么”，请用户确认。
+访谈后复述“新项目是什么、默认品牌换什么、生成哪些文档、示例是否保留、下一步做什么”，请用户确认。
 
 ## 阶段 2：初始化方案
 
-输出清单等待确认。品牌初始化器负责机械替换与改名，其余由本技能按访谈处理：
+输出清单等待确认。两阶段脚本的职责边界如下：
 
 | 对象 | 动作 | 说明 |
 |---|---|---|
-| 产品源码、配置、前端文案、部署名 | 运行 `init_project.py` | 慕斯→中文名；Mousse→英文名；MOUSSE→大写；mousse→slug；替换版权人与年份 |
-| 品牌文件/路径 | 同上 | 含 `Mousse*` 组件目录、`mousseLoading.ts`、`login-mousse.svg`、`mousse_v0.1.0.sql` 及引用 |
-| `CHANGELOG.md` | 重置 | 写新项目 `[未发布]` 初始条目，保留“基于慕斯模板初始化”的溯源；不继承慕斯自身版本日志 |
-| `.template-version`、`.template-manifest.json` | 删除 | 初始化后不再是模板源 |
-| `README.md` | 人工重写 | 去掉模板说明，写新项目定位、快速开始、模块与部署；不得只改品牌名就交付 |
-| `AGENTS.md` | 人工改写 ① 项目理解 | 填新项目定位、核心对象、交付面；治理章节与工作流保留 |
-| `LICENSE` | 自动替换后核对 | 保持 MIT，版权人与年份为新项目；不保留 SpeakingBottle |
-| `frontend/src/assets/logo/*.svg`、`public/favicon.svg`、登录/空态/皮肤 SVG | 项目提供原创资产后替换 | 机械改名不等于视觉换新；无品牌资产时明确告知仍为模板占位美术，后续替换 |
-| `frontend/src/config/releaseNotes.ts` | 人工改写用户说明 | 去除对慕斯品牌历史的叙述，写新项目首个版本功能 |
-| `doc/system-design/*`、进行中的指南/报告 | 按新项目重做或保留为示例说明 | 不把示例工单设计误称为新项目全部需求 |
-| `doc/history-version/` | 清空后保留目录骨架 | 不继承模板的版本归档；新项目从自己的版本开始 |
-| `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/` | 改写或删除 | 模板仓库的贡献入口不直接当作新项目社区规则 |
-| `.agents/skills/project-init/`、`.agents/hooks/check_template.py` | 验证后删除 | 初始化后不应继续提供模板初始化入口 |
+| 产品源码、配置、前端文案、部署名、保留的技能/钩子说明 | `init_project.py` | 慕斯→中文名；Mousse→英文名；MOUSSE→大写；mousse→slug；替换版权人与年份；CHANGELOG 除外 |
+| 品牌文件/路径 | 同上 | 含 `Mousse*` 组件目录、`mousseLoading.ts`、`login-mousse.svg`、`mousse_v0.1.0.sql` 及全部引用 |
+| `CHANGELOG.md` | 同上重置，收尾时追加 | 新项目 `[未发布]` 初始条目，保留“基于慕斯模板初始化”的溯源；不继承慕斯自身版本日志 |
+| `.template-version`、`.template-manifest.json` | `init_project.py --apply` 移除，`.init-state.json` 供收尾 | 状态只含项目身份与模板版本，随 `project-init` 目录在收尾时删除 |
+| `README.md`、`AGENTS.md`、`CONTRIBUTING.md` | `finalize_project.py` 生成项目专属初稿 | 填入定位、技术栈、启动命令、治理与人工复核；不是只改品牌名 |
+| 登录品牌语、首页欢迎定位/阶段说明、特性标题、`package.json` description | `finalize_project.py` 改写 | 使用访谈定位与品牌语；首页特性卡保留真实的基础能力描述 |
+| `frontend/src/config/releaseNotes.ts` | `finalize_project.py` 生成初稿 | 只描述初始化阶段已具备的能力，不声称已有原创品牌或正式业务 |
+| `.github/PULL_REQUEST_TEMPLATE.md`、Issue 表单、`config.yml` | 前两者生成项目版，`config.yml` 模板外链删除 | 不再指向模板作者或模板仓库 |
+| `e2e/README.md`、`doc/system-develop/*` | 生成/改写为项目口径 | 移除模板自测、模板源状态与一次性工具入口；保留测试、部署、回归、技术债基线 |
+| `doc/v0.1.0-implementation-guide.md`、`doc/v0.1.0-test-report.md`（版本取自状态） | 覆盖为项目初始化骨架 | 状态写明进行中/待实测，人工复核待用户确认；不继承模板交付历史 |
+| `doc/system-design/*` | 原四份移入 `doc/examples/demo-ticket/` 并加用途说明；正式目录生成待办骨架 | 两份 CSV 只有表头；README、页面与流程写清要确认的问题，不编造需求 |
+| `frontend/src/assets/logo/*.svg`、`public/favicon.svg`、皮肤/登录背景、加载/空态 SVG | 不由脚本替换 | 机械改名不等于视觉换新；README「初始化待办」、AGENTS、实现指南与技术债登记为占位，待团队原创设计 |
+| `.agents/skills/project-init/`、`.agents/hooks/check_template.py`、`.agents/hooks/README.md` 模板自测节、`.github/workflows/ci.yml` 的模板任务与旧入口检查 | `finalize_project.py --apply` 清理 | 一次性初始化资产不留在新项目；保留的技能、钩子、主体 CI 与文档钩子继续工作 |
+| 示例工单模块及其业务 | 不在收尾中删除 | 由团队决定保留或另立 Task 移除，并同步测试契约与文档 |
 
-技术内部命名不要求更换：若依 Maven 子模块名与 `com.ruoyi` 基础包、设计令牌 `--ms-` / 类前缀 `ms-`、`Mousse*` 被替换后的新品牌组件名可继续沿用。它们不是用户可见的默认文案。
+技术内部命名不要求更换：若依 Maven 子模块名与 `com.ruoyi` 基础包、设计令牌 `--ms-` / 类前缀 `ms-`、替换后的新品牌组件名可继续沿用。它们不是用户可见的默认文案。
 
 ## 阶段 3：执行
 
-1. 用户确认后，先运行预检：
+先完成访谈并确认。建议在独立副本/派生仓库中操作，且先完成两阶段脚本再手工定制生成文件，避免收尾锚点被提前改写。
+
+1. **品牌阶段预检**（不加 `--apply` 不写入）：
 
    ```bash
-   python .agents/skills/project-init/scripts/init_project.py --root . --zh-name "新中文名" --en-name NewName --slug newname --author "版权人" --year 2026
+   python .agents/skills/project-init/scripts/init_project.py --root . \
+     --zh-name "杏子" --en-name Apricot --slug apricot --author "杏子项目组" --year 2026
    ```
 
-2. 核对输出中替换次数、组件目录、加载器、登录背景和 SQL 文件改名清单；确认后追加 `--apply`。脚本会拒绝已初始化项目、非法标识或已存在的目标路径。
-3. 按阶段 2 重写 README、AGENTS ①、releaseNotes 与必要设计文档。品牌资产须由用户提供或后续设计；不得声称自动改名已经产生新 Logo。
-4. 若用户选择移除示例工单，另开 Task：删 `backend/ruoyi-demo`、父 POM 登记、`frontend/src/views/demo` 与 API/类型、`mousse_v0.1.0.sql` 中示例表/字典/角色/菜单、对应测试与文档；原生能力保留。
-5. 检查 `.gitignore` 仍只忽略缓存与构建物，`.agents/skills/` 和 `.agents/hooks/` 的规则继续受版本控制。
+2. 核对输出中的替换次数、组件目录、加载器、登录背景与 SQL 文件改名清单；确认后追加 `--apply`。脚本拒绝已初始化项目、非法标识或已存在目标路径，并在 `.agents/skills/project-init/.init-state.json` 记录状态。
+
+3. **收尾阶段预检**（替换为访谈确认的定位、品牌语与日期）：
+
+   ```bash
+   python .agents/skills/project-init/scripts/finalize_project.py --root . \
+     --summary "面向社区运营团队的活动筹备与协作后台" \
+     --tagline "让每一次活动，都有清晰的流程与记录" \
+     --release-date 2026-12-25
+   ```
+
+   预检会构建完整内存计划、校验全部改写锚点并扫描生成后的品牌/模板机制残留；任何缺项或残留都会以非零退出，不写入文件。确认摘要后追加 `--apply`，脚本才执行归档移动、生成/更新、删除模板入口与状态。
+
+4. 逐项审阅生成结果：README/AGENTS 的定位是否符合项目真实情况，用户更新说明是否只描述已具备能力，正式设计四件套确实还是待办，示例参考目录带说明。需要调整就在生成稿基础上改；不要回头重新运行已删除的初始化脚本。
+
+5. 若用户选择移除示例工单，另立 Task：删 `backend/ruoyi-demo`、父 POM 登记、`frontend/src/views/demo` 与 API/类型、增量 SQL 中示例表/字典/角色/菜单、示例单测与相关契约场景、`doc/examples/demo-ticket` 及 README/AGENTS/技术债/回归清单中的示例引用；原生能力保留。同步把 `sql_contract.py`、`permission_contract.py`、`demo_ticket_lifecycle.py` 改为守护新业务或明确的新基线，不能留空门禁。
+
+6. 确认 `.gitignore` 仍只忽略缓存与构建物，`.agents/skills/` 和 `.agents/hooks/` 的规则继续受版本控制；`.init-state.json` 已随技能目录移除。
 
 ## 阶段 4：验证
 
 ```bash
-# 除 CHANGELOG 的模板溯源与待删除的 project-init 自身外，旧品牌应无残留
-grep -R -n -E '慕斯|Mousse|MOUSSE|mousse|SpeakingBottle' \
-  AGENTS.md README.md LICENSE frontend/src frontend/index.html frontend/package.json backend deploy doc .github 2>/dev/null
+# 除 CHANGELOG 的初始化溯源外，旧品牌应无残留；project-init/check_template 等模板机制名不应再出现
+grep -R -n -I -E 'project-init|check_template|template-selftest|\.template-|init_project|finalize_project|慕斯|Mousse|MOUSSE|mousse|SpeakingBottle' \
+  --exclude-dir=node_modules --exclude-dir=target --exclude-dir=dist --exclude-dir=.git --exclude-dir=__pycache__ \
+  --exclude=CHANGELOG.md --exclude=package-lock.json .
 
-python .agents/hooks/check_version_annotations.py .
-python .agents/hooks/check_doc_tables.py .
+python -B .agents/hooks/check_version_annotations.py .
+python -B .agents/hooks/check_doc_tables.py .
+python -B .agents/hooks/test_check_version_annotations.py
+python e2e/run.py static -v          # 先在 frontend 安装依赖以运行 SFC 点检
 git diff --check
 ```
 
-- [ ] `.template-version` 与 `.template-manifest.json` 已移除，旧品牌/旧路径清零。
-- [ ] `LICENSE`、页脚与文档版权属于新项目，新项目提供或计划替换品牌美术。
-- [ ] `README.md` 已是新项目说明，`AGENTS.md` ① 已按访谈更新，`system-design` 四份产物已确认取舍。
-- [ ] 保留示例工单时，后端单测、前端 lint/typecheck/build 与静态契约仍通过；删除时另开 Task 并同步全部引用。
-- [ ] `git status` 只有预期改动，没有 `.env`、私钥、模板缓存或本机路径。
+- [ ] 收尾预检与 `--apply` 均成功；`.template-version`、模板清单、`project-init`、`check_template.py`、模板 Issue 配置与 `.init-state.json` 已移除；CI 四项主体任务仍在且不再引用模板入口。
+- [ ] `LICENSE`、页脚、README、AGENTS ①、CONTRIBUTING、releaseNotes 与 package 描述符合新项目定位与版权；用户文案只描述真实已具备能力。
+- [ ] `doc/system-design/` 为待团队填写的骨架，`doc/examples/demo-ticket/` 明确为参考；实现指南/测试报告明确“待实测/待用户确认”，没有把自动生成写成验收通过。
+- [ ] README「初始化待办」列明原创品牌资产仍为占位及责任人安排；品牌美术替换前不宣称完成视觉设计。
+- [ ] 保留示例工单时，后端单测与打包、前端 lint/typecheck/build、`e2e/run.py static` 5 项、Python 静态契约与文档钩子通过；真库/浏览器/容器按回归清单实测后写入报告。移除示例另开 Task 后重新验证。
+- [ ] `git status` 只有预期改动，没有 `.env`、私钥、本机临时脚本或模板缓存；提交前由维护者审阅生成文案。
 
-## 阶段 5：交接与自删除
+## 阶段 5：交接
 
-1. 汇报新项目定位、替换范围、仍为占位的品牌美术与待办。
-2. 经用户确认初始化验证通过后，删除模板专属入口：
-
-   ```bash
-   git rm -r .agents/skills/project-init .agents/hooks/check_template.py
-   ```
-
-   如尚未纳入 git，使用 `rm -rf`/`Remove-Item -Recurse -Force` 删除同两个路径。同步清理 `.agents/hooks/README.md` 的 `check_template.py` 一节与 `CONTRIBUTING.md` 中模板自测说明。
-3. 中文提交：`初始化：<项目名> 项目骨架`。不 push、不建 Release，除非用户明确授权。
-4. 下一步使用 `system-design` 为真实需求出设计四件套与实现指南。
+1. 汇报新项目定位、两阶段脚本实际改动、验证结果、仍为占位的品牌美术与 README 待办。
+2. 中文提交：`初始化：<项目名> 项目骨架`。不 push、不建 Release，除非用户明确授权。
+3. 下一步使用 `system-design` 为真实需求产出四件套与实现指南；后续开发按 `AGENTS.md` 的七步工作流与人工复核门禁执行。
 
 ## 红线
 
-- 不在慕斯模板源仓库运行；不覆盖已初始化项目。
-- 不把脚本自动改名声称为原创品牌设计；不继承模板版权人与许可作者。
-- 不编造需求、技术栈、测试结果或用户确认。
-- 初始化后不得保留可再次删除模板自身或误改其他项目的入口。
+- 不在慕斯模板源仓库运行初始化或收尾；不覆盖已初始化/已收尾项目，不手改 `.template-*` 绕过两阶段校验。
+- 不把脚本自动改写的文案与加载图形声称为原创品牌设计；不继承模板版权人与许可作者。
+- 不编造需求、业务数据、测试结果或用户确认；`--summary/--tagline` 必须来自访谈或用户确认。
+- 初始化后不得保留可再次删除模板自身、误改其他项目或重新生成模板入口的脚本。

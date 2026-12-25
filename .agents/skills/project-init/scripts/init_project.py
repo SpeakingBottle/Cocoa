@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""慕斯（Mousse）后台领域模板 —— 新项目品牌初始化器。
+"""慕斯（Mousse）后台领域模板 —— 新项目初始化器（品牌阶段）。
 
-只做机械、可复核的品牌替换与路径改名，不替代 project-init 的访谈、README 改写和设计文档初始化。
+本脚本负责第一步：机械、可复核地替换品牌、版权、年份与路径，重置 CHANGELOG，并写入一次性收尾状态。
+访谈后的项目说明、界面文案、文档收尾与模板入口清理由同目录 finalize_project.py 完成。
 
-替换口径（仅文本文件）：
+替换口径（文本文件）：
   慕斯 -> 项目中文名；MOUSSE -> 英文大写；Mousse -> 英文帕斯卡名；mousse -> 小写 slug；
   2026 SpeakingBottle / © 2026 SpeakingBottle -> 新版权年份与版权人；其余 SpeakingBottle -> 新版权人。
-文件名与目录名中的 Mousse / mousse 同步改名。.agents、CHANGELOG.md 不改写；CHANGELOG 重设为新项目日志。
+文件名与目录名中的 Mousse / mousse 同步改名。随仓库保留的 .agents 技能、钩子也同步品牌，
+但 project-init 自身的脚本/说明与待删除的模板自测除外；CHANGELOG.md 不改写而重置为新项目日志。
 
 用法：
   python .agents/skills/project-init/scripts/init_project.py --root . \
     --zh-name 杏子 --en-name Apricot --slug apricot --author "Example Maintainer" --year 2026 --apply
 
-不加 --apply 只做预检和变更摘要。退出码：0 成功；1 前置/参数错误；2 用法错误。
+不加 --apply 只做预检和变更摘要。成功写入后状态保存到
+.agents/skills/project-init/.init-state.json，供 finalize_project.py 收尾；收尾完成时一并删除。
+退出码：0 成功；1 前置/参数错误；2 用法错误。
 """
 from __future__ import annotations
 
@@ -26,9 +30,13 @@ import sys
 from datetime import date
 from pathlib import Path
 
-SKIP_DIRS = {".git", "node_modules", "target", "dist", ".idea", ".vscode", "__pycache__", ".agents"}
+SKIP_DIRS = {".git", "node_modules", "target", "dist", ".idea", ".vscode", "__pycache__"}
+# 初始化工具自身与将被删除的模板专用自测保留原样；其余 .agents 技能/钩子说明随新品牌更新。
+BRAND_EXEMPT_PREFIXES = (".agents/skills/project-init/",)
+BRAND_EXEMPT_FILES = {".agents/hooks/check_template.py"}
+STATE_FILE = ".agents/skills/project-init/.init-state.json"
 TEXT_EXTS = {
-    ".md", ".csv", ".txt", ".java", ".xml", ".yml", ".yaml", ".properties", ".sql", ".json",
+    ".md", ".csv", ".txt", ".py", ".java", ".xml", ".yml", ".yaml", ".properties", ".sql", ".json",
     ".ts", ".tsx", ".js", ".jsx", ".cjs", ".vue", ".scss", ".css", ".html", ".svg", ".sh", ".ps1",
     ".example", ".conf", ".cnf", ".dockerignore", ".editorconfig", ".gitattributes", ".gitignore", ".gitkeep",
 }
@@ -71,7 +79,9 @@ def replace_text(root: Path, pairs: list[tuple[str, str]], apply: bool) -> dict[
     counts = {old: 0 for old, _ in pairs}
     for path in iter_files(root):
         rel = path.relative_to(root).as_posix()
-        if rel in {"CHANGELOG.md", ".template-version", ".template-manifest.json"}:
+        if rel in {"CHANGELOG.md", ".template-version", ".template-manifest.json"} or rel in BRAND_EXEMPT_FILES:
+            continue
+        if rel.startswith(BRAND_EXEMPT_PREFIXES):
             continue
         raw = path.read_bytes()
         try:
@@ -140,8 +150,35 @@ def reset_changelog(root: Path, version: str, apply: bool) -> None:
         (root / "CHANGELOG.md").write_text(content, encoding="utf-8", newline="")
 
 
+def write_state(root: Path, version: str, args: argparse.Namespace) -> None:
+    """记录仅供 finalize_project.py 读取的最小身份信息；收尾时随技能目录删除。"""
+    state = {
+        "schema": 1,
+        "template": {"name": "Mousse", "version": version},
+        "project": {
+            "zhName": args.zh_name.strip(),
+            "enName": args.en_name,
+            "slug": args.slug,
+            "author": args.author.strip(),
+            "year": args.year,
+        },
+    }
+    state_path = root / STATE_FILE
+    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="")
+
+
+def use_utf8_stdio() -> None:
+    """Windows 控制台可能是 GBK，品牌计数中的 © 等字符不应让初始化在写入前崩溃。"""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+        except (AttributeError, OSError, ValueError):
+            pass
+
+
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="将慕斯模板的默认品牌替换为新项目名称")
+    use_utf8_stdio()
+    parser = argparse.ArgumentParser(description="将慕斯模板的默认品牌替换为新项目名称（初始化第一阶段）")
     parser.add_argument("--root", default=".")
     parser.add_argument("--zh-name", required=True)
     parser.add_argument("--en-name", required=True)
@@ -182,7 +219,9 @@ def main(argv: list[str]) -> int:
     reset_changelog(root, version, apply=True)
     version_file.unlink()
     manifest_file.unlink()
-    print("初始化写入完成：品牌文案与路径已替换，CHANGELOG 已重置，模板版本文件已移除。")
+    write_state(root, version, args)
+    print("品牌初始化完成：品牌文案与路径已替换，CHANGELOG 已重置，模板版本文件已移除。")
+    print("下一步：补充项目定位后运行 finalize_project.py 完成文案、文档与模板入口的收尾。")
     return 0
 
 

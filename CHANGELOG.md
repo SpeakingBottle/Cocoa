@@ -16,7 +16,9 @@
 - 最小通用 Docker Compose：MySQL 8、Redis 7、后端、Nginx 前端四服务从源码构建；环境变量占位、外置只读配置、非 root 后端、健康检查、Nginx 只读头像直链与附件路径限制。
 - 项目管理体制：完整 `AGENTS.md`（定位、文档体系、交互协议、开发工作流、人工复核门禁、DoD、红线）；`doc/system-develop/` 的开发指南、测试策略、技术债、回归清单、本地重建、部署与上线检查；`doc/history-version/` 归档机制。
 - 受跟踪的 `.agents/skills/`：`project-init` 领域模板初始化、`system-design` 需求设计、`local-dev-runbook` 本地运行、`leader-code-review` 一次性评审；`.agents/hooks/` 版本标注、CSV 列一致性、模板初始化自测与钩子自测。
-- 模板初始化：`.template-version`、`.template-manifest.json` 与 `project-init/scripts/init_project.py` 把默认品牌/版权/路径替换为新项目身份并重置中文 CHANGELOG；初始化后由项目删除模板专属入口，避免误改模板源或覆盖已有项目。
+- 模板初始化：`.template-version`、`.template-manifest.json` 与 `project-init/scripts/init_project.py` 把默认品牌/版权/路径替换为新项目身份并重置中文 CHANGELOG，写入一次性收尾状态，拒绝覆盖已有项目。
+- 初始化收尾自动化：`project-init/scripts/finalize_project.py`（清单 `finalizer` 入口）读取访谈定位 `--summary`、登录品牌语 `--tagline`、日期 `--release-date`，先完整预检且不写入；`--apply` 生成项目专属 README/AGENTS（含人工复核门禁）/CONTRIBUTING/releaseNotes/Issue 与 PR 模板/实现指南与测试报告待办，改写登录页、首页定位与工作台特性标题、package 描述；把示例原始设计归档到 `doc/examples/demo-ticket/` 并生成 `doc/system-design/` 待办骨架（两份 CSV 只有表头）；改写 system-develop 模板条件说明；移除 `project-init`、`check_template.py`、模板 Issue 外链、状态与 CI 模板任务。写入前做锚点与残留校验，失败不落盘；`.agents/skills/project-init/assets/` 为可审阅的文档模板资产。
+- 契约解耦：`version_contract.py` 只守产品四源版本与中文 CHANGELOG；`permission_contract.py` 优先读取正式权限矩阵，初始化待办骨架无示例权限时回退参考矩阵；保留的 `system-design`/`local-dev-runbook`/`leader-code-review` 技能改为项目中性描述并随第一阶段替换品牌，`frontend_contract.py` 去掉模板与旧业务专属分支。
 - 工程 E2E 资产：`e2e/run.py` 分层统一入口；五项静态契约（版本四源/模板状态、SQL 数据边界与幂等、权限四方对账、前端设计系统与挂载点、Vue SFC 结构点检）；本地真实 HTTP 生命周期场景 `demo_ticket_lifecycle.py` 与标准库客户端。
 - CI：文档钩子、静态契约、模板初始化自测、后端单测/打包/覆盖率汇总与 surefire/JaCoCo 报告产物、前端 lint/typecheck/构建与 Compose 配置、卫生扫描、版本/中文变更日志及标签一致性。
 - 开源模板配套：中文 MIT `LICENSE`（Copyright (c) 2026 SpeakingBottle）、`CONTRIBUTING.md`、Issue/PR 模板、`.editorconfig`、`.gitattributes`、`.dockerignore` 与 `README.md`。
@@ -28,6 +30,7 @@
 - 后端通用行为统一：上传不写业务归属；操作日志使用原生业务类型；用户搜索保持通用；部门使用标准字段；默认连接与密钥由环境变量占位。
 - 前端通用外壳与原生页面统一：普通标题输入、完整部门树、通用用户选择器、`MousseEmpty` 空态与慕斯加载指令；类型棘轮基线收紧至实测值，新写/重写文件为 0 error。
 - 中文用户更新日志与工程 CHANGELOG 分工明确；`.gitignore` 只忽略 `__pycache__` 等生成缓存，`.agents/skills` 与 `.agents/hooks` 作为治理资产受版本控制。
+- 初始化品牌阶段现同步替换保留的 `.agents` 技能/钩子说明中的品牌词（`project-init` 工具自身与待删模板自测除外），并记录状态供收尾器读取；模板自测扩展为 init → finalize 两阶段参考项目全流程，共 **124 项检查**。
 
 ### 修复
 
@@ -36,6 +39,7 @@
 - 浏览器控制台开发态警告：覆盖 loading 指令前清理 Element Plus 同名注册；首页本地引入 `MousseChangelog`，版本按钮可正常打开更新日志；v-loading 改为保留 Element Plus 遮罩并后置替换原创漩涡 SVG，规避库内 `innerHTML` 与默认子节点同时存在的警告。
 - 真实 HTTP E2E 脚本与 RuoYi `TableDataInfo` 顶层 rows/total、列表 description 为空占位、处理中编辑 409 对齐，并修正申请人可见性断言。
 - Jackson 3 下 VO 工单/日志主键直接为 Java 字符串输出；示例异常处理器提高优先级，400/403/404/409 不被全局 500 覆盖。
+- Windows 非 UTF-8 控制台/管道：`init_project.py` 输出含 `©` 的品牌计数在写入前触发 GBK `UnicodeEncodeError`，`e2e/run.py -v` 回放子进程中文输出时也会因替换字符编码失败；两者显式统一 UTF-8 标准输出，`run.py` 给 Python 子进程注入 `PYTHONIOENCODING/PYTHONUTF8`，模板自测子进程同样使用 UTF-8 环境。
 
 ### 安全
 
@@ -45,5 +49,6 @@
 
 ### 验证
 
-- 后端 `mvn -B -ntp test` 25 通过、打包并真实启动；前端 lint（0 error/252 warning）、typecheck（173/基线173）、`build:prod`；`e2e/run.py static` 5 项通过；模板初始化自测通过。
+- 后端 `mvn -B -ntp test` 25 通过、打包并真实启动；前端 lint（0 error/252 warning）、typecheck（173/基线173）、`build:prod`；`e2e/run.py static` 5 项通过；模板自测由 57 项扩展为 **124 项通过**（含收尾预检零写入、独立残留复扫、重复收尾拒绝与收尾后钩子/契约）。
+- 初始化收尾实跑（独立临时副本，项目“星图 / StarAtlas / staratlas”）：两阶段预检与 `--apply` 成功，旧品牌与模板机制残留扫描除 CHANGELOG 溯源外为零；收尾后 `e2e/run.py static -v` **5/5**（Vue SFC 86 文件）、`mvn -B -ntp test` **25 通过**、前端 lint 退出 0（0 error/252 warning）、typecheck 退出 0（173/基线 173）、`npm run build:prod` 成功。该临时派生仅作构建与静态验证，未启动浏览器，不代表用户人工验收。
 - 专用测试实例真实 HTTP `demo_ticket_lifecycle.py` 通过 19 项断言；Chromium 桌面 1440×900 人工复核五皮肤×明暗、登录页明暗、抹茶暗色示例工单列表与刷新加载漩涡，修复后已查看路径控制台 0 error/0 warning。证据、人工复核范围及未覆盖的 Docker 实跑见 `doc/v0.1.0-test-report.md` 与 `doc/system-develop/tech-debt.md`。
