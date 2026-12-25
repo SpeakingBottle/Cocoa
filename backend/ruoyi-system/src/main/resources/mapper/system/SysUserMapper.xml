@@ -94,6 +94,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<if test="deptId != null and deptId != 0">
 			AND (u.dept_id = #{deptId} OR u.dept_id IN ( SELECT t.dept_id FROM sys_dept t WHERE find_in_set(#{deptId}, ancestors) ))
 		</if>
+		<!-- 角色筛选：前端传 params.roleKeys（逗号分隔的 role_key），只匹配仍启用且未删除的角色；
+		     用 exists 判断归属，避免一个用户挂多个角色时被联表放大成重复行。 -->
+		<if test="params.roleKeys != null and params.roleKeys != ''">
+			AND EXISTS (
+				SELECT 1 FROM sys_user_role filter_ur
+				JOIN sys_role filter_r ON filter_ur.role_id = filter_r.role_id
+				WHERE filter_ur.user_id = u.user_id
+				  AND filter_r.del_flag = '0' AND filter_r.status = '0'
+				  AND find_in_set(filter_r.role_key, #{params.roleKeys})
+			)
+		</if>
 		<!-- 数据范围过滤 -->
 		${params.dataScope}
 	</select>
@@ -137,11 +148,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	    <include refid="selectUserVo"/>
 		where u.user_name = #{userName} and u.del_flag = '0'
 	</select>
-
-	<!-- 按「部门 + 角色」找用户 id（发布/审核通过后通知部门对接人 auditee_link、部门负责人 auditee_head）
-		 ⚠️ 本版起用户统一挂科室：本人 dept_id 是科室（如 206 飞行一大队），而被审核部门是一级部门（203 飞行部），
-		 故匹配口径 = 「本人部门 = 目标部门 或其**直接子部门（科室）**」；
-		 只取一级子部门、不做 ancestors 全量递归（避免把更深层级或跨部门关系卷进来）；distinct 防一个用户多角色重复 -->
 
 	<select id="selectUserById" parameterType="Long" resultMap="SysUserResult">
 		<include refid="selectUserVo"/>

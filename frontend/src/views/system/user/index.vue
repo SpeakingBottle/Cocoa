@@ -7,8 +7,14 @@
           <el-form-item label="手机号码" prop="phonenumber">
             <el-input v-model="queryParams.phonenumber" placeholder="请输入手机号码" clearable style="width: 240px" @keyup.enter="handleQuery" />
           </el-form-item>
-          <el-form-item label="部门" prop="deptId">
-            <el-tree-select v-model="queryParams.deptId" :data="enabledDeptOptions" :props="{ value: 'id', label: 'label', children: 'children' }" value-key="id" placeholder="请选择部门" clearable check-strictly style="width: 240px" />
+          <!-- 科室：选一级部门时按其下全部科室过滤（后端 deptId 条件包含子部门） -->
+          <el-form-item label="科室" prop="deptId">
+            <el-tree-select v-model="queryParams.deptId" :data="enabledDeptOptions" :props="{ value: 'id', label: 'label', children: 'children' }" value-key="id" placeholder="请选择科室" clearable check-strictly style="width: 240px" />
+          </el-form-item>
+          <el-form-item label="角色">
+            <el-select v-model="roleKey" placeholder="请选择角色" clearable style="width: 240px">
+              <el-option v-for="item in roleFilterOptions" :key="item.roleId" :label="item.roleName" :value="item.roleKey" :disabled="item.status === '1'" />
+            </el-select>
           </el-form-item>
           <el-form-item label="状态" prop="status">
             <el-select v-model="queryParams.status" placeholder="用户状态" clearable style="width: 240px">
@@ -58,9 +64,10 @@
             </template>
          </el-table-column>
           <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" :show-overflow-tooltip="true" />
-          <!-- 一级部门与直接归属部门由后端列表查询关联返回 -->
-          <el-table-column label="一级部门" align="center" key="topDeptName" prop="topDeptName" :show-overflow-tooltip="true" min-width="120" />
-          <el-table-column label="归属部门" align="center" key="deptName" prop="dept.deptName" :show-overflow-tooltip="true" min-width="140" />
+          <!-- 部门＝根部门下的一级部门；科室＝用户直接归属部门（多为科室）。
+               两者由后端 selectUserList 派生，直接挂在一级部门的用户两列同名 -->
+          <el-table-column label="部门" align="center" key="topDeptName" prop="topDeptName" :show-overflow-tooltip="true" min-width="120" />
+          <el-table-column label="科室" align="center" key="deptName" prop="dept.deptName" :show-overflow-tooltip="true" min-width="140" />
           <el-table-column label="角色" align="center" key="roleNames" prop="roleNames" :show-overflow-tooltip="true" min-width="160">
             <template #default="scope">
               <span>{{ scope.row.roleNames || '—' }}</span>
@@ -216,6 +223,11 @@ const enabledDeptOptions = ref<TreeSelect[] | undefined>(undefined)
 const initPassword = ref<string | undefined>(undefined)
 const postOptions = ref<SysPost[]>([])
 const roleOptions = ref<SysRole[]>([])
+/** 角色筛选项必须同时具备可提交的 role_key 与可读名称，避免把空值传给 el-option。 */
+type RoleFilterOption = SysRole & { roleKey: string; roleName: string }
+/** 搜索区「角色」筛选：选项来自全量角色（与新增/编辑同源），过滤时按 role_key 走 params.roleKeys */
+const roleFilterOptions = ref<RoleFilterOption[]>([])
+const roleKey = ref<string | undefined>(undefined)
 
 const data = reactive({
   form: {} as SysUser,
@@ -237,21 +249,37 @@ const data = reactive({
 
 const { queryParams, form, rules } = toRefs(data)
 
+/** 组装列表与导出共用的查询参数：角色筛选合入 params.roleKeys，日期区间沿用原生 addDateRange。 */
+function buildListParams(): UserQueryParams {
+  const params: UserQueryParams = { ...queryParams.value }
+  if (roleKey.value) {
+    params.params = { ...(params.params ?? {}), roleKeys: roleKey.value }
+  }
+  return proxy.addDateRange(params, dateRange.value) as UserQueryParams
+}
+
 /** 查询用户列表 */
 function getList() {
   loading.value = true
-  listUser(proxy.addDateRange(queryParams.value, dateRange.value)).then(res => {
+  listUser(buildListParams()).then(res => {
     loading.value = false
     userList.value = res.rows
     total.value = res.total
+  }).catch(() => {
+    loading.value = false
   })
 }
 
-/** 查询部门下拉树结构（只供新增/编辑弹窗与筛选使用）。 */
+/**
+ * 查询科室下拉树（筛选与新增/编辑共用）。
+ * 有下级时把根部门的子部门提升为顶层：筛选与归属选择只列真实组织，不把根节点当科室/部门可选。
+ * 基线仅有根部门（尚未维护组织）时保留根节点兜底，避免下拉为空。
+ */
 function getDeptTree() {
   deptTreeSelect().then(response => {
     const list = filterDisabledDept(JSON.parse(JSON.stringify(response.data)))
-    enabledDeptOptions.value = list
+    const root = list.find((dept: TreeSelect) => dept.id === 100)
+    enabledDeptOptions.value = root && root.children?.length ? root.children : list
   })
 }
 
@@ -277,6 +305,7 @@ function handleQuery() {
 /** 重置按钮操作 */
 function resetQuery() {
   dateRange.value = []
+  roleKey.value = undefined
   proxy.resetForm("queryRef")
   handleQuery()
 }
@@ -294,7 +323,7 @@ function handleDelete(row?: SysUser) {
 
 /** 导出按钮操作 */
 function handleExport() {
-  proxy.download("system/user/export", proxy.addDateRange(queryParams.value, dateRange.value), `user_${new Date().getTime()}.xlsx`)
+  proxy.download("system/user/export", buildListParams(), `user_${new Date().getTime()}.xlsx`)
 }
 
 /** 用户状态修改  */
@@ -435,8 +464,16 @@ function submitForm() {
 onMounted(() => {
   getDeptTree()
   getList()
+  // 搜索区「角色」下拉：与新增/编辑弹窗同源，走用户接口自带的全量角色，避免额外依赖角色查询权限
+  getUser().then((response) => {
+    roleFilterOptions.value = (response.roles ?? []).filter(
+      (role): role is RoleFilterOption => typeof role.roleKey === 'string' && role.roleKey.length > 0 && typeof role.roleName === 'string'
+    )
+  })
+  // 后端 AjaxResult.success(String) 把参数值放在 msg（原生契约）；兼容后续以 data 承载结构化值。
   proxy.getConfigKey("sys.user.initPassword").then((response: AjaxResult) => {
-    initPassword.value = response.data as string | undefined
+    const raw = response.data !== undefined && response.data !== null ? response.data : response.msg
+    initPassword.value = raw === undefined || raw === null ? undefined : String(raw)
   })
 })
 </script>

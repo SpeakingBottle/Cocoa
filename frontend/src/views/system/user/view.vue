@@ -52,7 +52,7 @@
             <span class="user-detail-row__value">{{ text(info.email) }}</span>
           </div>
           <div v-if="officeName" class="user-detail-row">
-            <span class="user-detail-row__label">直接归属部门</span>
+            <span class="user-detail-row__label">科室</span>
             <span class="user-detail-row__value">{{ officeName }}</span>
           </div>
         </div>
@@ -145,7 +145,7 @@ const sexLabel = computed(() => selectDictLabel(sys_user_sex.value, info.value.s
 /** 部门 = 一级部门（列表派生列 topDeptName）；详情接口不返回该列时退回直接归属部门 */
 const departmentText = computed(() => info.value.topDeptName || info.value.dept?.deptName || '未归属部门')
 
-/** 直接归属部门；与一级部门同名（用户直接挂在一级部门）时不重复展示 */
+/** 科室 = 用户直接归属部门；与部门同名（用户直接挂在一级部门）时不重复展示 */
 const officeName = computed(() => {
   const deptName = info.value.dept?.deptName || ''
   return deptName && deptName !== departmentText.value ? deptName : ''

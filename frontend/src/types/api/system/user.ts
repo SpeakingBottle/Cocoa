@@ -13,10 +13,12 @@ export interface UserQueryParams extends PageDomain {
   status?: '0' | '1';
   /** 部门编号 */
   deptId?: number;
-  /** 创建时间 */
+  /** 创建时间与附加筛选 */
   params?: {
     beginTime?: string;
     endTime?: string;
+    /** 角色筛选：逗号分隔的 role_key（用户管理页按所选角色过滤） */
+    roleKeys?: string;
   };
 }
 
