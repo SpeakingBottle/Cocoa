@@ -58,6 +58,7 @@
 
 ### 验证
 
-- 后端 `mvn -B -ntp test` 25 通过、打包并真实启动；前端 lint（0 error/252 warning）、typecheck（173/基线173）、`build:prod`；`e2e/run.py static` 5 项通过；模板自测由 57 项扩展为 **124 项通过**（含收尾预检零写入、独立残留复扫、重复收尾拒绝与收尾后钩子/契约）。
+- 后端 `mvn -B -ntp test` 25 通过、打包并真实启动；前端 lint（0 error/249 warning）、typecheck（173/基线173）、`build:prod`；`e2e/run.py static` 5 项通过；模板自测 **140 项通过**（含收尾预检零写入、独立残留复扫、重复收尾拒绝与收尾后钩子/契约）。
 - 初始化收尾实跑（独立临时副本，项目“星图 / StarAtlas / staratlas”）：两阶段预检与 `--apply` 成功，旧品牌与模板机制残留扫描除 CHANGELOG 溯源外为零；收尾后 `e2e/run.py static -v` **5/5**（Vue SFC 86 文件）、`mvn -B -ntp test` **25 通过**、前端 lint 退出 0（0 error/252 warning）、typecheck 退出 0（173/基线 173）、`npm run build:prod` 成功。该临时派生仅作构建与静态验证，未启动浏览器，不代表用户人工验收。
 - 专用测试实例真实 HTTP `demo_ticket_lifecycle.py` 通过 19 项断言；Chromium 桌面 1440×900 人工复核五皮肤×明暗、登录页明暗、抹茶暗色示例工单列表与刷新加载漩涡，修复后已查看路径控制台 0 error/0 warning。证据、人工复核范围及未覆盖的 Docker 实跑见 `doc/v0.1.0-test-report.md` 与 `doc/system-develop/tech-debt.md`。
+- Task16–20 复核反馈验证：后端 25 单测、打包成功并重启本机 8080 实例；三份 SQL 在临时库与本机新 `mousse` 库实跑通过（31 表、7 参数、`mousse/慕斯管理员`、根菜单 示例模块:1/系统管理:2/系统监控:3、工具菜单与 `gen_table*` 为 0）；前端 lint 0 error/249 warning、typecheck 173/173、build 成功；静态契约 5/5、`check_template.py` 140 项通过；Chromium 实测居中单卡登录、`mousse` 登录、首页胶囊快捷入口、用户管理报头/筛选带/卡片表格、换抹茶后 favicon 更新与 `/guide` 操作指南。等待用户人工复核，未 push/tag/Release。

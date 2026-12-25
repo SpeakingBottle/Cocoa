@@ -374,7 +374,7 @@ def tx_project_development(text: str, ctx: dict[str, str], rel: str) -> str:
 
 - **技术基座**：Vue 3 + TypeScript 前端与 Spring Boot 4 多模块后端，若依原生通用能力继续作为系统管理底座；初始化已完成品牌、版权、数据库名与部署名的统一替换。
 - **视觉资产**：五套皮肤、亮暗背景、品牌标识与加载/空态图形当前为初始化阶段的基础视觉，正式对外发布前须替换为项目自己的原创品牌设计并在回归清单中确认。
-- **示例模块的定位**：`ruoyi-demo` 与示例工单用于演示独立模块、状态机、事务、权限与数据范围，是团队写新业务时的参考实现；是否保留在生产菜单由项目负责人决定。
+- **历史参考与交付面**：示例模块（`ruoyi-demo` 前后端、示例增量 SQL、本地场景）与操作指南已在初始化收尾时清理，`doc/examples/demo-ticket/` 仅保留四份历史设计归档供分层参考；首页保留精简欢迎块与可配置快捷入口。
 - **内部技术命名**：`--ms-` 令牌、`ms-` 类前缀、`com.ruoyi` 基础包、Maven 子模块名 `ruoyi-*` 属于技术标识，无需随品牌变化，用户可见文案以当前项目品牌为准。"""
     text = replace_pattern(text, r"## 一、模板双重身份\n.*?(?=\n## 二、后端机制)", section_one, rel, re.S)
     section_five = """## 五、工程治理资产地图
@@ -410,35 +410,37 @@ def tx_tech_debt(text: str, ctx: dict[str, str], rel: str) -> str:
     text, hits = re.subn(r"(?m)^\| 模板自测 \|[^\n]*\n", "", text, count=1)
     if hits != 1:
         raise FinalizeError(f"{rel}: 未找到模板自测基线行。")
-    td08 = "| TD-08 | 初始化阶段的品牌占位 | 初始化已完成名称、版权与页面文案替换，但标识、背景、加载与空态图形仍沿用基座视觉；五皮肤与明暗结构继续可用 | 发布前若未换成项目原创品牌资产，产品辨识度不足 | 由项目负责人提供原创 Logo/背景/徽标并替换 README「初始化待办」列出的资产，按回归清单确认亮暗与窄窗表现；在此之前文档明确标注占位，不宣称完成品牌设计 |"
+    td08 = "| TD-08 | 初始化阶段的品牌占位与业务待办 | 初始化已完成名称、版权与页面文案替换，并清理示例模块与操作指南；标识、背景、加载与空态图形仍沿用基座美术，首页为精简欢迎块与可配置快捷入口，正式业务尚未开工 | 发布前若未换成项目原创品牌资产与真实业务页面，产品辨识度与业务完整度不足 | 由项目负责人提供原创 Logo/背景/徽标并替换 README「初始化待办」列出的资产，按 regression-checklist 确认亮暗与窄窗表现；首页文案与业务模块按 system-design 推进；在此之前文档明确标注占位，不宣称完成品牌设计 |"
     return replace_pattern(text, r"(?m)^\| TD-08 \|[^\n]*$", td08, rel)
 
 
 def tx_regression_checklist(text: str, ctx: dict[str, str], rel: str) -> str:
-    zh, slug, version = ctx["ZH_NAME"], ctx["SLUG"], ctx["VERSION"]
-    text = replace_pattern(text, r"(?m)^# 回归检查清单（.*?）$", f"# 回归检查清单（{zh}）", rel)
+    version = ctx["VERSION"]
+    text = replace_pattern(text, r"(?m)^# 回归检查清单（.*?）$", f"# 回归检查清单（{ctx['ZH_NAME']}）", rel)
     text = replace_once(text, "项目初始化后的新业务应扩充自己的业务条目，基础治理条目继续保留。", "正式业务模块上线前应扩充对应业务条目，基础治理条目继续保留。", rel)
     old_auto = "- [ ] `python e2e/run.py static` 五项全过；`python .agents/hooks/check_template.py .` 对模板源通过，初始化后的新项目显示已初始化跳过。"
     text = replace_once(text, old_auto, "- [ ] `python e2e/run.py static` 五项全过；文档钩子与钩子自测通过。", rel)
-    old_sql = f"`quartz.sql` → 模板增量（源名 `{slug}_v{version}.sql`，初始化后为 `<slug>_v{version}.sql`）"
-    text = replace_once(text, old_sql, f"`quartz.sql` → `{ctx['SQL_FILE']}`", rel)
-    old_login = f"- [ ] 未登录访问受保护路由跳登录；登录页为{zh}原创视觉，无第三方登录、翻卡或背面纪念图；验证码刷新可用；错误提示不泄露账号是否存在。"
-    text = replace_once(text, old_login, "- [ ] 未登录访问受保护路由跳登录；登录页显示当前项目品牌与皮肤，账号登录表单、验证码刷新可用；错误提示不泄露账号是否存在。", rel)
-    old_loading = f"列表加载显示{zh}漩涡加载"
-    text = replace_once(text, old_loading, "列表加载显示当前项目的加载动效", rel)
-    old_visual = f"- [ ] 登录、注册、锁屏、首页、公告、更新日志、版权页脚显示当前品牌与版本；默认{zh}源保留原创标识、波浪背景、旋转加载、空甜品杯；初始化后的新项目使用自己的品牌，不残留{zh}名称/Logo/背景，除非明确仍为待替换占位并记录。"
-    new_visual = "- [ ] 登录、注册、锁屏、首页、公告、更新日志、版权页脚显示当前品牌与版本；默认皮肤显示品牌标识与背景色，其他皮肤显示对应徽记与亮暗背景；初始化阶段沿用基座美术并在 README「初始化待办」登记为占位，替换为原创资产后复验。"
-    text = replace_once(text, old_visual, new_visual, rel)
-    old_home = "- [ ] 首页欢迎卡、按当前账号真实可见菜单过滤的快捷入口、模板特性卡与外观按钮正常；不调用未授权业务接口，不显示模板范围外的看板或通知轮询角标。"
-    new_home = "- [ ] 首页欢迎卡、按当前账号真实可见菜单过滤的快捷入口、工作台特性卡与外观按钮正常；不调用未授权业务接口，不显示当前版本范围外的看板或通知轮询角标。"
-    text = replace_once(text, old_home, new_home, rel)
+    old_sql = f"`quartz.sql` → 模板增量（源名 `{ctx['SLUG']}_v{version}.sql`，初始化后为 `<slug>_v{version}.sql`）"
+    text = replace_once(text, old_sql, "`quartz.sql`（初始化阶段只保留基线，业务增量由项目按版本自行维护）", rel)
+    rel = rel
+    try:
+        text = replace_pattern(text, r"(?m)^- \[ \] 列表加载显示.*$", "- [ ] 列表加载显示当前项目的一笔波纹加载，空结果区分“暂无工单”与“没有符合条件的工单+重置筛选”，接口失败有错误说明与重试；弹窗提交中按钮禁用防重复。", rel)
+    except FinalizeError:
+        raise FinalizeError(f"{rel}: 未找到列表加载验收条目。")
+    new_visual = "- [ ] 登录、注册、锁屏、首页、公告、更新日志、页脚显示当前品牌与版本；登录与注册为居中单卡且无项目介绍，侧栏页脚只写「系统版本 vX.Y.Z」；五皮肤切换时侧栏标识、登录卡标识与浏览器标签页图标同步；默认皮肤使用项目名称后的占位美术，并在 README「初始化待办」登记待替换，替换为原创资产后复验。"
+    text = replace_pattern(text, r"(?m)^- \[ \] 登录、注册、锁屏、首页、公告、更新日志、.*$", new_visual, rel)
+    new_home = "- [ ] 首页欢迎块精简展示问候、当前皮肤标识、版本与主题按钮；快捷入口为白色胶囊，候选来自当前账号真实可见菜单，配置弹窗可点选、拖动排序、改名、上限 12、全部移除保存后保持为空、恢复默认清除本机记录；不调用未授权业务接口，不显示当前版本范围外的看板或通知轮询角标。"
+    text = replace_pattern(text, r"(?m)^- \[ \] 首页欢迎块精简展示.*$", new_home, rel)
+    new_admin = "- [ ] 顶栏不再提供操作指南入口，示例模块已清理；系统管理与监控页统一显示页面报头、右侧操作区、筛选带与卡片式表格；参数设置只列 7 项生效参数。"
+    text = replace_pattern(text, r"(?m)^- \[ \] 顶栏右侧「操作指南」.*$", new_admin, rel)
+    text = replace_once(text, "- [ ] 系统管理 / 系统监控页统一显示页面报头、右侧操作区、筛选带与卡片式表格；顶栏右侧不再出现「系统工具」菜单，参数设置只列 7 项生效参数。\n", "", rel)
     section_eight = """## 八、初始化基线与项目待办
 
 - [ ] 仓库资产与当前项目身份一致：README、AGENTS.md、CONTRIBUTING.md、releaseNotes、版权与部署名均已定制；CHANGELOG 保留初始化来源说明。
-- [ ] `doc/system-design/` 已由团队按真实需求重写；`doc/examples/demo-ticket/` 仅作为示例参考，未被误称为正式业务设计。
-- [ ] README「初始化待办」中的事项已分派：原创品牌资产替换、真实需求设计、示例工单去留、用户更新说明随业务迭代。
+- [ ] `doc/system-design/` 已由团队按真实需求重写；`doc/examples/demo-ticket/` 仅作为已移除示例工单的历史参考，未被误称为正式业务设计。
+- [ ] 示例模块与操作指南已清理，首页保留为项目品牌下的精简欢迎块与可配置快捷入口；README「初始化待办」中的事项已分派：原创品牌资产替换、真实需求设计、首页文案与业务页面调整、更新说明随业务迭代。
 - [ ] 初始质量门禁通过：`python e2e/run.py static` 5 项、文档钩子、前端 lint/typecheck/build、后端单测与打包；真库/浏览器/容器证据另按本清单补验。
-- [ ] 若移除示例工单，另立 Task 同步移除模块/SQL/菜单/授权/测试与 `doc/examples/demo-ticket` 引用，不留下失效权限或路由。"""
+- [ ] 团队业务模块按 `system-design` 另立 Task 交付，并同步补充自己的增量 SQL、权限矩阵与静态契约，不留空门禁。"""
     return replace_pattern(text, r"## 八、新项目初始化专项（仅派生项目）\n.*?(?=\n## 九、新场景登记)", section_eight, rel, re.S)
 
 
@@ -454,6 +456,10 @@ def tx_go_live(text: str, ctx: dict[str, str], rel: str) -> str:
     new_brand = "- [ ] 已替换为项目原创品牌资产与最终用户文案；如初始化阶段仍使用占位美术，已在 README「初始化待办」与技术债登记，未对外宣称已完成品牌设计。"
     text = replace_once(text, old_brand, new_brand, rel)
     text = replace_once(text, "（模板不自动提供）", "（仓库不自动提供）", rel)
+    text = replace_pattern(text, r"(?m)^- \[ \] 模板自身保留示例工单与操作指南.*$", "- [ ] 示例模块与操作指南已清理且无死引用；首页保留并在项目品牌下可正常渲染；正式业务模块范围与设计真源一致。", rel)
+    text = replace_pattern(text, r"(?m)^- \[ \] 专用 MySQL 8 空库顺序执行三份 SQL.*$", "- [ ] 专用 MySQL 8 空库顺序执行两份基线 SQL 成功，基线表数量、内置管理员 `{{SLUG}}` 与角色符合数据字典；业务增量由项目自行补测幂等。".replace("{{SLUG}}", ctx["SLUG"]), rel)
+    text = replace_pattern(text, r"(?m)^- \[ \] 对实际运行实例跑通登录/退出/验证码.*$", "- [ ] 对实际运行实例跑通登录/退出/验证码、通用系统管理各页读取与按钮权限、公告已读、锁屏、主题皮肤切换（含标签页图标同步）、首页快捷入口配置与更新日志。", rel)
+    text = replace_once(text, "管理员首次登录改密方式、示例角色绑定步骤、已知限制与问题反馈渠道", "管理员首次登录改密方式、账号角色绑定步骤、已知限制与问题反馈渠道", rel)
     sync = "- [ ] 若调整了项目名/服务名/DB 或增量 SQL 文件名，Compose 项目名、服务名、卷名、Nginx 上游、外置配置、SQL 挂载与 README 已同步，配置可正常渲染。"
     text = replace_pattern(text, r"(?m)^- \[ \] 若新项目改了 slug/服务名/DB.*$", sync, rel)
     return text
