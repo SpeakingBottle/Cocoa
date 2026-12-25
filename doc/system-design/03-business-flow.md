@@ -194,6 +194,6 @@ flowchart TD
 
 ### 8.4 初始化与部署
 
-- 数据库初始化：若依原生基线（`sys_*`、`gen_table*`、定时任务表，含 `sys_notice_read`）+ 慕斯示例模块增量（`demo_ticket`、`demo_ticket_log`、四组字典、示例角色、示例菜单与按钮权限、角色菜单授权）。
+- 数据库初始化：清洗后的原生基线（`sys_*`、定时任务表，含 `sys_notice_read`；不含代码生成表与系统工具菜单）+ 慕斯示例模块增量（`demo_ticket`、`demo_ticket_log`、四组字典、示例角色、示例菜单与按钮权限、角色菜单授权）。
 - 种子 SQL 幂等：按 `role_key`、菜单 `perms`/固定 `menu_id` 区间定位，不写死 `sys_role_menu` 自增；重复执行不产生重复菜单与授权；不写入任何真实人员、组织或演示账号数据。
 - 部署：仅通用最小 Docker Compose（MySQL 8、Redis 7、后端、前端 Nginx 从源码构建），配置走环境变量，首启加载基线 SQL 与示例 SQL；不含离线包、升级、回滚、企业组织初始化、业务冒烟。

@@ -43,12 +43,12 @@
    SELECT dict_type, COUNT(*) FROM sys_dict_data WHERE dict_type LIKE 'demo_ticket_%' AND del_flag = '0' GROUP BY dict_type ORDER BY dict_type;
    SELECT r.role_key, COUNT(*) AS grants FROM sys_role_menu rm JOIN sys_role r ON r.role_id = rm.role_id WHERE r.role_key LIKE 'demo_%' GROUP BY r.role_key ORDER BY r.role_key;
    SELECT r.role_key, COUNT(*) AS duplicate_grants FROM (SELECT role_id, menu_id, COUNT(*) c FROM sys_role_menu GROUP BY role_id, menu_id HAVING c > 1) d JOIN sys_role r ON r.role_id = d.role_id GROUP BY r.role_key;
-   SELECT user_name FROM sys_user WHERE user_name <> 'admin';
+   SELECT user_name FROM sys_user WHERE user_name <> 'mousse';
    ```
 
-   模板 0.1.0 当前参考：含新增表共 33 张；字典数量 `demo_ticket_action=5`、`demo_ticket_priority=4`、`demo_ticket_status=5`、`demo_ticket_type=4`；授权 `demo_handler=5`、`demo_manager=4`、`demo_requester=6`；重复授权应为 0 行；除原生 `admin` 不应有示例用户。若修改了 SQL，以数据字典和脚本实际断言为准并更新测试报告。
+   模板 0.1.0 当前参考：含新增表共 31 张（基线已移除代码生成表）；字典数量 `demo_ticket_action=5`、`demo_ticket_priority=4`、`demo_ticket_status=5`、`demo_ticket_type=4`；授权 `demo_handler=5`、`demo_manager=4`、`demo_requester=6`；重复授权应为 0 行；除内置管理员 `mousse` 不应有示例用户。若修改了 SQL，以数据字典和脚本实际断言为准并更新测试报告。
 
-6. 启动后端与 Redis 后，在「系统管理 → 用户管理」自行创建测试账号并绑定角色（或直接使用 `admin` 建临时账号），不要往版本 SQL 里写账号。管理员初始口令为若依公开默认值，首次登录后立即修改；只存在于本地临时库，不用于公网。
+6. 启动后端与 Redis 后，在「系统管理 → 用户管理」自行创建测试账号并绑定角色（或直接使用内置管理员 `mousse` 建临时账号），不要往版本 SQL 里写账号。管理员初始口令沿用上游公开默认值，首次登录后立即修改；只存在于本地临时库，不用于公网。
 7. 如前端缓存了旧字典，重新登录或按原生方式刷新缓存；检查实际接口返回后再判断脚本是否生效。
 
 ## 3. 使用 Compose 时的区别
