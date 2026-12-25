@@ -30,7 +30,7 @@ export interface SkinDef {
   desc: string
   /** Element Plus 主色；暗色模式由 handleThemeStyle 统一换算 */
   primary: string
-  /** 应用标识：默认原味为完整图标，四种风味为对应徽记 */
+  /** 系统标识（侧栏左上角 / 浏览器标签页 / 登录页）：同一块圆角底板，内芯随皮肤。 */
   mark: string
   /** 亮色档整页背景；原味为 none */
   background: string
@@ -175,5 +175,10 @@ export function applySkin(key: string | null | undefined): SkinDef {
   root.style.setProperty('--ms-skin-sidebar-overlay-dark', def.sidebarOverlayDark)
   root.style.setProperty('--ms-skin-mobile-background', def.mobileBackground)
   root.style.setProperty('--ms-skin-mobile-background-dark', def.mobileBackgroundDark)
+  // 浏览器标签页图标与侧栏标识同源：换肤时一起换（默认皮肤用蓝色 M 标识）。
+  // 只在浏览器里执行：单测在纯 Node 下 import 本文件时没有 document。
+  if (typeof document !== 'undefined') {
+    document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', def.mark)
+  }
   return def
 }

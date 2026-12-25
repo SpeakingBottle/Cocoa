@@ -1,14 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="莓果">
-  <rect x="3" y="3" width="58" height="58" rx="16" fill="#FBE5EE" stroke="#EDB9CC" stroke-width="1.4"/>
-  <g stroke="#9E426B" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M30 18 L35 11 L41 13 L45 8 L50 14 L46 20 L51 24 L43 26 L30 18Z" fill="#7EAD8A" stroke="#527A5E" stroke-width="2.2"/>
-    <circle cx="21" cy="34" r="8.4" fill="#D987A6"/>
-    <circle cx="43" cy="34" r="8.4" fill="#CF7396"/>
-    <circle cx="32" cy="44" r="8.4" fill="#E19CB6"/>
-  </g>
-  <g fill="none" stroke="#FFE3EE" stroke-width="1.8" stroke-linecap="round" opacity=".8">
-    <path d="M16.5 32.5 C17.5 30.2 19.5 29.2 21.5 29"/>
-    <path d="M38.5 32.5 C39.5 30.2 41.5 29.2 43.5 29"/>
-    <path d="M27.5 42.5 C28.5 40.2 30.5 39.2 32.5 39"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="莓果">
+  <defs>
+    <linearGradient id="ms-board" x1="8" y1="7" x2="40" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#DA7FA6"/>
+      <stop offset="1" stop-color="#B04E78"/>
+    </linearGradient>
+  </defs>
+  <rect x="7" y="7" width="34" height="34" rx="10" fill="url(#ms-board)"/>
+  <circle cx="24" cy="28" r="8.2" fill="#FFFFFF"/>
+  <path d="M25.5 19.5c.4-3.6 2.8-6 7-6.8.4 4.4-2.2 6.8-7 6.8z" fill="#FFFFFF"/>
 </svg>

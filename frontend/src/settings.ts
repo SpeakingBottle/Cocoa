@@ -18,5 +18,6 @@ export default {
   sidebarLogo: true,
   dynamicTitle: false,
   footerVisible: true,
-  footerContent: `慕斯 v${version} · © 2026 SpeakingBottle`
+  /** 页脚版权位只写系统版本，与侧栏底部显示同一行文字 */
+  footerContent: `系统版本 v${version}`
 }

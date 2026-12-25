@@ -1,6 +1,9 @@
 /**
- * 慕斯漩涡：三段圆头弧线由外到内旋转收拢，中心圆点随之亮起。
- * 颜色跟随 currentColor（Element 遮罩取主色），亮暗与各套皮肤自动适配。
+ * 全站加载动效：一笔圆头波纹（图形见 config/loading.ts）。
+ *
+ * 波纹从左到右画出、短暂停留后淡出重画，1.8 秒一循环；颜色跟随 currentColor
+ * （Element 遮罩取主色），亮暗与各套皮肤自动适配。
+ * 外框尺寸沿用 Element 的 44×44（全屏 52×52），viewBox 48 等比缩放。
  */
 .el-loading-spinner .circular,
 .el-loading-mask.is-fullscreen .el-loading-spinner .circular {
@@ -9,8 +12,7 @@
   height: 44px;
   margin: 0 auto;
   color: var(--el-color-primary);
-  transform-origin: center;
-  animation: ms-swirl-turn 2.8s linear infinite;
+  animation: none;
 }
 
 .el-loading-mask.is-fullscreen .el-loading-spinner .circular {
@@ -18,60 +20,36 @@
   height: 52px;
 }
 
-.el-loading-spinner .ms-swirl-arc {
+.el-loading-spinner .ms-loading-wave {
   stroke: currentColor;
   fill: none;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ms-swirl-breathe 2.2s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  stroke-dasharray: 100;
+  animation: ms-loading-wave 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-.el-loading-spinner .ms-swirl-arc--middle {
-  animation-delay: 0.16s;
-}
-
-.el-loading-spinner .ms-swirl-arc--inner {
-  animation-delay: 0.32s;
-}
-
-.el-loading-spinner .ms-swirl-dot {
-  fill: currentColor;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ms-swirl-dot 2.2s ease-in-out 0.48s infinite;
-}
-
-@keyframes ms-swirl-turn {
-  to {
-    transform: rotate(360deg);
+@keyframes ms-loading-wave {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
   }
-}
 
-@keyframes ms-swirl-breathe {
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: scale(0.84) rotate(-16deg);
-  }
-  46% {
+  12% {
     opacity: 1;
-    transform: scale(1) rotate(8deg);
   }
-  68% {
-    opacity: 0.72;
-    transform: scale(0.96) rotate(4deg);
-  }
-}
 
-@keyframes ms-swirl-dot {
-  0%,
-  100% {
-    opacity: 0.28;
-    transform: scale(0.72);
-  }
-  46% {
+  58% {
+    stroke-dashoffset: 0;
     opacity: 1;
-    transform: scale(1.15);
+  }
+
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
   }
 }
 
@@ -82,25 +60,20 @@
 
 @media (prefers-reduced-motion: reduce) {
   .el-loading-spinner .circular {
-    animation: ms-swirl-glow 1.9s ease-in-out infinite alternate;
+    animation: ms-loading-glow 1.9s ease-in-out infinite alternate;
   }
 
-  .el-loading-spinner .ms-swirl-arc {
+  .el-loading-spinner .ms-loading-wave {
     animation: none;
-    opacity: 0.86;
-    transform: none;
-  }
-
-  .el-loading-spinner .ms-swirl-dot {
-    animation: none;
+    stroke-dashoffset: 0;
     opacity: 1;
-    transform: none;
   }
 
-  @keyframes ms-swirl-glow {
+  @keyframes ms-loading-glow {
     from {
       opacity: 0.6;
     }
+
     to {
       opacity: 1;
     }

@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="海盐">
-  <rect x="3" y="3" width="58" height="58" rx="16" fill="#E1F0FA" stroke="#B2D5EA" stroke-width="1.4"/>
-  <g stroke="#2E7099" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M31 12 L46 31 L31 50 L16 31Z" fill="#B2D9F0"/>
-    <path d="M16 31 H46 M31 12 L25 31 L31 50 M31 12 L37 31 L31 50" fill="none" stroke-width="1.7" stroke-opacity=".72"/>
-    <g fill="none" stroke="#4C93BD" stroke-width="2">
-      <circle cx="49" cy="15" r="3.2" fill="#EAF6FD"/>
-      <circle cx="54" cy="22.5" r="1.7" fill="#EAF6FD"/>
-      <circle cx="10.5" cy="17" r="2.2" fill="#EAF6FD"/>
-      <circle cx="12" cy="45" r="1.4" fill="#EAF6FD"/>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="海盐">
+  <defs>
+    <linearGradient id="ms-board" x1="8" y1="7" x2="40" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#58A8D8"/>
+      <stop offset="1" stop-color="#2F78A8"/>
+    </linearGradient>
+  </defs>
+  <rect x="7" y="7" width="34" height="34" rx="10" fill="url(#ms-board)"/>
+  <path d="M24 13.5c5.6 6.6 9 10.6 9 15a9 9 0 0 1-18 0c0-4.4 3.4-8.4 9-15z" fill="#FFFFFF"/>
 </svg>

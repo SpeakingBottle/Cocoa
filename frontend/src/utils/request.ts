@@ -135,7 +135,7 @@ service.interceptors.response.use((res: any) => {
 
 // 通用下载方法
 export function download(url: string, params: any, filename: string, config?: any) {
-  // svg / svgViewBox：与全站 v-loading 同一套慕斯漩涡动效
+  // svg / svgViewBox：与全站 v-loading 同一套慕斯波纹动效
   downloadLoadingInstance = ElLoading.service({
     text: "正在下载数据，请稍候",
     background: "rgba(0, 0, 0, 0.7)",

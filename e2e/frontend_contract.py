@@ -50,8 +50,8 @@ def main() -> int:
         errors.append("main.ts 未注册自定义 v-loading")
     directive = next((p for p in (FE / "src/directive").iterdir() if p.is_file() and p.name.lower().endswith("loading.ts")), None)
     directive_src = directive.read_text(encoding="utf-8") if directive else ""
-    if not directive or "paintSwirl" not in directive_src or ".el-loading-spinner .circular" not in directive_src:
-        errors.append("未找到复用 Element Plus 遮罩并替换品牌漩涡 SVG 的加载指令实现")
+    if not directive or "paintWave" not in directive_src or ".el-loading-spinner .circular" not in directive_src:
+        errors.append("未找到复用 Element Plus 遮罩并替换品牌波纹 SVG 的加载指令实现")
     if "setAttribute('element-loading-svg'" in directive_src or 'setAttribute("element-loading-svg"' in directive_src:
         errors.append("加载指令不应向 Element Plus 传入自定义 svg 选项（开发态会触发 innerHTML 覆盖子节点警告），应挂载后替换 DOM")
     html = read("index.html")

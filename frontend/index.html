@@ -98,9 +98,9 @@
       }
 
       #loader-wrapper .loader-mark {
-        width: 60px;
-        height: 60px;
-        animation: ms-boot-turn 2.8s linear infinite;
+        width: 56px;
+        height: 56px;
+        color: var(--ms-loader-primary);
       }
 
       #loader-wrapper .loader-mark svg {
@@ -109,8 +109,9 @@
         height: 100%;
       }
 
-      #loader-wrapper .loader-dot {
-        animation: ms-boot-dot 1.9s ease-in-out infinite alternate;
+      #loader-wrapper .loader-wave {
+        stroke-dasharray: 100;
+        animation: ms-boot-wave 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
 
       #loader-wrapper .loader-name {
@@ -119,31 +120,43 @@
         opacity: 0.72;
       }
 
-      @keyframes ms-boot-turn {
-        to { transform: rotate(360deg); }
-      }
-
-      @keyframes ms-boot-dot {
-        from { opacity: 0.35; }
-        to { opacity: 1; }
+      @keyframes ms-boot-wave {
+        0% {
+          stroke-dashoffset: 100;
+          opacity: 0;
+        }
+        12% {
+          opacity: 1;
+        }
+        58% {
+          stroke-dashoffset: 0;
+          opacity: 1;
+        }
+        82% {
+          stroke-dashoffset: 0;
+          opacity: 1;
+        }
+        100% {
+          stroke-dashoffset: -100;
+          opacity: 0;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        #loader-wrapper .loader-mark { animation: none; }
-        #loader-wrapper .loader-dot { animation: ms-boot-dot 1.9s ease-in-out infinite alternate; }
+        #loader-wrapper .loader-wave {
+          animation: none;
+          stroke-dashoffset: 0;
+        }
       }
     </style>
   </head>
   <body>
     <div id="app">
-      <!-- 挂载前的首屏：与全站加载指令同源的慕斯漩涡。Vue 挂载时自动替换。 -->
+      <!-- 挂载前的首屏：与全站加载指令同源的一笔慕斯波纹。Vue 挂载时自动替换。 -->
       <div id="loader-wrapper" role="status" aria-label="正在加载慕斯">
         <div class="loader-mark">
           <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="88 26" opacity=".9" />
-            <circle cx="24" cy="24" r="11.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="54 19" opacity=".72" />
-            <circle cx="24" cy="24" r="5.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="24 11" opacity=".56" />
-            <circle class="loader-dot" cx="24" cy="24" r="1.9" fill="currentColor" />
+            <path class="loader-wave" d="M7 25c4.5-9 8.5-9 13 0s8.5 9 13 0 5.5-6 8-4" pathLength="100" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
         <div class="loader-name">慕斯 · MOUSSE</div>
