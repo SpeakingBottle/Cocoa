@@ -1,6 +1,6 @@
 # 慕斯 · Mousse
 
-> **Cocoa 的后台管理领域模板，可直接运行，也可用来派生新后台项目。** 慕斯把原项目验证过的文档体系、阶段门控、Task 工作流、技能、钩子、CI、静态契约与 E2E 治理资产迁到可运行的后台基座；基于若依 RuoYi v3.9.2 前后端分离版打磨，保留成熟原生能力，重新整理品牌、皮肤、明暗与通用组件，并用一个小而完整的「示例工单」示范业务流程、角色权限和自定义数据范围。
+> **Cocoa 的后台管理领域模板，可直接运行，也可用来派生新后台项目。** 慕斯把文档体系、阶段门控、Task 工作流、技能、钩子、CI、静态契约与 E2E 治理资产沉淀在可运行的后台基座上；基于若依 RuoYi v3.9.2 前后端分离版构建，保留成熟原生能力，重新整理品牌、皮肤、明暗与通用组件，并用一个小而完整的「示例工单」示范业务流程、角色权限和自定义数据范围。
 
 - **版本**：`0.1.0`
 - **作者 / 维护**：SpeakingBottle
@@ -63,7 +63,7 @@
 │   ├── ruoyi-common/                # 通用工具、注解、异常与基础领域
 │   ├── ruoyi-demo/                  # ★ 慕斯新增：独立示例工单模块（com.ruoyi.demo）
 │   └── sql/
-│       ├── ry_20260417.sql          # 清洗后的若依原生基线（含 sys_notice_read）
+│       ├── ry_20260417.sql          # 若依原生基线（含 sys_notice_read）
 │       ├── quartz.sql               # Quartz 原生表
 │       └── mousse_v0.1.0.sql        # 幂等示例模块增量：表、4 组字典、3 个角色、菜单与授权
 ├── frontend/                        # 前端（Vue 3 + TypeScript + Vite）
@@ -126,7 +126,7 @@ mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/mousse_v0.1
 
 - 示例增量脚本可重复执行：表使用 `CREATE TABLE IF NOT EXISTS`，字典与角色按唯一语义判断，菜单固定在 `2000–2008`，授权按 `role_key + menu_id` 去重。
 - 增量脚本**不创建任何账号或口令**。只预置 `demo_manager`、`demo_handler`、`demo_requester` 三个角色及菜单授权，请自行创建测试账号并在「角色管理」中绑定。
-- 基线来自若依官方 SQL 清洗：仅保留原生 `sys_*`、`gen_table*`、定时任务表和内置 `admin` / `common` 角色；不包含演示用户、演示部门树或任何业务数据。
+- 基线来自若依官方 SQL，仅包含原生 `sys_*`、`gen_table*`、定时任务表和内置 `admin` / `common` 角色；不包含演示用户、演示部门树或业务数据。
 - 若依原生的默认管理员账号为 `admin`，初始口令为若依公开的默认值 `admin123`。**首次登录后请立即修改密码**；用于非本地环境前请先在数据库中替换该口令散列。
 
 ### 3. 启动后端
@@ -204,7 +204,7 @@ docker compose ps
 
 1. 在 `backend/` 新建独立 Maven 模块（可复制 `ruoyi-demo/pom.xml`），只依赖 `ruoyi-common` / `ruoyi-system`；包名放在 `com.ruoyi.<你的模块>`，不要修改原生模块。
 2. 在 `backend/pom.xml` 的 `dependencyManagement` 和 `modules` 中登记模块，并在 `backend/ruoyi-admin/pom.xml` 增加依赖。应用启动类在 `com.ruoyi` 根包，Spring 与 `@MapperScan("com.ruoyi.**.mapper")` 会自动覆盖；Mapper XML 放在 `src/main/resources/mapper/<模块>/` 即命中 `classpath*:mapper/**/*Mapper.xml`。
-3. 参考 `ruoyi-demo` 的分层：请求 DTO 只接收可写字段；实体不直接返回；VO 的 Long 标识用 `ToStringSerializer` 输出字符串，避免 JavaScript 精度丢失；业务错误用独立异常与服务层显式数据范围，状态迁移使用带原状态与归属条件的 SQL 并检查影响行数。
+3. 参考 `ruoyi-demo` 的分层：请求 DTO 只接收可写字段；实体不直接返回；VO 的 Long 标识直接声明为 Java `String` 并构造时转换，确保 Jackson 3 下 JSON 输出字符串、避免 JavaScript 精度丢失；业务错误用独立异常与服务层显式数据范围，状态变更使用带原状态与归属条件的 SQL 并检查影响行数。
 4. 在 `backend/sql/` 增加幂等脚本，按 `role_key`、固定菜单区间或权限标识写入菜单与授权；不要在业务模块中硬编码角色自增 ID。
 
 ### 前端模块接入
@@ -244,7 +244,7 @@ cd deploy && docker compose --env-file .env.example config
 - 前端类型检查保留若依原生页面的存量类型债务，使用只降不升的棘轮基线（`frontend/typecheck-baseline.json`）；ESLint 与类型检查均以当前实测值为上限。新增或重写的慕斯代码应为 0 error；收口计划与未验证边界见[技术债](doc/system-develop/tech-debt.md)。
 - 仅提供桌面浏览器后台，无独立移动端 H5 或微信入口；窄窗口使用抽屉侧栏与横向可滚动表格。
 - 不提供离线升级包、回滚账本、企业组织初始化、业务看板、AI 配置或第三方登录；需要这些能力时请作为独立模块扩展。
-- 本仓库只包含源码、治理资产与部署文件；模板不携带原仓库 git 历史、内部资料或真实凭证。发布、推送与 GitHub 仓库设置由维护者审核后手动执行。
+- 本仓库只包含源码、治理资产与部署文件，不含真实凭证或私有资料。发布、推送与 GitHub 仓库设置由维护者审核后手动执行。
 
 ## 贡献与许可
 

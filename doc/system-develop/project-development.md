@@ -46,7 +46,7 @@
 
 ### 3. 状态机、并发与事务
 
-- 状态值：`pending` 待受理 → `processing` 处理中 → `completed` 已完成；分支 `pending` → `rejected` 已驳回或 `cancelled` 已取消。`completed/rejected/cancelled` 为终态，不允许再迁移或编辑；非法字典值在入口拒绝，不做隐式修正。
+- 状态值：`pending` 待受理 → `processing` 处理中 → `completed` 已完成；分支 `pending` → `rejected` 已驳回或 `cancelled` 已取消。`completed/rejected/cancelled` 为终态，不允许再变更状态或编辑；非法字典值在入口拒绝，不做隐式修正。
 - **CAS 条件更新**：`DemoTicketMapper.updateDemoTicketStatus` 的 `WHERE` 同时带原状态 `from_status` 及归属/受理人条件；受理时写 `handler_id` 且要求原 `handler_id IS NULL`；非管理员取消带 `applicant_id`；非管理员完成带 `expectedHandlerId`；管理员代办不改变受理人。Service 检查影响行数必须为 1，否则抛冲突 409。
 - **同一事务写日志**：`@Transactional(rollbackFor = Exception.class)` 包住状态更新与 `demo_ticket_log` 流水；冲突或校验失败不写日志、不产生部分更新。编辑不写状态日志；提交、受理、驳回、取消、完成各写一条，备注 trim 后落库，时间线按 `id` 升序。
 - 业务规则集中在 `DemoTicketPolicy` 与 Service，可脱离 Spring 做单测；SQL 的 CAS 与范围仍需真库验证，单测 mock 不能代替数据库并发行为。重复点击、两个处理人同时受理同一单只能一人成功，败者收到 409/403 后刷新列表与详情。
@@ -78,8 +78,8 @@
 
 ## 四、SQL 与版本脚本规范
 
-- `backend/sql/ry_20260417.sql` 是清洗后的若依原生基线，`quartz.sql` 是 Quartz 原生表，`mousse_v0.1.0.sql` 是示例模块幂等增量。初始化项目后增量文件名随 slug 改为 `<slug>_v0.1.0.sql`，Compose 挂载与 README 引用一起更新。
-- 基线保留原生 `admin/common` 角色、原生菜单及授权；不恢复演示用户、演示部门树、岗位业务数据、公告或任何客户数据。通知已读表 `sys_notice_read` 以 `(notice_id, user_id)` 唯一，重复已读幂等。
+- `backend/sql/ry_20260417.sql` 是若依原生基线，`quartz.sql` 是 Quartz 原生表，`mousse_v0.1.0.sql` 是示例模块幂等增量。初始化项目后增量文件名随 slug 改为 `<slug>_v0.1.0.sql`，Compose 挂载与 README 引用一起更新。
+- 基线包含原生 `admin/common` 角色、原生菜单及授权，不包含演示用户、部门树、岗位业务数据、公告或客户数据。通知已读表 `sys_notice_read` 以 `(notice_id, user_id)` 唯一，重复已读幂等。
 - 版本增量只写结构、字典、角色、菜单与授权等内置配置。建表 `IF NOT EXISTS`，字典按 `dict_type + dict_value` 判存在，角色按 `role_key`，菜单固定区间 2000–2008 且 `INSERT ... ON DUPLICATE KEY UPDATE` 保持可重跑；授权按 `role_key + menu_id` 联表且 `NOT EXISTS` 去重。禁止对 `sys_user`、`sys_user_role`、`sys_dept`、`sys_post` 写入示例数据，禁止明文/bcrypt 口令，禁止 `DROP/TRUNCATE` 清理脚本。
 - 已发布版本脚本不原地改写；新版本新增 `backend/sql/<slug>_vX.Y.Z.sql` 并同步部署挂载（`deploy/docker-compose.yml` 的 init 挂载为只读）与数据字典。菜单新号段先规划再写，不占用测试随机 ID 抬高自增。
 - 重跑验证：同一干净库顺序执行三份脚本应成功；再执行增量一次应无重复行、无错误。静态守门由 `e2e/sql_contract.py` 检查幂等关键字、无账号/弱口令写入、菜单权限数量与文档一致；真库实跑仍是冻结验收必做项。

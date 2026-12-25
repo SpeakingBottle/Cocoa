@@ -26,7 +26,7 @@
    mysql -uroot -p --default-character-set=utf8mb4 "<DB_NAME>" < backend/sql/mousse_v0.1.0.sql
    ```
 
-   - `ry_20260417.sql`：清洗后的若依原生基线，含原生系统表、`sys_notice_read`、内置 `admin/common` 角色及可用菜单授权；无演示用户/部门树/岗位/公告/业务数据。
+   - `ry_20260417.sql`：若依原生基线，含原生系统表、`sys_notice_read`、内置 `admin/common` 角色及可用菜单授权；不含演示用户、部门树、岗位、公告或业务数据。
    - `quartz.sql`：Quartz 原生表。
    - 示例增量：`demo_ticket`、`demo_ticket_log`、四组字典、三角色、固定菜单 2000–2008 与授权；**不创建账号、不写弱口令**。
 

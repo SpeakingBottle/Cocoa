@@ -14,7 +14,7 @@
 | 静态契约 | `e2e/run.py static` 5 项 | CI `repo-gate` | 新增约定优先升级为脚本；纯源码秒级，不连服务 |
 | 模板自测 | `check_template.py` 校验模板源并临时副本模拟初始化 | CI `template-selftest` | 模板源状态坏或初始化残留即红；初始化后自动跳过并删除 |
 | 版本标注/CSV/钩子自测 | `check_version_annotations.py`、`check_doc_tables.py`、钩子自测 | CI `repo-gate` | 活文档只写当前口径；误报需写清豁免 |
-| 卫生扫描 | 冲突标记、私钥、禁止文件、原内部业务标识、版本一致 | CI `hygiene` | 规则本身不参与误报；只扫受跟踪文本 |
+| 卫生扫描 | 冲突标记、私钥、禁止文件、疑似私有标识、版本一致 | CI `hygiene` | 规则本身不参与误报；只扫受跟踪文本 |
 
 ## 二、未关闭事项
 

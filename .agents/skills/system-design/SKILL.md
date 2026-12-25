@@ -88,4 +88,4 @@ description: "Use when requirements need analysis and design on the Mousse admin
 - [ ] `python .agents/hooks/check_doc_tables.py .` 与 `python .agents/hooks/check_version_annotations.py .` 通过。
 - [ ] 每个用户可见动作都有权限、状态、归属、错误语义；不把前端隐藏当安全边界。
 - [ ] 实现指南的验证命令真实可运行，未把计划写成已完成。
-- [ ] 未引入已排除的业务、私有地址、真实凭证或未确认的范围。
+- [ ] 未引入未确认范围、私有地址、真实凭证或与后台通用模板无关的私有流程。
