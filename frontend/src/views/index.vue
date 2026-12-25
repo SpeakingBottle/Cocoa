@@ -58,7 +58,7 @@
         <div class="cfg-col">
           <div class="cfg-col__title">可选入口（{{ configAvailable.length }}）</div>
           <div class="cfg-scroll">
-            <el-empty v-if="!configAvailable.length" description="没有可添加的入口" :image-size="50" />
+            <div v-if="!configAvailable.length" class="ms-empty-box">没有可添加的入口</div>
             <div v-for="opt in configAvailable" :key="opt.path" class="cfg-row cfg-row--pick" @click="addShortcut(opt)">
               <svg-icon :icon-class="opt.icon" class="cfg-row__icon" />
               <span class="cfg-row__title">{{ opt.title }}</span>
@@ -69,7 +69,7 @@
         <div class="cfg-col">
           <div class="cfg-col__title">已选入口（{{ configSelected.length }}/{{ SHORTCUT_MAX }}）</div>
           <div class="cfg-scroll">
-            <el-empty v-if="!configSelected.length" description="未选择任何入口" :image-size="50" />
+            <div v-if="!configSelected.length" class="ms-empty-box">未选择任何入口</div>
             <draggable v-else v-model="configSelected" item-key="path" :animation="150" class="cfg-drag">
               <template #item="{ element }">
                 <div class="cfg-row">

@@ -1,12 +1,18 @@
 <template>
   <div class="app-container ticket-page ms-page ms-list-page">
-    <MoussePageHeader description="演示列表筛选、状态流转与角色权限的示例模块" />
+    <!-- 业务页与质量审核系统同构：页面级主操作收进报头右上角，列表页不设工具栏、刷新与列设置 -->
+    <MoussePageHeader description="演示列表筛选、状态流转与角色权限的示例模块">
+      <template #actions>
+        <el-button v-hasPermi="['demo:ticket:add']" type="primary" :icon="Plus" @click="openCreate">新建工单</el-button>
+      </template>
+    </MoussePageHeader>
 
-    <!-- 筛选带：条件保存在页面内，不跨路由持久化 -->
+    <!-- 筛选带：统一网格栅格，动作按钮在末尾右对齐；条件保存在页面内，不跨路由持久化 -->
     <el-form
       ref="queryFormRef"
       :model="queryParams"
-      class="ms-filter-form ticket-filter"
+      class="ms-filter-form"
+      label-width="90px"
       @submit.prevent="handleQuery"
     >
       <el-form-item label="工单编号" prop="ticketNo">
@@ -14,7 +20,6 @@
           v-model="queryParams.ticketNo"
           placeholder="请输入工单编号"
           clearable
-          style="width: 190px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
@@ -23,22 +28,21 @@
           v-model="queryParams.title"
           placeholder="请输入标题关键字"
           clearable
-          style="width: 190px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item label="类型" prop="ticketType">
-        <el-select v-model="queryParams.ticketType" placeholder="全部类型" clearable style="width: 150px">
+        <el-select v-model="queryParams.ticketType" placeholder="全部类型" clearable>
           <el-option v-for="item in demo_ticket_type" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
       <el-form-item label="优先级" prop="priority">
-        <el-select v-model="queryParams.priority" placeholder="全部优先级" clearable style="width: 140px">
+        <el-select v-model="queryParams.priority" placeholder="全部优先级" clearable>
           <el-option v-for="item in demo_ticket_priority" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="全部状态" clearable style="width: 140px">
+        <el-select v-model="queryParams.status" placeholder="全部状态" clearable>
           <el-option v-for="item in demo_ticket_status" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
@@ -51,26 +55,13 @@
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-          style="width: 260px"
         />
       </el-form-item>
-      <el-form-item class="ticket-filter__actions">
+      <div class="ms-filter-actions">
         <el-button type="primary" :icon="Search" :loading="loading" @click="handleQuery">搜索</el-button>
-        <el-button :icon="RefreshLeft" @click="resetQuery">重置</el-button>
-      </el-form-item>
+        <el-button :icon="Refresh" @click="resetQuery">重置</el-button>
+      </div>
     </el-form>
-
-    <!-- 工具栏：左侧主操作，右侧通用刷新 -->
-    <div class="ticket-toolbar">
-      <div class="ticket-toolbar__left">
-        <el-button v-hasPermi="['demo:ticket:add']" type="primary" :icon="Plus" @click="openCreate">新建工单</el-button>
-      </div>
-      <div class="ticket-toolbar__right">
-        <el-tooltip content="刷新列表" placement="top">
-          <el-button circle plain :icon="Refresh" aria-label="刷新列表" :disabled="loading" @click="getList" />
-        </el-tooltip>
-      </div>
-    </div>
 
     <div v-if="loadError" class="ticket-load-error" role="alert">
       <el-icon><WarningFilled /></el-icon>
@@ -78,110 +69,107 @@
       <el-button link type="primary" @click="getList">重试</el-button>
     </div>
 
-    <div class="ticket-table-card">
-      <el-table
-        v-loading="loading"
-        :data="ticketList"
-        row-key="ticketId"
-        class="ticket-table"
-        element-loading-text="正在加载工单列表"
-      >
-        <template #empty>
-          <div class="ticket-empty">
-            <MousseEmpty :description="emptyDescription" />
-            <el-button v-if="hasActiveFilters" plain @click="resetQuery">重置筛选</el-button>
-          </div>
+    <!-- 列表直接使用公共列表页的卡片表格、吸顶表头与分页留白，不再另起一套外观 -->
+    <el-table
+      v-loading="loading"
+      :data="ticketList"
+      row-key="ticketId"
+      element-loading-text="正在加载工单列表"
+    >
+      <template #empty>
+        <div class="ticket-empty">
+          <MousseEmpty v-if="!loading" :description="emptyDescription" />
+          <el-button v-if="!loading && hasActiveFilters" plain @click="resetQuery">重置筛选</el-button>
+        </div>
+      </template>
+
+      <el-table-column label="工单编号" min-width="176" fixed="left" align="center">
+        <template #default="{ row }">
+          <el-button v-if="canQuery" link type="primary" class="ticket-no-btn" @click="openDetail(row)">
+            {{ row.ticketNo }}
+          </el-button>
+          <span v-else class="ticket-no-text">{{ row.ticketNo }}</span>
         </template>
-
-        <el-table-column label="工单编号" min-width="176" fixed="left">
-          <template #default="{ row }">
-            <el-button v-if="canQuery" link type="primary" class="ticket-no-btn" @click="openDetail(row)">
-              {{ row.ticketNo }}
+      </el-table-column>
+      <el-table-column label="标题" prop="title" min-width="210" align="center" show-overflow-tooltip>
+        <template #default="{ row }">
+          <span class="ticket-title-cell">{{ row.title }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="类型" width="106" align="center">
+        <template #default="{ row }">
+          <DictTag :options="demo_ticket_type" :value="row.ticketType" />
+        </template>
+      </el-table-column>
+      <el-table-column label="优先级" width="96" align="center">
+        <template #default="{ row }">
+          <DictTag :options="demo_ticket_priority" :value="row.priority" />
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" width="108" align="center" class-name="ms-cell-status">
+        <template #default="{ row }">
+          <DictTag :options="demo_ticket_status" :value="row.status" />
+        </template>
+      </el-table-column>
+      <el-table-column label="申请人" width="118" align="center" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.applicantName || '—' }}</template>
+      </el-table-column>
+      <el-table-column label="受理人" width="118" align="center" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.handlerName || '—' }}</template>
+      </el-table-column>
+      <el-table-column label="期望完成日期" width="132" align="center">
+        <template #default="{ row }">{{ row.expectedDate || '—' }}</template>
+      </el-table-column>
+      <el-table-column label="创建时间" width="168" align="center">
+        <template #default="{ row }">{{ row.createTime || '—' }}</template>
+      </el-table-column>
+      <el-table-column label="操作" width="300" fixed="right" align="center">
+        <template #default="{ row }">
+          <div v-if="rowActions(row).length" class="ticket-actions">
+            <el-button
+              v-for="item in visibleActions(row)"
+              :key="item.key"
+              class="ms-operation-btn"
+              size="small"
+              link
+              :type="item.type"
+              :icon="item.icon"
+              @click="handleRowAction(item.key, row)"
+            >
+              {{ item.label }}
             </el-button>
-            <span v-else class="ticket-no-text">{{ row.ticketNo }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="标题" prop="title" min-width="210" show-overflow-tooltip>
-          <template #default="{ row }">
-            <span class="ticket-title-cell">{{ row.title }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="类型" width="106" align="center">
-          <template #default="{ row }">
-            <DictTag :options="demo_ticket_type" :value="row.ticketType" />
-          </template>
-        </el-table-column>
-        <el-table-column label="优先级" width="96" align="center">
-          <template #default="{ row }">
-            <DictTag :options="demo_ticket_priority" :value="row.priority" />
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="108" align="center">
-          <template #default="{ row }">
-            <span class="ms-cell-status">
-              <DictTag :options="demo_ticket_status" :value="row.status" />
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="申请人" width="118" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.applicantName || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="受理人" width="118" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.handlerName || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="期望完成日期" width="132" align="center">
-          <template #default="{ row }">{{ row.expectedDate || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="创建时间" width="168" align="center">
-          <template #default="{ row }">{{ row.createTime || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="248" fixed="right" align="center">
-          <template #default="{ row }">
-            <div v-if="rowActions(row).length" class="ticket-actions">
-              <el-button
-                v-for="item in visibleActions(row)"
-                :key="item.key"
-                class="ms-operation-btn"
-                link
-                :type="item.type"
-                :icon="item.icon"
-                @click="handleRowAction(item.key, row)"
-              >
-                {{ item.label }}
+            <el-dropdown
+              v-if="overflowActions(row).length"
+              trigger="click"
+              @command="(command: string) => handleRowAction(command as RowActionKey, row)"
+            >
+              <el-button class="ms-operation-btn" size="small" link type="primary">
+                更多
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
               </el-button>
-              <el-dropdown
-                v-if="overflowActions(row).length"
-                trigger="click"
-                @command="(command: string) => handleRowAction(command as RowActionKey, row)"
-              >
-                <el-button class="ms-operation-btn" link type="primary">
-                  更多
-                  <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-                </el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item v-for="item in overflowActions(row)" :key="item.key" :command="item.key">
-                      <el-icon><component :is="item.icon" /></el-icon>
-                      {{ item.label }}
-                    </el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-            </div>
-            <span v-else class="ticket-actions__none">—</span>
-          </template>
-        </el-table-column>
-      </el-table>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item v-for="item in overflowActions(row)" :key="item.key" :command="item.key">
+                    <el-icon><component :is="item.icon" /></el-icon>
+                    {{ item.label }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
+          <span v-else class="ticket-actions__none">—</span>
+        </template>
+      </el-table-column>
+    </el-table>
 
-      <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        @pagination="getList"
-      />
-    </div>
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      :page-sizes="[10, 20, 50, 100]"
+      @pagination="getList"
+    />
 
     <!-- 新建 / 编辑：新建提交后回第一页；编辑只提交允许字段 -->
     <TicketFormDialog
@@ -469,56 +457,8 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.ticket-page {
-  display: flex;
-  flex-direction: column;
-  max-width: 1520px;
-  margin: 0 auto;
-  box-sizing: border-box;
-}
-
-.ticket-filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  padding: 18px 14px 2px;
-  margin-bottom: 14px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--ms-radius-md);
-  background: var(--el-fill-color-light);
-
-  :deep(.el-form-item) {
-    margin-right: 14px;
-    margin-bottom: 16px;
-  }
-
-  :deep(.el-form-item__label) {
-    color: var(--el-text-color-regular);
-    font-weight: 500;
-  }
-
-  .ticket-filter__actions {
-    margin-left: auto;
-    margin-right: 0 !important;
-    padding-right: 4px;
-  }
-}
-
-.ticket-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-
-  &__left,
-  &__right {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-}
+/* 列表外观全部来自 assets/styles/ms.scss 的公共列表页规则；
+   这里只保留示例工单特有的等宽编号、错误提示与操作列对齐。 */
 
 .ticket-load-error {
   display: flex;
@@ -534,34 +474,6 @@ onMounted(() => {
 
   .el-button {
     margin-left: auto;
-  }
-}
-
-.ticket-table-card {
-  min-width: 0;
-  overflow-x: auto;
-}
-
-.ticket-table {
-  width: 100%;
-  border-radius: var(--ms-radius-md);
-
-  :deep(.el-table__inner-wrapper::before) {
-    display: none;
-  }
-
-  :deep(.el-table__header-wrapper th.el-table__cell) {
-    height: 46px;
-    color: var(--el-text-color-regular);
-    font-weight: 600;
-  }
-
-  :deep(.el-table__row td.el-table__cell) {
-    height: 52px;
-  }
-
-  :deep(.cell) {
-    line-height: 1.55;
   }
 }
 
@@ -581,30 +493,15 @@ onMounted(() => {
   color: var(--el-text-color-regular);
 }
 
-.ticket-title-cell {
-  color: var(--el-text-color-primary);
-}
-
 .ticket-actions {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-wrap: nowrap;
-  gap: 2px;
   white-space: nowrap;
 
-  :deep(.el-button + .el-button) {
-    margin-left: 0;
-  }
-
-  :deep(.el-button) {
-    padding: 4px 5px;
-    height: 28px;
-    font-weight: 500;
-  }
-
   :deep(.el-dropdown) {
-    margin-left: 2px;
+    margin-left: 8px;
   }
 
   &__none {
@@ -617,41 +514,5 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   padding-bottom: 12px;
-}
-
-.ticket-table-card :deep(.pagination-container) {
-  margin-top: 4px;
-  padding: 16px 4px 4px;
-  background: transparent;
-}
-
-@media (max-width: 1100px) {
-  .ticket-filter .ticket-filter__actions {
-    margin-left: 0;
-    width: 100%;
-    justify-content: flex-start;
-  }
-}
-
-@media (max-width: 640px) {
-  .ticket-filter {
-    padding: 14px 12px 0;
-
-    :deep(.el-form-item) {
-      width: 100%;
-      margin-right: 0;
-    }
-
-    :deep(.el-form-item__content) {
-      flex: 1;
-      min-width: 0;
-    }
-
-    :deep(.el-select),
-    :deep(.el-input),
-    :deep(.el-date-editor) {
-      width: 100% !important;
-    }
-  }
 }
 </style>

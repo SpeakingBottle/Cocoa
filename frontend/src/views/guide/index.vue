@@ -95,7 +95,7 @@
               </article>
             </section>
           </template>
-          <el-empty v-else description="没有找到相关内容，换个关键词试试" />
+          <MousseEmpty v-else description="没有找到相关内容，换个关键词试试" />
 
         </main>
       </div>
