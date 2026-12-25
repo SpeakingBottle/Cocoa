@@ -240,7 +240,7 @@ cd frontend && npm ci && npm run lint && npm run typecheck && npm run build:prod
 cd deploy && docker compose --env-file .env.example config
 ```
 
-- 后端当前 25 个单测覆盖策略归属/终态拒绝、提交编号与重试、受理写受理人、400/403/404/409、冲突不写日志等。静态契约不连服务；`e2e/demo_ticket_lifecycle.py` 是对专用测试实例执行的真实 HTTP 回归，不等同于已自动化浏览器；Mapper 真库自动容器测试仍列技术债，详见[测试策略](doc/system-develop/testing-strategy.md)。
+- 后端当前 25 个单测覆盖策略归属/终态拒绝、提交编号与重试、受理写受理人、400/403/404/409、冲突不写日志等。静态契约不连服务；`e2e/demo_ticket_lifecycle.py` 已在隔离 MySQL/Redis + 真实后端上实跑通过 19 项断言，详见测试报告。浏览器已人工查看桌面五皮肤×明暗、登录页明暗与抹茶暗色示例工单列表，不等同于全量自动浏览器套件；Mapper 真库自动容器测试仍列技术债，详见[测试策略](doc/system-develop/testing-strategy.md)。
 - 前端类型检查保留若依原生页面的存量类型债务，使用只降不升的棘轮基线（`frontend/typecheck-baseline.json`）；ESLint 与类型检查均以当前实测值为上限。新增或重写的慕斯代码应为 0 error；收口计划与未验证边界见[技术债](doc/system-develop/tech-debt.md)。
 - 仅提供桌面浏览器后台，无独立移动端 H5 或微信入口；窄窗口使用抽屉侧栏与横向可滚动表格。
 - 不提供离线升级包、回滚账本、企业组织初始化、业务看板、AI 配置或第三方登录；需要这些能力时请作为独立模块扩展。

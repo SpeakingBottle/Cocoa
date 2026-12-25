@@ -238,7 +238,9 @@ onMounted(async () => {
   getCode()
   try {
     const res = await getConfigKey('sys.account.registerUser')
-    register.value = String(res.data) === 'true'
+    // 后端 AjaxResult.success(String) 把参数值放在 msg（原生契约）；兼容后续以 data 承载结构化值。
+    const registerFlag = res.data !== undefined && res.data !== null ? res.data : res.msg
+    register.value = String(registerFlag) === 'true'
   } catch {
     register.value = false
   }
@@ -272,21 +274,7 @@ onMounted(async () => {
   background: radial-gradient(48% 54% at 14% 10%, rgba(255, 255, 255, 0.3), transparent 74%);
 }
 
-/* 风味皮肤：跟随同名皮肤的亮 / 暗艺术图与柔和的色彩叠层。 */
-:global(html[data-skin]:not([data-skin='default'])) .login-page {
-  background-image: var(--ms-skin-page-art);
-}
-
-:global(html.dark) .login-page {
-  background-color: #1b1310;
-  background-image: linear-gradient(rgba(24, 15, 12, 0.68), rgba(24, 15, 12, 0.78)),
-    url('../assets/images/login-mousse.svg');
-  color: #fff6ec;
-}
-
-:global(html.dark[data-skin]:not([data-skin='default'])) .login-page {
-  background-image: linear-gradient(rgba(12, 10, 12, 0.42), rgba(12, 10, 12, 0.52)), var(--ms-skin-page-art);
-}
+/* 风味皮肤与暗色背景依赖全局 html 状态，统一放在文件末尾的非 scoped 样式块。 */
 
 .login-shell {
   position: relative;
@@ -599,91 +587,7 @@ onMounted(async () => {
   color: rgba(59, 42, 38, 0.62);
 }
 
-/* 暗色：保持暖可可调的玻璃卡，文字交给明亮的奶油色。 */
-:global(html.dark) .login-brand {
-  color: #fff6ec;
-
-  .login-brand__eyebrow {
-    color: #f0c38e;
-  }
-
-  .login-brand__title {
-    color: #fff6ec;
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
-  }
-
-  .login-brand__tagline {
-    color: #ffe1c4;
-  }
-
-  .login-brand__desc,
-  .login-brand__notes li {
-    color: rgba(255, 246, 236, 0.76);
-  }
-
-  .login-brand__mark {
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
-  }
-}
-
-:global(html.dark) .login-card {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(27, 22, 21, 0.76);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24), 0 28px 70px rgba(0, 0, 0, 0.44);
-}
-
-:global(html.dark) .login-card__head {
-  h2 {
-    color: #fff6ec;
-  }
-
-  p {
-    color: rgba(255, 240, 226, 0.62);
-  }
-}
-
-:global(html.dark) .login-form {
-  :deep(.el-input__wrapper) {
-    background: rgba(255, 255, 255, 0.055);
-    box-shadow: 0 0 0 1px rgba(255, 236, 216, 0.15) inset;
-  }
-
-  :deep(.el-input__wrapper:hover) {
-    box-shadow: 0 0 0 1px rgba(255, 220, 186, 0.36) inset;
-  }
-
-  :deep(.el-input__wrapper.is-focus) {
-    background: rgba(255, 255, 255, 0.085);
-    box-shadow: 0 0 0 1px var(--el-color-primary) inset, 0 0 0 3px color-mix(in srgb, var(--el-color-primary) 22%, transparent);
-  }
-
-  :deep(.el-input__inner) {
-    color: #fff6ec;
-  }
-
-  :deep(.el-input__inner::placeholder) {
-    color: rgba(255, 236, 216, 0.44);
-  }
-}
-
-:global(html.dark) .input-icon,
-:global(html.dark) .password-toggle {
-  color: rgba(255, 226, 198, 0.62);
-}
-
-:global(html.dark) .captcha-box {
-  border-color: rgba(255, 236, 216, 0.16);
-  background: rgba(255, 255, 255, 0.82);
-}
-
-:global(html.dark) .login-options :deep(.el-checkbox__label) {
-  color: rgba(255, 240, 226, 0.74);
-}
-
-:global(html.dark) .login-footer {
-  color: rgba(255, 246, 236, 0.56);
-}
-
+/* 暗色覆盖属于全局 html 状态，统一放在文件末尾的非 scoped 样式块，避免 :global 后代选择器被错误编译。 */
 @media (max-width: 900px) {
   .login-shell {
     gap: 32px;
@@ -747,5 +651,113 @@ onMounted(async () => {
     animation: none;
     opacity: 0.8;
   }
+}
+</style>
+
+<!--
+  皮肤 / 明暗取决于根元素 html 上的状态，不属于组件局部作用域，因此单独使用非 scoped 样式块。
+  所有选择器都以 .login-* 或登录表单内部类为前缀，只在登录页 DOM 上生效。不要在 scoped 块里给
+  :global 只包住 html 状态再在后面追加后代类——当前 Vue SFC 编译链会把后代选择器丢掉，导致规则命中整个 html。
+-->
+<style lang="scss">
+/* 风味皮肤：跟随同名皮肤的亮 / 暗艺术图与柔和的色彩叠层。 */
+html[data-skin]:not([data-skin='default']) .login-page {
+  background-image: var(--ms-skin-page-art);
+}
+
+html.dark .login-page {
+  background-color: #1b1310;
+  background-image: linear-gradient(rgba(24, 15, 12, 0.68), rgba(24, 15, 12, 0.78)),
+    url('../assets/images/login-mousse.svg');
+  color: #fff6ec;
+}
+
+html.dark[data-skin]:not([data-skin='default']) .login-page {
+  background-image: linear-gradient(rgba(12, 10, 12, 0.42), rgba(12, 10, 12, 0.52)), var(--ms-skin-page-art);
+}
+
+/* 暗色：保持暖可可调的玻璃卡，文字交给明亮的奶油色。 */
+html.dark .login-brand {
+  color: #fff6ec;
+
+  .login-brand__eyebrow {
+    color: #f0c38e;
+  }
+
+  .login-brand__title {
+    color: #fff6ec;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .login-brand__tagline {
+    color: #ffe1c4;
+  }
+
+  .login-brand__desc,
+  .login-brand__notes li {
+    color: rgba(255, 246, 236, 0.76);
+  }
+
+  .login-brand__mark {
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+  }
+}
+
+html.dark .login-card {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(27, 22, 21, 0.76);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24), 0 28px 70px rgba(0, 0, 0, 0.44);
+}
+
+html.dark .login-card__head {
+  h2 {
+    color: #fff6ec;
+  }
+
+  p {
+    color: rgba(255, 240, 226, 0.62);
+  }
+}
+
+html.dark .login-form {
+  .el-input__wrapper {
+    background: rgba(255, 255, 255, 0.055);
+    box-shadow: 0 0 0 1px rgba(255, 236, 216, 0.15) inset;
+  }
+
+  .el-input__wrapper:hover {
+    box-shadow: 0 0 0 1px rgba(255, 220, 186, 0.36) inset;
+  }
+
+  .el-input__wrapper.is-focus {
+    background: rgba(255, 255, 255, 0.085);
+    box-shadow: 0 0 0 1px var(--el-color-primary) inset, 0 0 0 3px color-mix(in srgb, var(--el-color-primary) 22%, transparent);
+  }
+
+  .el-input__inner {
+    color: #fff6ec;
+  }
+
+  .el-input__inner::placeholder {
+    color: rgba(255, 236, 216, 0.44);
+  }
+}
+
+html.dark .input-icon,
+html.dark .password-toggle {
+  color: rgba(255, 226, 198, 0.62);
+}
+
+html.dark .captcha-box {
+  border-color: rgba(255, 236, 216, 0.16);
+  background: rgba(255, 255, 255, 0.82);
+}
+
+html.dark .login-options .el-checkbox__label {
+  color: rgba(255, 240, 226, 0.74);
+}
+
+html.dark .login-footer {
+  color: rgba(255, 246, 236, 0.56);
 }
 </style>

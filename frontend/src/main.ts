@@ -71,6 +71,11 @@ directive(app)
 app.use(ElementPlus, { locale, size: Cookies.get('size') || 'default' })
 
 // 必须在 Element Plus 之后覆盖 loading 指令，呈现慕斯漩涡动效。
+// Element Plus 全局安装时已注册同名 v-loading；先移除其内部指令条目再注册，避免开发态重复注册警告。
+const appContext = (app as unknown as { _context?: { directives?: Record<string, unknown> } })._context
+if (appContext?.directives) {
+  delete appContext.directives.loading
+}
 app.directive('loading', mousseLoading)
 
 app.mount('#app')

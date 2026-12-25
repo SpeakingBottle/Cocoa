@@ -88,7 +88,7 @@
       </div>
     </section>
 
-    <mousse-changelog v-model="changelogOpen" />
+    <MousseChangelog v-model="changelogOpen" />
   </div>
 </template>
 
@@ -100,6 +100,7 @@ import type { Component } from 'vue'
 import useUserStore from '@/store/modules/user'
 import useSettingsStore from '@/store/modules/settings'
 import { getSkin } from '@/config/skins'
+import MousseChangelog from '@/components/MousseChangelog/index.vue'
 import defaultSettings from '@/settings'
 
 interface QuickLink {

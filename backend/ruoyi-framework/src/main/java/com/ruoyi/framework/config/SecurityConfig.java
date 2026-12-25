@@ -101,6 +101,8 @@ public class SecurityConfig
                 permitAllUrl.getUrls().forEach(url -> requests.requestMatchers(url).permitAll());
                 // 对于登录login 注册register 验证码captchaImage 允许匿名访问
                 requests.requestMatchers("/login", "/register", "/captchaImage").permitAll()
+                    // 登录页需在未认证时读取“是否开放注册”这一项公开配置；只放行该键，不能放开全部 configKey（可能含内部参数）。
+                    .requestMatchers(HttpMethod.GET, "/system/config/configKey/sys.account.registerUser").permitAll()
                     // 静态资源，可匿名访问
                     .requestMatchers(HttpMethod.GET, "/", "/*.html", "/**.html", "/**.css", "/**.js", "/profile/**").permitAll()
                     .requestMatchers("/druid/**").permitAll()

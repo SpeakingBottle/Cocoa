@@ -29,6 +29,13 @@
 - 前端清理原生页残留业务列、筛选与页头 teleport；恢复普通标题输入、完整部门树、通用用户选择器；类型棘轮基线从继承水位降至实测值，新写/重写慕斯文件为 0 error；清理无用业务样式和旧美术引用。
 - 中文更新日志与用户更新说明只描述慕斯自身；`NOTICE` 与私有盘点稿 `doc/admin-template/` 移除；`.gitignore` 取消忽略整个 `.agents/`，仅忽略 `__pycache__` 等生成缓存。
 
+### 修复
+
+- 浏览器实测发现默认原味暗色整页灰底：登录页 scoped 块中的全局根状态后代选择器被当前 Vue SFC/Sass 编译链错误降为 `html.dark` 并泄漏到全站；已将登录页皮肤/暗色覆盖移到独立非 scoped 样式块并按 `.login-*` 限定，新增静态契约防回归。
+- 修复未登录访问登录页误弹“登录状态已过期”及注册开关读取错误：SecurityConfig 仅精确匿名放行 `GET /system/config/configKey/sys.account.registerUser`，其它系统参数仍需认证；登录页兼容原生 `AjaxResult.success(String)` 将配置值放在 `msg` 的契约。
+- 消除浏览器控制台开发态警告：覆盖 loading 指令前清理 Element Plus 同名注册；首页本地引入 `MousseChangelog`，版本按钮可正常打开更新日志；v-loading 改为保留 Element Plus 遮罩并后置替换原创漩涡 SVG，规避库内 `innerHTML` 与默认子节点同时存在的警告。
+- 真实 HTTP E2E 脚本与 RuoYi `TableDataInfo` 顶层 rows/total、列表 description 为空占位、处理中编辑 409 对齐，并修正申请人可见性断言。
+
 ### 安全
 
 - 仓库不包含真实密钥、口令、Token、客户数据、生产配置、私有内网地址、被排除的内部技能或 `CLAUDE.md`；部署示例只提供占位值。
@@ -37,4 +44,5 @@
 
 ### 验证
 
-- 后端 `mvn -B -ntp test` 与打包；前端 lint、typecheck、`build:prod`；`e2e/run.py static`；文档钩子与模板初始化自测；`git diff --check`。实测证据、未执行的浏览器人工验收与 Docker 四容器实跑边界见 `doc/v0.1.0-test-report.md` 与 `doc/system-develop/tech-debt.md`。
+- 后端 `mvn -B -ntp test` 25 通过、打包并真实启动；前端 lint（0 error/252 warning）、typecheck（173/基线173）、`build:prod`；`e2e/run.py static` 5 项通过；模板初始化自测 57 项通过；专用测试实例真实 HTTP `demo_ticket_lifecycle.py` 19 项断言通过。
+- Chrome/Chromium 桌面 1440×900 实测五皮肤×明暗、登录页明暗、抹茶暗色示例工单列表与刷新加载漩涡，修复后已查看路径控制台 0 error/0 warning。详细证据、截图索引及未覆盖的 Docker 实跑/完整人工矩阵见 `doc/v0.1.0-test-report.md` 与 `doc/system-develop/tech-debt.md`。

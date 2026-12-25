@@ -50,12 +50,15 @@ def detail(api: Api, ticket_id: str) -> dict:
 
 
 def visible_ids(api: Api) -> set[str]:
-    data = ok(api.get("/demo/ticket/list?pageNum=1&pageSize=100"), "查询列表").data
-    rows = data.get("rows") if isinstance(data, dict) else data
+    resp = ok(api.get("/demo/ticket/list?pageNum=1&pageSize=100"), "查询列表")
+    # RuoYi TableDataInfo 的 rows/total 在响应顶层（与 code/msg 同级）；兼容封装到 data 的实现。
+    container = resp.body if isinstance(resp.body.get("rows"), list) else resp.data
+    rows = container.get("rows") if isinstance(container, dict) else None
     if not isinstance(rows, list):
-        raise AssertionError(f"列表响应缺少 rows：{str(data)[:200]}")
-    if any("description" in row for row in rows):
-        raise AssertionError("列表行不应下发 description 全文")
+        raise AssertionError(f"列表响应缺少 rows：{str(resp.body)[:240]}")
+    # 列表 VO 可保留 description 字段占位（通常为 null），但不得下发任何正文内容；完整正文只在详情接口返回。
+    if any(row.get("description") not in (None, "") for row in rows):
+        raise AssertionError("列表行不应下发 description 正文；完整内容只在详情返回")
     return {str(row["ticketId"]) for row in rows}
 
 
@@ -86,13 +89,13 @@ def main() -> int:
     d1 = detail(requester, t1)
     expect(d1["status"] == "pending" and d1["title"] == t1_title, "新工单应为 pending 且标题一致")
     expect(d1["description"].endswith("第二行用于验证正文完整读取。"), "详情应保留正文换行")
-    expect(hash(t1) in visible_ids(requester), "申请人应看到自己创建的工单")
+    expect(t1 in visible_ids(requester), "申请人应看到自己创建的工单")
     expect(t1 in visible_ids(manager) and t1 in visible_ids(handler), "主管/处理人应看到待受理池工单")
     deny(admin.put(f"/demo/ticket/{q(t1)}", {k: v for k, v in payload("管理员越权修改").items() if k != "ticketType"}), "管理员编辑非本人申请", {403})
     ok(manager.post(f"/demo/ticket/{q(t1)}/accept", {}), "主管无受理权限", 403)
     ok(handler.post(f"/demo/ticket/{q(t1)}/accept", {}), "处理人受理")
     expect(detail(handler, t1)["status"] == "processing", "受理后应为 processing")
-    ok(requester.put(f"/demo/ticket/{q(t1)}", {k: v for k, v in payload("x").items() if k != "ticketType"}), "处理中不允许申请人编辑", 403)
+    ok(requester.put(f"/demo/ticket/{q(t1)}", {k: v for k, v in payload("x").items() if k != "ticketType"}), "处理中不允许申请人编辑", 409)
     ok(handler.post(f"/demo/ticket/{q(t1)}/complete", {"remark": "  E2E 完成说明  "}), "处理人完成")
     final1 = detail(requester, t1)
     expect(final1["status"] == "completed", "完成后应为 completed")
