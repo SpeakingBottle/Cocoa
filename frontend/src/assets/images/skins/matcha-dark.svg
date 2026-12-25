@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="抹茶暗色背景">
+  <!-- 抹茶·暗色：墨绿底上只留低亮度青绿色场与几道淡淡的山脊回光 -->
   <defs>
-    <linearGradient id="md-bg" x1="0" y1="0" x2="1600" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0D1D16"/><stop offset=".5" stop-color="#10261D"/><stop offset="1" stop-color="#183427"/></linearGradient>
-    <radialGradient id="md-glow" cx=".86" cy=".14" r=".56"><stop offset="0" stop-color="#7FA37A" stop-opacity=".22"/><stop offset=".55" stop-color="#5C8C68" stop-opacity=".07"/><stop offset="1" stop-color="#5C8C68" stop-opacity="0"/></radialGradient>
-    <radialGradient id="md-glow2" cx=".12" cy=".1" r=".5"><stop offset="0" stop-color="#A8D6A4" stop-opacity=".09"/><stop offset="1" stop-color="#A8D6A4" stop-opacity="0"/></radialGradient>
-    <pattern id="md-contour" width="160" height="64" patternUnits="userSpaceOnUse"><path d="M0 42 C28 18 52 18 80 42 C108 66 132 66 160 42 M0 58 C28 34 52 34 80 58 C108 82 132 82 160 58" fill="none" stroke="#9BC9A2" stroke-width="1.1" opacity=".11"/></pattern>
-    <pattern id="md-dots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#BFE3B8" opacity=".12"/><circle cx="21" cy="21" r=".7" fill="#000000" opacity=".24"/></pattern>
+    <linearGradient id="md-base" x1="0" y1="0" x2=".6" y2="1">
+      <stop offset="0" stop-color="#07110d"/>
+      <stop offset=".48" stop-color="#0b1a13"/>
+      <stop offset="1" stop-color="#08140e"/>
+    </linearGradient>
+    <radialGradient id="md-m1"><stop offset="0" stop-color="#1e6b49" stop-opacity=".32"/><stop offset="1" stop-color="#1e6b49" stop-opacity="0"/></radialGradient>
+    <radialGradient id="md-m2"><stop offset="0" stop-color="#2a7f64" stop-opacity=".24"/><stop offset="1" stop-color="#2a7f64" stop-opacity="0"/></radialGradient>
+    <radialGradient id="md-m3"><stop offset="0" stop-color="#6cb98a" stop-opacity=".13"/><stop offset="1" stop-color="#6cb98a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="md-m4"><stop offset="0" stop-color="#a8d9bb" stop-opacity=".08"/><stop offset="1" stop-color="#a8d9bb" stop-opacity="0"/></radialGradient>
+    <filter id="md-mesh" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="68"/></filter>
+    <filter id="md-contour" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="3.5"/></filter>
   </defs>
-  <rect width="1600" height="1000" fill="url(#md-bg)"/>
-  <rect width="1600" height="1000" fill="url(#md-glow)"/>
-  <rect width="1600" height="1000" fill="url(#md-glow2)"/>
-  <rect x="0" y="0" width="1600" height="610" fill="url(#md-contour)" opacity=".7"/>
-  <rect width="1600" height="1000" fill="url(#md-dots)" opacity=".65"/>
-  <!-- 同母题暗色茶山：墨绿底上的微光茶纹 -->
-  <path d="M0 1000 L0 720 C150 690 270 560 420 548 C560 538 620 660 780 622 C930 588 1010 452 1170 478 C1320 502 1430 635 1600 610 L1600 1000Z" fill="#4F845C" fill-opacity=".17"/>
-  <path d="M0 1000 L0 800 C180 780 300 652 470 672 C620 690 730 792 900 738 C1070 685 1190 586 1330 624 C1450 656 1530 730 1600 722 L1600 1000Z" fill="#3C7552" fill-opacity=".2"/>
-  <path d="M0 1000 L0 880 C180 868 360 786 540 812 C720 838 850 892 1040 838 C1230 784 1400 812 1600 860 L1600 1000Z" fill="#2F6748" fill-opacity=".24"/>
-  <g fill="none" stroke="#A8D6A4" stroke-linecap="round" stroke-opacity=".17">
-    <path d="M0 800 C180 780 300 652 470 672 C620 690 730 792 900 738 C1070 685 1190 586 1330 624 C1450 656 1530 730 1600 722" stroke-width="2.2"/>
-    <path d="M0 880 C180 868 360 786 540 812 C720 838 850 892 1040 838 C1230 784 1400 812 1600 860" stroke-width="2"/>
-    <path d="M280 736 C320 718 360 708 400 710 M1010 716 C1070 694 1120 670 1170 668 M1260 760 C1320 764 1370 780 1420 790" stroke-width="1.6" stroke-opacity=".55"/>
+  <rect width="1600" height="1000" fill="url(#md-base)"/>
+  <g filter="url(#md-mesh)">
+    <ellipse cx="1480" cy="110" rx="720" ry="580" fill="url(#md-m1)"/>
+    <ellipse cx="1400" cy="1040" rx="760" ry="620" fill="url(#md-m2)"/>
+    <ellipse cx="300" cy="1080" rx="780" ry="620" fill="url(#md-m3)"/>
+    <ellipse cx="80" cy="300" rx="560" ry="500" fill="url(#md-m4)"/>
+    <ellipse cx="760" cy="240" rx="620" ry="520" fill="url(#md-m4)"/>
+    <ellipse cx="980" cy="640" rx="520" ry="460" fill="url(#md-m3)"/>
   </g>
-  <g transform="translate(1290 215)" fill="#7FA37A" fill-opacity=".06" stroke="#C6E6BF" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M-8 24 C-110 30 -196 -26 -208 -150 C-94 -156 -14 -80 -8 24Z" stroke-width="3.2" stroke-opacity=".26"/>
-    <path d="M12 6 C48 -96 142 -140 236 -112 C226 -6 138 58 12 6Z" fill="#A8D6A4" fill-opacity=".06" stroke-width="3.2" stroke-opacity=".25"/>
-    <g fill="none" stroke-width="1.8" stroke-opacity=".22">
-      <path d="M-8 24 C-64 -28 -128 -82 -190 -132"/><path d="M-48 -14 C-82 -50 -106 -68 -142 -86"/><path d="M-78 -40 C-104 -90 -120 -108 -140 -128"/><path d="M14 4 C68 -28 134 -62 214 -104"/><path d="M56 -16 C70 -52 88 -78 114 -98"/><path d="M106 -42 C128 -78 158 -98 184 -106"/>
-    </g>
-    <path d="M-4 36 C-10 72 -30 102 -54 124" fill="none" stroke-width="3.2" stroke-opacity=".22"/>
+  <g fill="none" filter="url(#md-contour)" stroke-linecap="round">
+    <path d="M740 1050 Q 970 786 1220 764 Q 1470 786 1720 1050" stroke="#7fc9a6" stroke-opacity=".15" stroke-width="1.6"/>
+    <path d="M810 1050 Q 1000 844 1220 828 Q 1440 844 1660 1050" stroke="#7fc9a6" stroke-opacity=".11" stroke-width="1.5"/>
+    <path d="M880 1050 Q 1040 898 1220 888 Q 1410 898 1600 1050" stroke="#7fc9a6" stroke-opacity=".08" stroke-width="1.4"/>
+    <path d="M-80 780 Q 120 656 330 670 Q 540 684 720 862" stroke="#7fc9a6" stroke-opacity=".09" stroke-width="1.5"/>
+    <path d="M-80 846 Q 140 744 330 756 Q 520 768 690 912" stroke="#7fc9a6" stroke-opacity=".07" stroke-width="1.4"/>
   </g>
-  <g fill="#BFE3B8" opacity=".24"><circle cx="260" cy="230" r="4.2"/><circle cx="310" cy="186" r="2.4"/><circle cx="205" cy="164" r="3"/><circle cx="1050" cy="820" r="2.6"/><circle cx="1080" cy="852" r="1.6"/></g>
 </svg>

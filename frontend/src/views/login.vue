@@ -208,7 +208,7 @@ onMounted(async () => {
   height: 100%;
   padding: 16px;
   box-sizing: border-box;
-  background-color: #fff6ec;
+  background-color: #eef1f6;
   background-image: url('../assets/images/login-mousse.svg');
   background-repeat: no-repeat;
   background-position: center;
@@ -311,7 +311,7 @@ onMounted(async () => {
   text-align: center;
   font-size: 12px;
   letter-spacing: 0.04em;
-  color: rgba(59, 42, 38, 0.7);
+  color: rgba(51, 65, 85, 0.72);
   pointer-events: none;
   z-index: 1;
 }
@@ -322,23 +322,22 @@ onMounted(async () => {
   所有选择器都以 .login 前缀开头，只在登录页 DOM 上生效。
 -->
 <style lang="scss">
+/* 装饰皮肤直接铺该皮肤的亮 / 暗柔光背景：--ms-skin-page-art 在 html.dark 下自动取暗色图，不再叠遮罩。 */
 html[data-skin]:not([data-skin='default']) .login {
   background-image: var(--ms-skin-page-art);
+  background-position: center;
+  background-size: cover;
 }
 
+/* 默认皮肤只有一张清透的雾光浅色底，暗色档压一层中性深蓝灰让它融入暗色界面。 */
 html.dark .login {
-  background-color: #1b1310;
-  background-image: linear-gradient(rgba(24, 15, 12, 0.68), rgba(24, 15, 12, 0.78)),
+  background-color: #0f172a;
+  background-image: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.84)),
     url('../assets/images/login-mousse.svg');
 }
 
-html.dark[data-skin]:not([data-skin='default']) .login {
-  background-color: #10131a;
-  background-image: linear-gradient(rgba(12, 10, 12, 0.42), rgba(12, 10, 12, 0.52)), var(--ms-skin-page-art);
-}
-
 html.dark .login .el-login-footer {
-  color: rgba(255, 246, 236, 0.82);
+  color: rgba(241, 245, 249, 0.84);
 }
 
 /* 装饰皮肤的艺术图明暗不一：页脚收成半透明深色药丸，保证小字可读 */

@@ -619,18 +619,18 @@ html.dark .lock-card {
   }
 }
 
-/* 慕斯锁屏背景：原味皮肤使用原创分层奶油波浪，风味皮肤跟随当前亮/暗艺术图；
+/* 慕斯锁屏背景：原味皮肤使用清透雾光底，风味皮肤跟随当前亮/暗柔光背景；
    粒子画布叠在上层，解锁卡保持毛玻璃。此处放在原令牌兜底之后以覆盖纯渐变。 */
 .lock-container {
-  background-image: radial-gradient(56% 52% at 18% 12%, rgba(255, 255, 255, 0.32), transparent 72%),
-    url("../assets/images/login-mousse.svg");
+  background-image: url("../assets/images/login-mousse.svg");
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
 }
 
+/* 默认皮肤暗色档压中性深蓝灰；装饰皮肤由 --ms-skin-page-art 自动取暗色背景，不叠遮罩。 */
 html.dark .lock-container {
-  background-image: linear-gradient(rgba(22, 14, 12, 0.7), rgba(22, 14, 12, 0.8)),
+  background-image: linear-gradient(rgba(15, 23, 42, 0.76), rgba(15, 23, 42, 0.86)),
     url("../assets/images/login-mousse.svg");
   background-repeat: no-repeat;
   background-position: center;
@@ -642,10 +642,6 @@ html[data-skin]:not([data-skin='default']) .lock-container {
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
-}
-
-html.dark[data-skin]:not([data-skin='default']) .lock-container {
-  background-image: linear-gradient(rgba(10, 10, 12, 0.32), rgba(10, 10, 12, 0.44)), var(--ms-skin-page-art);
 }
 
 @media (max-width: 640px) {

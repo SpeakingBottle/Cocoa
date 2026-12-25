@@ -1,35 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="莓果暗色背景">
+  <!-- 莓果·暗色：深莓紫底上保留同一组丝缎褶皱，玫粉亮部压成低透明度微光 -->
   <defs>
-    <linearGradient id="bd-bg" x1="0" y1="0" x2="1600" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1C0D17"/><stop offset=".5" stop-color="#2A1221"/><stop offset="1" stop-color="#3D1A30"/></linearGradient>
-    <radialGradient id="bd-glow" cx=".84" cy=".14" r=".58"><stop offset="0" stop-color="#CE7198" stop-opacity=".25"/><stop offset=".55" stop-color="#9E426B" stop-opacity=".08"/><stop offset="1" stop-color="#9E426B" stop-opacity="0"/></radialGradient>
-    <radialGradient id="bd-jelly" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#D987A6" stop-opacity=".17"/><stop offset=".68" stop-color="#B4587A" stop-opacity=".08"/><stop offset="1" stop-color="#B4587A" stop-opacity=".025"/></radialGradient>
-    <radialGradient id="bd-jelly2" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#E7A5BE" stop-opacity=".11"/><stop offset="1" stop-color="#B4587A" stop-opacity=".025"/></radialGradient>
-    <pattern id="bd-dots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.1" fill="#F4B9D1" opacity=".13"/><circle cx="23" cy="23" r=".8" fill="#090307" opacity=".26"/></pattern>
+    <linearGradient id="bd-base" x1="0" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#160b14"/>
+      <stop offset=".45" stop-color="#1c0d18"/>
+      <stop offset=".8" stop-color="#140a12"/>
+      <stop offset="1" stop-color="#1a0d17"/>
+    </linearGradient>
+    <radialGradient id="bd-glowA" cx=".14" cy=".06" r=".62">
+      <stop offset="0" stop-color="#d96c9d" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#d96c9d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bd-glowB" cx=".9" cy=".92" r=".6">
+      <stop offset="0" stop-color="#8a6bc9" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#8a6bc9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bd-silkA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe4ef" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#f0c2d8" stop-opacity=".18"/>
+      <stop offset=".42" stop-color="#d06d9c" stop-opacity=".21"/>
+      <stop offset=".6" stop-color="#f8d4e4" stop-opacity=".21"/>
+      <stop offset=".82" stop-color="#b95a8b" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ffe4ef" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bd-silkB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6c8e2" stop-opacity="0"/>
+      <stop offset=".4" stop-color="#d69dbe" stop-opacity=".14"/>
+      <stop offset=".72" stop-color="#a98adf" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="bd-swirl" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency=".004 .009" numOctaves="3" seed="17" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="150" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="15"/>
+    </filter>
   </defs>
-  <rect width="1600" height="1000" fill="url(#bd-bg)"/>
-  <rect width="1600" height="1000" fill="url(#bd-glow)"/>
-  <rect width="1600" height="1000" fill="url(#bd-dots)" opacity=".7"/>
-  <path d="M-80 690 C170 560 340 690 560 654 C790 616 910 510 1140 576 C1330 630 1500 606 1700 536 L1700 1100 L-80 1100Z" fill="url(#bd-jelly)"/>
-  <path d="M-80 840 C190 748 390 868 630 806 C860 746 1030 680 1240 738 C1410 784 1530 790 1700 730 L1700 1100 L-80 1100Z" fill="url(#bd-jelly2)" opacity=".8"/>
-  <!-- 同母题暗色浆果轮廓与微光果粒 -->
-  <g fill="#E19CB6" fill-opacity=".055" stroke="#F0B4CD" stroke-width="2.6" stroke-opacity=".25">
-    <circle cx="1378" cy="180" r="58"/><circle cx="1472" cy="212" r="58"/><circle cx="1424" cy="286" r="58"/>
-    <g fill="none" stroke-width="1.8" stroke-opacity=".22"><path d="M1353 164 C1364 140 1388 132 1408 145"/><path d="M1448 192 C1460 170 1484 164 1502 174"/><path d="M1400 268 C1412 246 1436 240 1454 252"/></g>
-    <path d="M1408 126 C1426 106 1450 100 1470 106 M1430 128 C1448 116 1466 112 1482 116" fill="none" stroke-linecap="round" stroke-width="3"/>
+  <rect width="1600" height="1000" fill="url(#bd-base)"/>
+  <rect width="1600" height="1000" fill="url(#bd-glowA)"/>
+  <rect width="1600" height="1000" fill="url(#bd-glowB)"/>
+  <g filter="url(#bd-swirl)" transform="rotate(-15 650 480)" opacity=".48">
+    <ellipse cx="650" cy="480" rx="250" ry="170" fill="none" stroke="url(#bd-silkA)" stroke-width="90" opacity=".82"/>
+    <ellipse cx="650" cy="480" rx="414" ry="290" fill="none" stroke="url(#bd-silkA)" stroke-width="78" opacity=".68"/>
+    <ellipse cx="650" cy="480" rx="590" ry="420" fill="none" stroke="url(#bd-silkA)" stroke-width="66" opacity=".54"/>
+    <ellipse cx="650" cy="480" rx="786" ry="570" fill="none" stroke="url(#bd-silkA)" stroke-width="54" opacity=".4"/>
+    <ellipse cx="650" cy="480" rx="996" ry="730" fill="none" stroke="url(#bd-silkA)" stroke-width="42" opacity=".28"/>
   </g>
-  <g fill="#E19CB6" fill-opacity=".05" stroke="#F0B4CD" stroke-width="2.4" stroke-opacity=".2">
-    <circle cx="160" cy="760" r="42"/><circle cx="230" cy="804" r="36"/><circle cx="146" cy="848" r="32"/>
-    <path d="M142 750 C150 732 168 726 182 734 M218 794 C226 778 242 774 254 780 M138 840 C144 828 156 822 168 826" fill="none" stroke-width="1.7" stroke-opacity=".8"/>
-    <path d="M186 718 C204 700 224 700 238 712 M190 720 C208 708 220 708 230 714" fill="none" stroke-linecap="round" stroke-width="2.6"/>
+  <g filter="url(#bd-swirl)" transform="rotate(11 580 520)" opacity=".28">
+    <ellipse cx="580" cy="520" rx="520" ry="360" fill="none" stroke="url(#bd-silkB)" stroke-width="56" opacity=".42"/>
+    <ellipse cx="580" cy="520" rx="860" ry="618" fill="none" stroke="url(#bd-silkB)" stroke-width="40" opacity=".28"/>
   </g>
-  <g fill="#FFFFFF" fill-opacity=".03" stroke="#F0B4CD">
-    <circle cx="1120" cy="810" r="34" stroke-width="2" stroke-opacity=".18"/>
-    <circle cx="1192" cy="856" r="18" stroke-width="1.8" stroke-opacity=".16"/>
-    <circle cx="1064" cy="872" r="11" stroke-width="1.6" stroke-opacity=".15"/>
-    <circle cx="1244" cy="796" r="8" stroke-width="1.6" stroke-opacity=".14"/>
-    <circle cx="640" cy="220" r="24" stroke-width="2" stroke-opacity=".14"/>
-    <circle cx="704" cy="164" r="13" stroke-width="1.8" stroke-opacity=".13"/>
-    <circle cx="590" cy="158" r="7" stroke-width="1.5" stroke-opacity=".12"/>
-  </g>
-  <g fill="#F4B9D1" opacity=".25"><circle cx="980" cy="292" r="3.4"/><circle cx="1030" cy="256" r="2"/><circle cx="360" cy="300" r="2.8"/><circle cx="1280" cy="560" r="2.2"/></g>
 </svg>

@@ -1,8 +1,10 @@
 /**
  * 慕斯主题皮肤定义（单一来源）。
  *
- * 皮肤 = 主色 + 整页背景艺术 + 侧栏毛玻璃 + 浮起卡片投影。
- * 明暗不是两套皮肤：同名皮肤按 `html.dark` 换用同一母题的暗色艺术图。
+ * 皮肤 = 主色 + 整页柔和背景 + 深色毛玻璃侧栏 + 浮起卡片投影。
+ * 明暗不是两套皮肤：同名皮肤按 `html.dark` 换用同一母题的暗色背景。
+ * 背景只画大面积低对比渐变、柔焦色场或丝缎光带，不画具体物件；
+ * 登录 / 注册与主界面共用同一份 `background` / `backgroundDark`。
  * 默认原味皮肤不铺底图，沿用 Element Plus 原生蓝与系统卡片外观。
  * 主色统一由 `handleThemeStyle` 写入，暗色下会重算 light-* 系列并提亮文本主色。
  */
@@ -70,7 +72,7 @@ export const SKINS: SkinDef[] = [
   {
     key: 'vanilla',
     name: '香草奶油',
-    desc: '奶油白底上的香草荚、花瓣与细线波纹，焦糖色点缀',
+    desc: '奶油白底上的暖光与柔焦丝缎褶皱，焦糖暖色调',
     primary: '#A65F32',
     mark: vanillaMark,
     background: `url("${artVanillaLight}")`,
@@ -86,7 +88,7 @@ export const SKINS: SkinDef[] = [
   {
     key: 'matcha',
     name: '抹茶',
-    desc: '浅抹茶绿底上的茶叶脉络与层叠山形，留白克制',
+    desc: '浅抹茶绿底上的柔焦色场与极淡山脊线，留白克制',
     primary: '#467A55',
     mark: matchaMark,
     background: `url("${artMatchaLight}")`,
@@ -102,7 +104,7 @@ export const SKINS: SkinDef[] = [
   {
     key: 'berry',
     name: '莓果',
-    desc: '淡莓粉底上的浆果轮廓与气泡，叠加半透明果酱层',
+    desc: '淡莓粉白底上的丝缎褶皱与玫粉柔光，温柔通透',
     primary: '#B04E78',
     mark: berryMark,
     background: `url("${artBerryLight}")`,
@@ -118,7 +120,7 @@ export const SKINS: SkinDef[] = [
   {
     key: 'sea-salt',
     name: '海盐',
-    desc: '海盐蓝白底上的盐晶、水波与细泡，清凉通透',
+    desc: '海盐蓝白底上的斜向柔焦冷光束，清透干净',
     primary: '#3275A3',
     mark: seaSaltMark,
     background: `url("${artSeaSaltLight}")`,

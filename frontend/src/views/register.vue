@@ -156,7 +156,7 @@ getCode()
 </script>
 
 <style lang='scss' scoped>
-/* 注册页与登录页同口径：单卡居中，背景沿用慕斯分层插画 / 当前皮肤艺术图。 */
+/* 注册页与登录页同口径：单卡居中，背景沿用清透雾光底 / 当前皮肤柔光背景。 */
 .register {
   display: flex;
   justify-content: center;
@@ -164,7 +164,7 @@ getCode()
   height: 100%;
   padding: 16px;
   box-sizing: border-box;
-  background-color: #fff6ec;
+  background-color: #eef1f6;
   background-image: url('../assets/images/login-mousse.svg');
   background-repeat: no-repeat;
   background-position: center;
@@ -231,7 +231,7 @@ getCode()
   text-align: center;
   font-size: 12px;
   letter-spacing: 0.04em;
-  color: rgba(59, 42, 38, 0.7);
+  color: rgba(51, 65, 85, 0.72);
   pointer-events: none;
   z-index: 1;
 }
@@ -239,23 +239,22 @@ getCode()
 
 <!-- 皮肤 / 明暗取决于根元素 html 状态，单独放非 scoped 样式块，选择器只命中注册页。 -->
 <style lang="scss">
+/* 注册页与登录页共用同一份皮肤背景；暗色装饰皮肤由 --ms-skin-page-art 自动取暗色图，不叠遮罩。 */
 html[data-skin]:not([data-skin='default']) .register {
   background-image: var(--ms-skin-page-art);
+  background-position: center;
+  background-size: cover;
 }
 
+/* 默认皮肤暗色档：压一层中性深蓝灰，页脚改为浅色小字。 */
 html.dark .register {
-  background-color: #1b1310;
-  background-image: linear-gradient(rgba(24, 15, 12, 0.68), rgba(24, 15, 12, 0.78)),
+  background-color: #0f172a;
+  background-image: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.84)),
     url('../assets/images/login-mousse.svg');
 }
 
-html.dark[data-skin]:not([data-skin='default']) .register {
-  background-color: #10131a;
-  background-image: linear-gradient(rgba(12, 10, 12, 0.42), rgba(12, 10, 12, 0.52)), var(--ms-skin-page-art);
-}
-
 html.dark .register .el-register-footer {
-  color: rgba(255, 246, 236, 0.82);
+  color: rgba(241, 245, 249, 0.84);
 }
 
 html[data-skin]:not([data-skin='default']) .el-register-footer {

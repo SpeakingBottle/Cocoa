@@ -1,33 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="抹茶亮色背景">
+  <!-- 抹茶·亮色：接近白的浅绿底，大半径柔焦色场叠出淡淡层次；山脊只在下半幅留几道极淡弧线 -->
   <defs>
-    <linearGradient id="ml-bg" x1="0" y1="0" x2="1600" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F4F9EF"/><stop offset=".48" stop-color="#E4F0DE"/><stop offset="1" stop-color="#D2E6CC"/></linearGradient>
-    <radialGradient id="ml-glow" cx=".16" cy=".2" r=".58"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
-    <radialGradient id="ml-glow2" cx=".9" cy=".08" r=".46"><stop offset="0" stop-color="#D7ECCB" stop-opacity=".8"/><stop offset="1" stop-color="#D7ECCB" stop-opacity="0"/></radialGradient>
-    <pattern id="ml-contour" width="160" height="64" patternUnits="userSpaceOnUse"><path d="M0 42 C28 18 52 18 80 42 C108 66 132 66 160 42 M0 58 C28 34 52 34 80 58 C108 82 132 82 160 58" fill="none" stroke="#5C9168" stroke-width="1.1" opacity=".12"/></pattern>
-    <pattern id="ml-dots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#3F7650" opacity=".11"/><circle cx="21" cy="21" r=".7" fill="#FFFFFF" opacity=".6"/></pattern>
+    <linearGradient id="ml-base" x1="0" y1="0" x2=".6" y2="1">
+      <stop offset="0" stop-color="#f2faf2"/>
+      <stop offset=".46" stop-color="#fbfdf9"/>
+      <stop offset=".8" stop-color="#edf7ee"/>
+      <stop offset="1" stop-color="#f5fbf4"/>
+    </linearGradient>
+    <radialGradient id="ml-m1"><stop offset="0" stop-color="#3f8a5a" stop-opacity=".24"/><stop offset="1" stop-color="#3f8a5a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ml-m2"><stop offset="0" stop-color="#2f8a72" stop-opacity=".18"/><stop offset="1" stop-color="#2f8a72" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ml-m3"><stop offset="0" stop-color="#77b585" stop-opacity=".24"/><stop offset="1" stop-color="#77b585" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ml-m4"><stop offset="0" stop-color="#b2dbc0" stop-opacity=".3"/><stop offset="1" stop-color="#b2dbc0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ml-m5"><stop offset="0" stop-color="#ffffff" stop-opacity=".58"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ml-m6"><stop offset="0" stop-color="#6bb695" stop-opacity=".22"/><stop offset="1" stop-color="#6bb695" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ml-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".56"/>
+      <stop offset=".2" stop-color="#ffffff" stop-opacity=".34"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="ml-mesh" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="68"/></filter>
+    <filter id="ml-contour" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="3.5"/></filter>
   </defs>
-  <rect width="1600" height="1000" fill="url(#ml-bg)"/>
-  <rect width="1600" height="1000" fill="url(#ml-glow)"/>
-  <rect width="1600" height="1000" fill="url(#ml-glow2)"/>
-  <rect x="0" y="0" width="1600" height="610" fill="url(#ml-contour)" opacity=".7"/>
-  <rect width="1600" height="1000" fill="url(#ml-dots)" opacity=".5"/>
-  <!-- 层叠茶山：远浅近深，山脊以柔和贝塞尔线收边 -->
-  <path d="M0 1000 L0 720 C150 690 270 560 420 548 C560 538 620 660 780 622 C930 588 1010 452 1170 478 C1320 502 1430 635 1600 610 L1600 1000Z" fill="#B9D5B4" fill-opacity=".34"/>
-  <path d="M0 1000 L0 800 C180 780 300 652 470 672 C620 690 730 792 900 738 C1070 685 1190 586 1330 624 C1450 656 1530 730 1600 722 L1600 1000Z" fill="#9BC299" fill-opacity=".28"/>
-  <path d="M0 1000 L0 880 C180 868 360 786 540 812 C720 838 850 892 1040 838 C1230 784 1400 812 1600 860 L1600 1000Z" fill="#7EAD88" fill-opacity=".23"/>
-  <g fill="none" stroke="#4F845C" stroke-linecap="round" stroke-opacity=".19">
-    <path d="M0 800 C180 780 300 652 470 672 C620 690 730 792 900 738 C1070 685 1190 586 1330 624 C1450 656 1530 730 1600 722" stroke-width="2.2"/>
-    <path d="M0 880 C180 868 360 786 540 812 C720 838 850 892 1040 838 C1230 784 1400 812 1600 860" stroke-width="2"/>
-    <path d="M280 736 C320 718 360 708 400 710 M1010 716 C1070 694 1120 670 1170 668 M1260 760 C1320 764 1370 780 1420 790" stroke-width="1.6" stroke-opacity=".6"/>
+  <rect width="1600" height="1000" fill="url(#ml-base)"/>
+  <g filter="url(#ml-mesh)">
+    <ellipse cx="1480" cy="110" rx="720" ry="580" fill="url(#ml-m1)"/>
+    <ellipse cx="1400" cy="1040" rx="760" ry="620" fill="url(#ml-m2)"/>
+    <ellipse cx="300" cy="1080" rx="780" ry="620" fill="url(#ml-m3)"/>
+    <ellipse cx="80" cy="300" rx="560" ry="500" fill="url(#ml-m4)"/>
+    <ellipse cx="760" cy="240" rx="620" ry="520" fill="url(#ml-m5)"/>
+    <ellipse cx="980" cy="640" rx="520" ry="460" fill="url(#ml-m6)"/>
   </g>
-  <!-- 右上两片茶叶绕成的旋 -->
-  <g transform="translate(1290 215)" fill="#E9F5E1" fill-opacity=".46" stroke="#4A8158" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M-8 24 C-110 30 -196 -26 -208 -150 C-94 -156 -14 -80 -8 24Z" stroke-width="3.2" stroke-opacity=".32"/>
-    <path d="M12 6 C48 -96 142 -140 236 -112 C226 -6 138 58 12 6Z" fill="#D7EACB" fill-opacity=".48" stroke-width="3.2" stroke-opacity=".3"/>
-    <g fill="none" stroke-width="1.8" stroke-opacity=".26">
-      <path d="M-8 24 C-64 -28 -128 -82 -190 -132"/><path d="M-48 -14 C-82 -50 -106 -68 -142 -86"/><path d="M-78 -40 C-104 -90 -120 -108 -140 -128"/><path d="M14 4 C68 -28 134 -62 214 -104"/><path d="M56 -16 C70 -52 88 -78 114 -98"/><path d="M106 -42 C128 -78 158 -98 184 -106"/>
-    </g>
-    <path d="M-4 36 C-10 72 -30 102 -54 124" fill="none" stroke-width="3.2" stroke-opacity=".26"/>
+  <g fill="none" filter="url(#ml-contour)" stroke-linecap="round">
+    <path d="M610 1080 Q 860 760 1130 738 Q 1400 760 1650 1080" stroke="#2f7d5a" stroke-opacity=".16" stroke-width="1.8"/>
+    <path d="M700 1080 Q 910 824 1130 804 Q 1350 824 1580 1080" stroke="#2f7d5a" stroke-opacity=".12" stroke-width="1.6"/>
+    <path d="M790 1080 Q 955 878 1130 862 Q 1305 878 1480 1080" stroke="#2f7d5a" stroke-opacity=".09" stroke-width="1.5"/>
+    <path d="M-120 1080 Q 120 824 370 806 Q 630 826 820 1080" stroke="#2f7d5a" stroke-opacity=".12" stroke-width="1.7"/>
+    <path d="M-40 1080 Q 150 892 370 878 Q 590 894 750 1080" stroke="#2f7d5a" stroke-opacity=".09" stroke-width="1.5"/>
   </g>
-  <g fill="#6FA07C" opacity=".3"><circle cx="260" cy="230" r="5"/><circle cx="310" cy="186" r="2.8"/><circle cx="205" cy="164" r="3.4"/><circle cx="1050" cy="820" r="3"/><circle cx="1080" cy="852" r="1.8"/></g>
+  <g fill="none" filter="url(#ml-contour)" stroke-linecap="round">
+    <path d="M665 1010 Q 880 792 1120 774" stroke="#ffffff" stroke-opacity=".55" stroke-width="2.4"/>
+    <path d="M-20 1030 Q 170 862 395 846" stroke="#ffffff" stroke-opacity=".42" stroke-width="2.1"/>
+  </g>
+  <rect width="1600" height="1000" fill="url(#ml-top)"/>
 </svg>

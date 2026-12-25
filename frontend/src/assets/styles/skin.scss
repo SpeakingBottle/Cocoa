@@ -11,17 +11,18 @@ html[data-skin]:not([data-skin='default']) {
   --ms-skin-sidebar-surface: var(--ms-skin-sidebar-overlay-light);
   --ms-skin-card-shadow: 0 1px 2px rgba(16, 40, 80, 0.05), 0 10px 24px rgba(16, 40, 80, 0.08);
   --ms-skin-card-shadow-hover: 0 2px 4px rgba(16, 40, 80, 0.07), 0 16px 36px rgba(16, 40, 80, 0.14);
-  --ms-skin-menu-text: rgba(255, 255, 255, 0.84);
-  --ms-skin-menu-strong: #ffffff;
-  --ms-skin-menu-shadow: 0 1px 3px rgba(0, 0, 0, 0.48);
+  --ms-skin-menu-text: rgba(255, 255, 255, 0.82);
+  --ms-skin-menu-strong: #fff;
+  --ms-skin-menu-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   --ms-skin-menu-hover: color-mix(in srgb, var(--el-color-primary) 26%, transparent);
   --ms-skin-menu-active-pill: color-mix(in srgb, var(--el-color-primary) 60%, transparent);
-  --ms-skin-menu-parent-active: color-mix(in srgb, var(--el-color-primary) 42%, #ffffff);
-  --ms-skin-menu-parent-bg: color-mix(in srgb, var(--el-color-primary) 22%, transparent);
+  --ms-skin-menu-active-text: #fff;
+  --ms-skin-menu-parent-active: color-mix(in srgb, var(--el-color-primary) 48%, #fff);
+  --ms-skin-menu-parent-bg: color-mix(in srgb, var(--el-color-primary) 24%, transparent);
   --ms-skin-menu-nest: rgba(0, 0, 0, 0.16);
   --ms-skin-menu-nest-hover: rgba(255, 255, 255, 0.1);
-  --ms-skin-hairline: rgba(255, 255, 255, 0.1);
-  --ms-skin-copyright: rgba(255, 255, 255, 0.68);
+  --ms-skin-hairline: rgba(255, 255, 255, 0.08);
+  --ms-skin-copyright: rgba(255, 255, 255, 0.6);
 
   #app .app-wrapper {
     position: relative;
@@ -68,10 +69,13 @@ html[data-skin]:not([data-skin='default']) {
     color: var(--ms-skin-menu-strong) !important;
   }
 
-  #app .sidebar-container .el-menu-item.is-active,
-  #app .sidebar-container .el-menu-item.is-active .menu-title {
-    color: #ffffff !important;
+  #app .sidebar-container .el-menu-item.is-active {
+    color: var(--ms-skin-menu-active-text) !important;
     font-weight: 600;
+  }
+
+  #app .sidebar-container .el-menu-item.is-active .menu-title {
+    color: var(--ms-skin-menu-active-text) !important;
   }
 
   #app .sidebar-container .el-menu-item.is-active::before {
@@ -80,6 +84,7 @@ html[data-skin]:not([data-skin='default']) {
 
   #app .sidebar-container .el-menu-item.is-active > .menu-icon-wrap,
   #app .sidebar-container .el-menu-item.is-active > .menu-title,
+  #app .sidebar-container .el-menu-item.is-active > .menu-badge,
   #app .sidebar-container .el-menu-item.is-active > .el-icon {
     position: relative;
     z-index: 2;
@@ -126,14 +131,14 @@ html[data-skin]:not([data-skin='default']) {
   }
 
   .el-menu--popup .el-menu-item.is-active {
-    color: #ffffff !important;
+    color: var(--ms-skin-menu-active-text) !important;
     background-color: var(--ms-skin-menu-active-pill) !important;
   }
 
   /* 顶栏：主色淡纱，让整页背景的色相轻轻透进来。 */
   #app .navbar {
     background: rgba(255, 255, 255, 0.84) !important;
-    background: color-mix(in srgb, var(--el-color-primary) 4%, rgba(255, 255, 255, 0.58)) !important;
+    background: color-mix(in srgb, var(--el-color-primary) 4%, rgba(255, 255, 255, 0.55)) !important;
     box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--el-color-primary) 16%, transparent);
   }
 
@@ -151,6 +156,7 @@ html[data-skin]:not([data-skin='default']) {
 
   /* 裸压在背景上的文字：页头说明、页面级说明、空态说明从次要色提到常规色 */
   .ms-page-header__desc,
+  .ms-page-header .ms-hint--inline:not(.ms-hint--warn),
   .ms-hint--page:not(.ms-hint--warn),
   .el-empty__description p {
     color: var(--el-text-color-regular);
@@ -161,9 +167,14 @@ html[data-skin]:not([data-skin='default']) {
     background: color-mix(in srgb, var(--el-color-primary) 4%, var(--el-bg-color)) !important;
   }
 
-  .el-form.ms-filter-form,
-  .ms-admin-skin .app-container .el-form--inline {
+  .el-form.ms-filter-form {
     background-color: var(--el-fill-color-light);
+    background-color: color-mix(in srgb, var(--el-color-primary) 3%, var(--el-bg-color));
+    border-color: color-mix(in srgb, var(--el-color-primary) 9%, transparent);
+    box-shadow: var(--ms-skin-card-shadow);
+  }
+
+  .ms-admin-skin .app-container .el-form--inline {
     background-color: color-mix(in srgb, var(--el-color-primary) 3%, var(--el-bg-color));
     border-color: color-mix(in srgb, var(--el-color-primary) 9%, transparent);
     box-shadow: var(--ms-skin-card-shadow);
@@ -236,7 +247,7 @@ html.dark[data-skin]:not([data-skin='default']) {
   --ms-skin-card-shadow-hover: 0 2px 5px rgba(0, 0, 0, 0.4), 0 20px 42px rgba(0, 0, 0, 0.55);
 
   #app .navbar {
-    background: rgba(16, 19, 25, 0.64) !important;
+    background: rgba(16, 19, 25, 0.62) !important;
     box-shadow: inset 0 -1px 0 var(--ms-skin-hairline);
   }
 
@@ -272,7 +283,7 @@ html.dark[data-skin]:not([data-skin='default']) {
     color: var(--el-color-primary);
 
     &:hover {
-      color: #ffffff;
+      color: #fff;
     }
   }
 
