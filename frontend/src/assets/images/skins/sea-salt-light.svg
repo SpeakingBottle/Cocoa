@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="海盐亮色背景">
+  <defs>
+    <linearGradient id="sl-bg" x1="0" y1="0" x2="1600" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F7FCFE"/><stop offset=".48" stop-color="#E4F2FA"/><stop offset="1" stop-color="#CDE5F4"/></linearGradient>
+    <radialGradient id="sl-glow" cx=".16" cy=".14" r=".6"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sl-light" cx=".86" cy=".08" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <pattern id="sl-lattice" width="96" height="96" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#3275A3" stroke-width="1.15" opacity=".13"><path d="M48 0 L96 48 L48 96 L0 48Z"/><path d="M48 20 L76 48 L48 76 L20 48Z"/><path d="M48 42 L54 48 L48 54 L42 48Z"/></g>
+    </pattern>
+    <pattern id="sl-dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".9" fill="#3275A3" opacity=".12"/><circle cx="20" cy="20" r=".7" fill="#FFFFFF" opacity=".7"/></pattern>
+    <pattern id="sl-wave" width="180" height="46" patternUnits="userSpaceOnUse"><path d="M0 32 C25 12 50 12 72 28 C92 42 112 42 134 26 C150 14 168 16 180 28" fill="none" stroke="#4A90B8" stroke-width="1.5" opacity=".2"/><path d="M0 42 C28 26 52 26 76 40 C96 50 118 50 140 38 C155 30 168 32 180 40" fill="none" stroke="#6F9FC4" stroke-width="1.2" opacity=".16"/></pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sl-bg)"/>
+  <rect width="1600" height="1000" fill="url(#sl-glow)"/>
+  <rect width="1600" height="1000" fill="url(#sl-light)"/>
+  <rect width="1600" height="1000" fill="url(#sl-dots)" opacity=".6"/>
+  <!-- 盐晶格：大面积细线菱形，仅在右下与左上透出 -->
+  <g opacity=".6"><path d="M1100 520 L1600 520 L1600 1000 L800 1000 L800 720Z" fill="url(#sl-lattice)"/></g>
+  <path d="M0 0 H520 L0 420Z" fill="url(#sl-lattice)" opacity=".5"/>
+  <!-- 水波：底部层叠曲线 -->
+  <rect x="0" y="720" width="1600" height="280" fill="url(#sl-wave)" opacity=".9"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M-20 820 C190 760 330 760 520 810 C700 858 860 858 1040 800 C1230 740 1400 750 1620 808" stroke="#6F9FC4" stroke-width="2.4" opacity=".24"/>
+    <path d="M-20 884 C170 842 350 842 540 880 C740 920 900 916 1080 868 C1270 818 1430 836 1620 878" stroke="#4A90B8" stroke-width="2" opacity=".2"/>
+    <path d="M-20 940 C200 902 390 912 580 944 C790 980 970 960 1150 924 C1340 886 1490 910 1620 936" stroke="#8AB9D4" stroke-width="1.8" opacity=".22"/>
+  </g>
+  <!-- 右上盐晶与气泡 -->
+  <g transform="translate(1310 210)" stroke="#3275A3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0 -76 L68 0 L0 76 L-68 0Z" fill="#D4EBF8" fill-opacity=".58" stroke-width="2.8" stroke-opacity=".3"/>
+    <path d="M0 -76 L-30 0 L0 76 M-68 0 H68 M0 -76 L30 0 L0 76 M-30 0 L0 -34 L30 0" fill="none" stroke-width="1.8" stroke-opacity=".21"/>
+    <g fill="#FFFFFF" fill-opacity=".35" stroke-width="2" stroke-opacity=".26">
+      <circle cx="116" cy="-88" r="22"/><circle cx="154" cy="-42" r="11"/><circle cx="-108" cy="-66" r="14"/><circle cx="-138" cy="-20" r="7"/><circle cx="94" cy="48" r="8"/>
+    </g>
+    <g fill="none" stroke-width="1.4" stroke-opacity=".18"><path d="M107 -97 C112 -103 120 -106 127 -105"/><path d="M-115 -72 C-112 -76 -107 -77 -102 -76"/></g>
+  </g>
+  <!-- 左下气泡向上 -->
+  <g transform="translate(240 710)" fill="#FFFFFF" fill-opacity=".22" stroke="#3275A3">
+    <circle cx="0" cy="0" r="40" stroke-width="2.3" stroke-opacity=".24"/>
+    <circle cx="64" cy="42" r="24" stroke-width="2" stroke-opacity=".21"/>
+    <circle cx="-54" cy="56" r="16" stroke-width="1.8" stroke-opacity=".2"/>
+    <circle cx="28" cy="-58" r="12" stroke-width="1.8" stroke-opacity=".19"/>
+    <circle cx="108" cy="8" r="7" stroke-width="1.5" stroke-opacity=".18"/>
+    <g fill="none" stroke-width="1.6" stroke-opacity=".22"><path d="M-18 -16 C-10 -27 4 -32 17 -29"/><path d="M52 34 C58 27 67 25 75 28"/><path d="M-61 51 C-58 46 -52 44 -47 46"/></g>
+  </g>
+  <g fill="#3275A3" opacity=".2"><circle cx="860" cy="196" r="4"/><circle cx="900" cy="162" r="2.2"/><circle cx="720" cy="600" r="2.8"/><circle cx="1190" cy="420" r="3"/></g>
+</svg>

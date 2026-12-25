@@ -1,0 +1,7 @@
+######################################################################
+# 依赖声明口径：本仓库前端统一 npm（package-lock.json 入库，CI 用 npm ci + cache: npm）
+# pnpm 的锁文件与 workspace 文件不入版本（本机仍可用，只是不提交）——避免双 lockfile 与
+# pnpm-workspace.yaml 的 shamefullyHoist 等设置污染仓库依赖口径
+######################################################################
+pnpm-lock.yaml
+pnpm-workspace.yaml

@@ -1,0 +1,108 @@
+/**
+ * 慕斯漩涡：三段圆头弧线由外到内旋转收拢，中心圆点随之亮起。
+ * 颜色跟随 currentColor（Element 遮罩取主色），亮暗与各套皮肤自动适配。
+ */
+.el-loading-spinner .circular,
+.el-loading-mask.is-fullscreen .el-loading-spinner .circular {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+  color: var(--el-color-primary);
+  transform-origin: center;
+  animation: ms-swirl-turn 2.8s linear infinite;
+}
+
+.el-loading-mask.is-fullscreen .el-loading-spinner .circular {
+  width: 52px;
+  height: 52px;
+}
+
+.el-loading-spinner .ms-swirl-arc {
+  stroke: currentColor;
+  fill: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ms-swirl-breathe 2.2s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+.el-loading-spinner .ms-swirl-arc--middle {
+  animation-delay: 0.16s;
+}
+
+.el-loading-spinner .ms-swirl-arc--inner {
+  animation-delay: 0.32s;
+}
+
+.el-loading-spinner .ms-swirl-dot {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ms-swirl-dot 2.2s ease-in-out 0.48s infinite;
+}
+
+@keyframes ms-swirl-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ms-swirl-breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.84) rotate(-16deg);
+  }
+  46% {
+    opacity: 1;
+    transform: scale(1) rotate(8deg);
+  }
+  68% {
+    opacity: 0.72;
+    transform: scale(0.96) rotate(4deg);
+  }
+}
+
+@keyframes ms-swirl-dot {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.72);
+  }
+  46% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* 表格加载中不显示空态，避免「加载中…暂无数据」同时出现。 */
+.el-table:has(> .el-loading-mask) .el-table__empty-block {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-loading-spinner .circular {
+    animation: ms-swirl-glow 1.9s ease-in-out infinite alternate;
+  }
+
+  .el-loading-spinner .ms-swirl-arc {
+    animation: none;
+    opacity: 0.86;
+    transform: none;
+  }
+
+  .el-loading-spinner .ms-swirl-dot {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  @keyframes ms-swirl-glow {
+    from {
+      opacity: 0.6;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

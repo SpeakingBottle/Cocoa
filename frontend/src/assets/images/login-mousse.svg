@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="慕斯分层奶油波浪">
+  <defs>
+    <linearGradient id="lm-bg" x1="0" y1="0" x2="1600" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF9F1"/><stop offset=".42" stop-color="#FCE8D4"/><stop offset=".78" stop-color="#F6D2C1"/><stop offset="1" stop-color="#EFC0B6"/>
+    </linearGradient>
+    <radialGradient id="lm-light" cx=".22" cy=".16" r=".62"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".98"/><stop offset=".52" stop-color="#FFF9EE" stop-opacity=".42"/><stop offset="1" stop-color="#FFF9EE" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lm-berry" cx=".82" cy=".84" r=".48"><stop offset="0" stop-color="#D987A6" stop-opacity=".36"/><stop offset=".6" stop-color="#E2A0B5" stop-opacity=".12"/><stop offset="1" stop-color="#E2A0B5" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lm-wave1" x1="100" y1="20" x2="1500" y2="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".82"/><stop offset=".55" stop-color="#FFF6E9" stop-opacity=".66"/><stop offset="1" stop-color="#FFEAD4" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="lm-wave2" x1="50" y1="250" x2="1550" y2="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF4E3" stop-opacity=".78"/><stop offset=".5" stop-color="#FBD9B8" stop-opacity=".64"/><stop offset="1" stop-color="#F4C2B3" stop-opacity=".36"/></linearGradient>
+    <linearGradient id="lm-wave3" x1="100" y1="520" x2="1500" y2="980" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F5CFAD" stop-opacity=".62"/><stop offset=".5" stop-color="#EFC4B5" stop-opacity=".54"/><stop offset="1" stop-color="#E3AEBB" stop-opacity=".46"/></linearGradient>
+    <pattern id="lm-grain" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#C9855A" opacity=".11"/><circle cx="19" cy="19" r=".75" fill="#FFFFFF" opacity=".55"/></pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#lm-bg)"/>
+  <rect width="1600" height="1000" fill="url(#lm-light)"/>
+  <rect width="1600" height="1000" fill="url(#lm-berry)"/>
+  <rect width="1600" height="1000" fill="url(#lm-grain)" opacity=".7"/>
+
+  <!-- 三层奶油波浪：由左上起笔，向右下层叠铺开 -->
+  <path d="M-120 70 C200 -30 470 24 704 172 C930 314 1208 390 1720 108 L1720 336 C1250 584 952 516 680 368 C456 248 218 236 -120 374Z" fill="url(#lm-wave1)"/>
+  <path d="M-120 374 C218 236 456 248 680 368 C952 516 1250 584 1720 336 L1720 584 C1284 806 946 756 666 602 C428 472 192 482 -120 656Z" fill="url(#lm-wave2)"/>
+  <path d="M-120 656 C192 482 428 472 666 602 C946 756 1284 806 1720 584 L1720 824 C1296 1008 930 976 648 820 C402 684 154 702 -120 904Z" fill="url(#lm-wave3)"/>
+  <path d="M-120 904 C154 702 402 684 648 820 C930 976 1296 1008 1720 824 L1720 1100 L-120 1100Z" fill="#E9B7C0" fill-opacity=".3"/>
+
+  <!-- 波浪高光与细腻的焦糖描边 -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M-120 70 C200 -30 470 24 704 172 C930 314 1208 390 1720 108" stroke="#FFFFFF" stroke-width="2.4" opacity=".58"/>
+    <path d="M-120 374 C218 236 456 248 680 368 C952 516 1250 584 1720 336" stroke="#FFFFFF" stroke-width="2" opacity=".42"/>
+    <path d="M-120 656 C192 482 428 472 666 602 C946 756 1284 806 1720 584" stroke="#FFFFFF" stroke-width="1.8" opacity=".3"/>
+    <path d="M-120 904 C154 702 402 684 648 820 C930 976 1296 1008 1720 824" stroke="#FFF4E8" stroke-width="1.8" opacity=".34"/>
+    <path d="M-100 116 C210 22 468 58 696 200 C935 348 1210 424 1660 212" stroke="#D79B72" stroke-width="1.2" opacity=".22"/>
+    <path d="M-100 420 C214 284 450 290 672 412 C950 560 1260 644 1700 442" stroke="#D79B72" stroke-width="1.2" opacity=".2"/>
+    <path d="M-100 720 C184 550 422 536 654 670 C920 820 1270 866 1700 676" stroke="#C9855A" stroke-width="1.2" opacity=".17"/>
+  </g>
+
+  <!-- 细线气泡 -->
+  <g fill="#FFFFFF" fill-opacity=".14" stroke="#B4587A">
+    <circle cx="118" cy="174" r="46" stroke-width="2" stroke-opacity=".22"/>
+    <circle cx="205" cy="112" r="22" stroke-width="1.8" stroke-opacity=".2"/>
+    <circle cx="66" cy="276" r="17" stroke-width="1.6" stroke-opacity=".18"/>
+    <circle cx="262" cy="184" r="8" stroke-width="1.5" stroke-opacity=".18"/>
+    <circle cx="520" cy="98" r="30" stroke-width="1.8" stroke-opacity=".16"/>
+    <circle cx="584" cy="52" r="12" stroke-width="1.5" stroke-opacity=".15"/>
+    <circle cx="1180" cy="860" r="54" stroke-width="2" stroke-opacity=".17"/>
+    <circle cx="1286" cy="792" r="24" stroke-width="1.8" stroke-opacity=".16"/>
+    <circle cx="1108" cy="918" r="16" stroke-width="1.6" stroke-opacity=".15"/>
+    <g fill="none" stroke-width="1.6" stroke-opacity=".18">
+      <path d="M94 149 C104 132 122 122 140 122"/><path d="M197 108 C201 102 207 100 214 102"/>
+      <path d="M1154 834 C1166 814 1186 802 1208 802"/><path d="M1280 788 C1284 781 1291 779 1298 781"/>
+    </g>
+  </g>
+
+  <!-- 浆果色圆点：大小错落，作为整体背景的点睛 -->
+  <g fill="#B4587A">
+    <circle cx="390" cy="186" r="10" opacity=".5"/><circle cx="438" cy="142" r="4" opacity=".4"/><circle cx="332" cy="246" r="3" opacity=".34"/>
+    <circle cx="880" cy="126" r="7" opacity=".36"/><circle cx="930" cy="178" r="3.4" opacity=".3"/><circle cx="816" cy="88" r="2.4" opacity=".3"/>
+    <circle cx="1458" cy="250" r="12" opacity=".46"/><circle cx="1520" cy="322" r="5" opacity=".36"/><circle cx="1392" cy="188" r="4" opacity=".34"/>
+    <circle cx="1020" cy="704" r="9" opacity=".42"/><circle cx="1088" cy="652" r="4" opacity=".34"/><circle cx="966" cy="764" r="3.2" opacity=".32"/>
+    <circle cx="1460" cy="878" r="6" opacity=".4"/><circle cx="1518" cy="820" r="3" opacity=".34"/><circle cx="1352" cy="928" r="3.6" opacity=".32"/>
+    <circle cx="640" cy="864" r="5" opacity=".34"/><circle cx="700" cy="922" r="2.6" opacity=".3"/><circle cx="590" cy="802" r="2.2" opacity=".28"/>
+    <circle cx="120" cy="680" r="4" opacity=".34"/><circle cx="180" cy="760" r="2.4" opacity=".3"/>
+  </g>
+  <!-- 少量短弧线，像搅拌留下的纹路 -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" opacity=".45">
+    <path d="M700 292 C760 320 820 354 872 382" stroke-width="2.4"/><path d="M1010 452 C1080 484 1160 496 1238 486" stroke-width="2.2"/>
+    <path d="M340 586 C420 598 500 628 574 670" stroke-width="2.2"/><path d="M840 820 C916 840 980 838 1046 802" stroke-width="2"/>
+  </g>
+</svg>

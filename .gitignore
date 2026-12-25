@@ -1,0 +1,35 @@
+# 依赖与构建产物
+node_modules/
+dist/
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# 本地环境与密钥（示例模板文件除外）
+.env
+.env.*
+!.env.development
+!.env.production
+!.env.staging
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# 运行时目录
+logs/
+uploadPath/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+*.tmp
+
+# Python 缓存
+__pycache__/
+*.py[cod]

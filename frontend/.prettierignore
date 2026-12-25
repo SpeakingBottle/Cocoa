@@ -1,0 +1,11 @@
+# 构建产物与第三方依赖
+dist/
+node_modules/
+html/
+
+# 构建期生成，不手改
+auto-imports.d.ts
+src/types/**/*.d.ts
+
+# 锁文件
+package-lock.json

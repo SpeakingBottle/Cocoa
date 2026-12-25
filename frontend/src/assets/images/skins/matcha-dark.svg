@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="抹茶暗色背景">
+  <defs>
+    <linearGradient id="md-bg" x1="0" y1="0" x2="1600" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0D1D16"/><stop offset=".5" stop-color="#10261D"/><stop offset="1" stop-color="#183427"/></linearGradient>
+    <radialGradient id="md-glow" cx=".86" cy=".14" r=".56"><stop offset="0" stop-color="#7FA37A" stop-opacity=".22"/><stop offset=".55" stop-color="#5C8C68" stop-opacity=".07"/><stop offset="1" stop-color="#5C8C68" stop-opacity="0"/></radialGradient>
+    <radialGradient id="md-glow2" cx=".12" cy=".1" r=".5"><stop offset="0" stop-color="#A8D6A4" stop-opacity=".09"/><stop offset="1" stop-color="#A8D6A4" stop-opacity="0"/></radialGradient>
+    <pattern id="md-contour" width="160" height="64" patternUnits="userSpaceOnUse"><path d="M0 42 C28 18 52 18 80 42 C108 66 132 66 160 42 M0 58 C28 34 52 34 80 58 C108 82 132 82 160 58" fill="none" stroke="#9BC9A2" stroke-width="1.1" opacity=".11"/></pattern>
+    <pattern id="md-dots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#BFE3B8" opacity=".12"/><circle cx="21" cy="21" r=".7" fill="#000000" opacity=".24"/></pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#md-bg)"/>
+  <rect width="1600" height="1000" fill="url(#md-glow)"/>
+  <rect width="1600" height="1000" fill="url(#md-glow2)"/>
+  <rect x="0" y="0" width="1600" height="610" fill="url(#md-contour)" opacity=".7"/>
+  <rect width="1600" height="1000" fill="url(#md-dots)" opacity=".65"/>
+  <!-- 同母题暗色茶山：墨绿底上的微光茶纹 -->
+  <path d="M0 1000 L0 720 C150 690 270 560 420 548 C560 538 620 660 780 622 C930 588 1010 452 1170 478 C1320 502 1430 635 1600 610 L1600 1000Z" fill="#4F845C" fill-opacity=".17"/>
+  <path d="M0 1000 L0 800 C180 780 300 652 470 672 C620 690 730 792 900 738 C1070 685 1190 586 1330 624 C1450 656 1530 730 1600 722 L1600 1000Z" fill="#3C7552" fill-opacity=".2"/>
+  <path d="M0 1000 L0 880 C180 868 360 786 540 812 C720 838 850 892 1040 838 C1230 784 1400 812 1600 860 L1600 1000Z" fill="#2F6748" fill-opacity=".24"/>
+  <g fill="none" stroke="#A8D6A4" stroke-linecap="round" stroke-opacity=".17">
+    <path d="M0 800 C180 780 300 652 470 672 C620 690 730 792 900 738 C1070 685 1190 586 1330 624 C1450 656 1530 730 1600 722" stroke-width="2.2"/>
+    <path d="M0 880 C180 868 360 786 540 812 C720 838 850 892 1040 838 C1230 784 1400 812 1600 860" stroke-width="2"/>
+    <path d="M280 736 C320 718 360 708 400 710 M1010 716 C1070 694 1120 670 1170 668 M1260 760 C1320 764 1370 780 1420 790" stroke-width="1.6" stroke-opacity=".55"/>
+  </g>
+  <g transform="translate(1290 215)" fill="#7FA37A" fill-opacity=".06" stroke="#C6E6BF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-8 24 C-110 30 -196 -26 -208 -150 C-94 -156 -14 -80 -8 24Z" stroke-width="3.2" stroke-opacity=".26"/>
+    <path d="M12 6 C48 -96 142 -140 236 -112 C226 -6 138 58 12 6Z" fill="#A8D6A4" fill-opacity=".06" stroke-width="3.2" stroke-opacity=".25"/>
+    <g fill="none" stroke-width="1.8" stroke-opacity=".22">
+      <path d="M-8 24 C-64 -28 -128 -82 -190 -132"/><path d="M-48 -14 C-82 -50 -106 -68 -142 -86"/><path d="M-78 -40 C-104 -90 -120 -108 -140 -128"/><path d="M14 4 C68 -28 134 -62 214 -104"/><path d="M56 -16 C70 -52 88 -78 114 -98"/><path d="M106 -42 C128 -78 158 -98 184 -106"/>
+    </g>
+    <path d="M-4 36 C-10 72 -30 102 -54 124" fill="none" stroke-width="3.2" stroke-opacity=".22"/>
+  </g>
+  <g fill="#BFE3B8" opacity=".24"><circle cx="260" cy="230" r="4.2"/><circle cx="310" cy="186" r="2.4"/><circle cx="205" cy="164" r="3"/><circle cx="1050" cy="820" r="2.6"/><circle cx="1080" cy="852" r="1.6"/></g>
+</svg>

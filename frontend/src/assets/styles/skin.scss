@@ -1,0 +1,326 @@
+/**
+ * 慕斯风味皮肤（仅 html[data-skin] 且非 default 时生效）。
+ *
+ * 皮肤 = 主色（由 handleThemeStyle 计算）+ 整页亮/暗艺术图 + 深色毛玻璃侧栏 + 浮起卡片。
+ * 默认原味皮肤不命中任何规则，完整保留 Element Plus 与若依原生外观。
+ * 亮暗背景来自 config/skins.ts 注入的 --ms-skin-background / -dark，本文件只决定何时使用。
+ */
+html[data-skin]:not([data-skin='default']) {
+  --ms-skin-page-art: var(--ms-skin-background);
+  --ms-skin-mobile-art: var(--ms-skin-mobile-background);
+  --ms-skin-sidebar-surface: var(--ms-skin-sidebar-overlay-light);
+  --ms-skin-card-shadow: 0 1px 2px rgba(16, 40, 80, 0.05), 0 10px 24px rgba(16, 40, 80, 0.08);
+  --ms-skin-card-shadow-hover: 0 2px 4px rgba(16, 40, 80, 0.07), 0 16px 36px rgba(16, 40, 80, 0.14);
+  --ms-skin-menu-text: rgba(255, 255, 255, 0.84);
+  --ms-skin-menu-strong: #ffffff;
+  --ms-skin-menu-shadow: 0 1px 3px rgba(0, 0, 0, 0.48);
+  --ms-skin-menu-hover: color-mix(in srgb, var(--el-color-primary) 26%, transparent);
+  --ms-skin-menu-active-pill: color-mix(in srgb, var(--el-color-primary) 60%, transparent);
+  --ms-skin-menu-parent-active: color-mix(in srgb, var(--el-color-primary) 42%, #ffffff);
+  --ms-skin-menu-parent-bg: color-mix(in srgb, var(--el-color-primary) 22%, transparent);
+  --ms-skin-menu-nest: rgba(0, 0, 0, 0.16);
+  --ms-skin-menu-nest-hover: rgba(255, 255, 255, 0.1);
+  --ms-skin-hairline: rgba(255, 255, 255, 0.1);
+  --ms-skin-copyright: rgba(255, 255, 255, 0.68);
+
+  #app .app-wrapper {
+    position: relative;
+    isolation: isolate;
+    background-color: #eef4fb;
+  }
+
+  /* 整页背景放在固定伪元素，位于内容之下；矢量纹理保持清晰，不做二次模糊。 */
+  #app .app-wrapper::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--ms-skin-page-art);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    pointer-events: none;
+  }
+
+  /* 侧栏：深色毛玻璃，透出背景色相再由 backdrop-filter 磨成雾面。 */
+  #app .sidebar-container {
+    background: var(--ms-skin-sidebar-surface) !important;
+    backdrop-filter: blur(26px) saturate(145%);
+    -webkit-backdrop-filter: blur(26px) saturate(145%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset -1px 0 0 var(--ms-skin-hairline),
+      2px 0 18px rgba(0, 0, 0, 0.22);
+  }
+
+  #app .sidebar-container .el-menu,
+  #app .sidebar-container .sidebar-logo-container {
+    background: transparent !important;
+  }
+
+  #app .sidebar-container .el-menu-item,
+  #app .sidebar-container .el-sub-menu__title,
+  #app .sidebar-container .menu-title,
+  #app .sidebar-container .sidebar-title {
+    color: var(--ms-skin-menu-text) !important;
+    text-shadow: var(--ms-skin-menu-shadow) !important;
+  }
+
+  #app .sidebar-container .sidebar-title {
+    color: var(--ms-skin-menu-strong) !important;
+  }
+
+  #app .sidebar-container .el-menu-item.is-active,
+  #app .sidebar-container .el-menu-item.is-active .menu-title {
+    color: #ffffff !important;
+    font-weight: 600;
+  }
+
+  #app .sidebar-container .el-menu-item.is-active::before {
+    background-color: var(--ms-skin-menu-active-pill) !important;
+  }
+
+  #app .sidebar-container .el-menu-item.is-active > .menu-icon-wrap,
+  #app .sidebar-container .el-menu-item.is-active > .menu-title,
+  #app .sidebar-container .el-menu-item.is-active > .el-icon {
+    position: relative;
+    z-index: 2;
+  }
+
+  #app .sidebar-container .el-menu-item:not(.is-active):hover::before,
+  #app .sidebar-container .submenu-title-noDropdown:hover::before,
+  #app .sidebar-container .el-sub-menu__title:hover::before {
+    background-color: var(--ms-skin-menu-hover) !important;
+  }
+
+  #app .sidebar-container .el-sub-menu.is-active > .el-sub-menu__title {
+    color: var(--ms-skin-menu-parent-active) !important;
+    background-color: var(--ms-skin-menu-parent-bg) !important;
+  }
+
+  #app .sidebar-container .el-menu .nest-menu .el-sub-menu > .el-sub-menu__title,
+  #app .sidebar-container .el-menu .el-sub-menu .el-menu-item {
+    background-color: var(--ms-skin-menu-nest) !important;
+
+    &:hover {
+      background-color: var(--ms-skin-menu-nest-hover) !important;
+    }
+  }
+
+  /* 折叠侧栏的子菜单 teleport 到 body，单独用同一套毛玻璃令牌。 */
+  .el-menu--popup {
+    background: var(--ms-skin-sidebar-surface) !important;
+    backdrop-filter: blur(26px) saturate(145%);
+    -webkit-backdrop-filter: blur(26px) saturate(145%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px rgba(20, 40, 80, 0.16);
+  }
+
+  .el-menu--popup .el-menu-item,
+  .el-menu--popup .el-sub-menu__title {
+    color: var(--ms-skin-menu-text) !important;
+    text-shadow: var(--ms-skin-menu-shadow) !important;
+    background-color: transparent !important;
+  }
+
+  .el-menu--popup .el-menu-item:hover,
+  .el-menu--popup .el-sub-menu__title:hover {
+    background-color: var(--ms-skin-menu-hover) !important;
+  }
+
+  .el-menu--popup .el-menu-item.is-active {
+    color: #ffffff !important;
+    background-color: var(--ms-skin-menu-active-pill) !important;
+  }
+
+  /* 顶栏：主色淡纱，让整页背景的色相轻轻透进来。 */
+  #app .navbar {
+    background: rgba(255, 255, 255, 0.84) !important;
+    background: color-mix(in srgb, var(--el-color-primary) 4%, rgba(255, 255, 255, 0.58)) !important;
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--el-color-primary) 16%, transparent);
+  }
+
+  /* 内容区不铺底板，筛选带、表格、卡片各自浮起。 */
+  #app .app-main {
+    background: transparent !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  #app .app-main::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .ms-cell-status .el-tag,
+  .el-empty__description p {
+    color: var(--el-text-color-regular);
+  }
+
+  .el-table th.el-table__cell {
+    background: var(--el-bg-color) !important;
+    background: color-mix(in srgb, var(--el-color-primary) 4%, var(--el-bg-color)) !important;
+  }
+
+  .el-form.ms-filter-form,
+  .ms-admin-skin .app-container .el-form--inline {
+    background-color: var(--el-bg-color);
+    background-color: color-mix(in srgb, var(--el-color-primary) 3%, var(--el-bg-color));
+    border-color: color-mix(in srgb, var(--el-color-primary) 9%, transparent);
+    box-shadow: var(--ms-skin-card-shadow);
+  }
+
+  .ms-list-page .el-table,
+  .ms-admin-skin .app-container .el-table {
+    box-shadow: var(--ms-skin-card-shadow);
+  }
+
+  .ms-page .el-card,
+  .ms-admin-skin .el-card {
+    box-shadow: var(--ms-skin-card-shadow);
+  }
+
+  .ms-page .el-card.is-hover-shadow:hover,
+  .ms-admin-skin .el-card.is-hover-shadow:hover {
+    box-shadow: var(--ms-skin-card-shadow-hover);
+  }
+
+  /* 左树右表管理页：左树使用不透明卡片，避免文字直接压在艺术图上。 */
+  .tree-sidebar-manage-wrap {
+    gap: 12px;
+
+    .tree-sidebar-content {
+      background: transparent;
+    }
+
+    .tree-sidebar {
+      background: var(--el-bg-color);
+      border: 1px solid var(--el-border-color-lighter);
+      border-radius: var(--ms-radius-md);
+      box-shadow: var(--ms-skin-card-shadow);
+
+      .tree-header {
+        background: color-mix(in srgb, var(--el-color-primary) 4%, var(--el-bg-color));
+      }
+
+      .collapse-button-container {
+        background: var(--el-bg-color);
+      }
+    }
+  }
+
+  #app .sidebar-container .copyright {
+    color: var(--ms-skin-copyright) !important;
+    border-top-color: var(--ms-skin-hairline) !important;
+  }
+}
+
+/* 亮色档：主色文字压在主色浅底上略加深，达到可读对比度。 */
+html[data-skin]:not([data-skin='default']):not(.dark) .el-tag--primary:not(.el-tag--dark) {
+  --el-tag-text-color: var(--el-color-primary-dark-1);
+}
+
+html[data-skin]:not([data-skin='default']):not(.dark) .el-button--primary.is-plain {
+  --el-button-text-color: var(--el-color-primary-dark-1);
+  --el-button-hover-text-color: var(--el-color-white);
+}
+
+/* 暗色档：换用同名皮肤的暗色艺术图与更实的深玻璃。 */
+html.dark[data-skin]:not([data-skin='default']) {
+  --ms-skin-page-art: var(--ms-skin-background-dark);
+  --ms-skin-mobile-art: var(--ms-skin-mobile-background-dark);
+  --ms-skin-sidebar-surface: var(--ms-skin-sidebar-overlay-dark);
+  --ms-skin-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.32), 0 14px 30px rgba(0, 0, 0, 0.42);
+  --ms-skin-card-shadow-hover: 0 2px 5px rgba(0, 0, 0, 0.4), 0 20px 42px rgba(0, 0, 0, 0.55);
+
+  #app .navbar {
+    background: rgba(16, 19, 25, 0.64) !important;
+    box-shadow: inset 0 -1px 0 var(--ms-skin-hairline);
+  }
+
+  #app .topbar-menu .el-menu-item.is-active,
+  #app .topbar-menu .el-sub-menu.is-active > .el-sub-menu__title {
+    color: var(--el-color-primary) !important;
+  }
+
+  .el-table th.el-table__cell {
+    background: color-mix(in srgb, var(--el-color-primary) 7%, var(--el-bg-color)) !important;
+  }
+
+  .el-form.ms-filter-form,
+  .ms-admin-skin .app-container .el-form--inline {
+    background-color: color-mix(in srgb, var(--el-color-primary) 6%, var(--el-bg-color));
+    border-color: color-mix(in srgb, var(--el-color-primary) 14%, transparent);
+  }
+
+  /* 暗色文本主色已提亮；白字填充件改用深调 --ms-color-primary-fill 保证对比度。 */
+  .el-button--primary:not(.is-plain) {
+    --el-button-bg-color: var(--ms-color-primary-fill);
+    --el-button-border-color: var(--ms-color-primary-fill);
+  }
+
+  .el-button--primary {
+    --el-button-hover-bg-color: var(--ms-color-primary-fill-hover);
+    --el-button-hover-border-color: var(--ms-color-primary-fill-hover);
+    --el-button-active-bg-color: var(--ms-color-primary-fill-active);
+    --el-button-active-border-color: var(--ms-color-primary-fill-active);
+  }
+
+  .el-button--primary.is-plain:not(.is-disabled) {
+    color: var(--el-color-primary);
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+
+  .el-pagination.is-background .el-pager li.is-active,
+  .el-pagination.is-background .el-pager li.is-active:hover {
+    background-color: var(--ms-color-primary-fill) !important;
+  }
+
+  .el-checkbox__input.is-checked:not(.is-disabled) .el-checkbox__inner,
+  .el-checkbox__input.is-indeterminate:not(.is-disabled) .el-checkbox__inner,
+  .el-radio__input.is-checked:not(.is-disabled) .el-radio__inner {
+    background-color: var(--ms-color-primary-fill) !important;
+    border-color: var(--ms-color-primary-fill) !important;
+  }
+
+  .el-switch.is-checked .el-switch__core {
+    background-color: var(--ms-color-primary-fill) !important;
+    border-color: var(--ms-color-primary-fill) !important;
+  }
+
+  .el-radio-button__original-radio:checked + .el-radio-button__inner {
+    background-color: var(--ms-color-primary-fill) !important;
+    border-color: var(--ms-color-primary-fill) !important;
+    box-shadow: -1px 0 0 0 var(--ms-color-primary-fill) !important;
+  }
+
+  .el-date-table td.current:not(.disabled) .el-date-table-cell__text {
+    background-color: var(--ms-color-primary-fill) !important;
+  }
+
+  .el-tag--primary.el-tag--dark {
+    background-color: var(--ms-color-primary-fill) !important;
+    border-color: var(--ms-color-primary-fill) !important;
+  }
+
+  .el-step__head.is-process .el-step__icon {
+    background-color: var(--ms-color-primary-fill) !important;
+    border-color: var(--ms-color-primary-fill) !important;
+  }
+}
+
+/* 窄窗口：不加载大幅艺术图，降级为同色渐变与不透明顶栏，保证表格可读。 */
+@media (max-width: 640px) {
+  html[data-skin]:not([data-skin='default']) #app .app-wrapper::before {
+    display: none;
+  }
+
+  html[data-skin]:not([data-skin='default']) #app .app-wrapper {
+    background-image: var(--ms-skin-mobile-art);
+  }
+
+  html[data-skin]:not([data-skin='default']) #app .navbar,
+  html.dark[data-skin]:not([data-skin='default']) #app .navbar {
+    background: var(--el-bg-color) !important;
+  }
+}

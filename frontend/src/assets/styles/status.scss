@@ -1,0 +1,46 @@
+/**
+ * 状态标签的通用记号：只作用于显式标记为 .ms-cell-status 的单元格或容器，
+ * 不改写全局 el-tag，避免普通标签被误当作流转状态。
+ * 颜色只来自 Element 语义变量；亮色档适度压深文字，暗色档保持原色。
+ */
+.ms-cell-status .el-tag {
+  height: 22px;
+  padding: 0 8px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  font-weight: var(--ms-weight-medium);
+}
+
+/* info：虚线空心，表达未启动或中性状态。 */
+.ms-cell-status .el-tag.el-tag--info {
+  background-color: transparent;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--el-color-info) 55%, transparent);
+}
+
+/* success：实边加重，表达已完成等终态。 */
+.ms-cell-status .el-tag.el-tag--success {
+  font-weight: var(--ms-weight-semibold);
+  border-color: color-mix(in srgb, var(--el-color-success) 55%, transparent);
+}
+
+html:not(.dark) .ms-cell-status .el-tag.el-tag--primary {
+  color: color-mix(in srgb, var(--el-color-primary) 60%, #000000);
+}
+
+html:not(.dark) .ms-cell-status .el-tag.el-tag--success {
+  color: color-mix(in srgb, var(--el-color-success) 60%, #000000);
+}
+
+html:not(.dark) .ms-cell-status .el-tag.el-tag--warning {
+  color: color-mix(in srgb, var(--el-color-warning) 60%, #000000);
+}
+
+html:not(.dark) .ms-cell-status .el-tag.el-tag--danger {
+  color: color-mix(in srgb, var(--el-color-danger) 60%, #000000);
+}
+
+html:not(.dark) .ms-cell-status .el-tag.el-tag--info {
+  color: color-mix(in srgb, var(--el-color-info) 60%, #000000);
+}
