@@ -5,12 +5,12 @@
 
 ## ① 项目理解
 
-- **定位**：慕斯是 Cocoa 在后台管理方向的**领域项目模板**。它自身就是可运行、可迭代的默认后台，也是派生新后台项目的起点；从模板新建项目使用 `.agents/skills/project-init` 的两阶段脚本（`init_project.py` 换品牌与路径，`finalize_project.py` 按项目定位生成专属文档、界面文案与设计待办并清理模板入口）完成初始化，慕斯模板自身不在源仓库运行初始化。
+- **定位**：慕斯是 Cocoa 在后台管理方向的**领域项目模板**。它自身就是可运行、可迭代的默认后台，也是派生新后台项目的起点；从模板新建项目使用 `.agents/skills/project-init` 的两阶段脚本（`init_project.py` 换品牌与路径，`finalize_project.py` 按项目定位生成专属文档、用户更新说明与设计待办，清理模板入口、示例模块与操作指南而保留首页）完成初始化，慕斯模板自身不在源仓库运行初始化。
 - **技术栈**：Spring Boot 4.0.8 / Java 17 / MyBatis / Redis / MySQL 8；Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia。顶层 `backend/` 是 Maven 多模块根，`frontend/` 是 Vue 工程；`backend/ruoyi-admin` 等 Maven 子模块名沿用上游，不因顶层目录改名再改内部构件名。
-- **核心资产**：若依原生用户、角色、菜单、部门、岗位、字典、参数、公告、日志与监控；独立示例模块 `backend/ruoyi-demo` / `frontend/src/views/demo/ticket` 演示工单 `demo_ticket` 的提交、受理、驳回、完成、取消与时间线；原创五皮肤、明暗、加载、空态与登录视觉。
-- **默认角色**：`admin` 全部权限；`demo_requester` 仅本人申请可新建/查看/编辑待受理/取消；`demo_handler` 可看待受理池并受理、完成本人受理单；`demo_manager` 可看全部并驳回待受理单。`admin` 可代办动作但编辑仍只限申请人本人，详见 `doc/system-design/04-permission-matrix.csv`。
-- **版本与模板**：产品版本 `0.1.0` 的四处来源是 `backend/pom.xml`、`frontend/package.json`、`frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`；模板状态由 `.template-version`、`.template-manifest.json` 与 `project-init` 标识。`main` 是 Cocoa 主分支，`mousse` 为无共同历史的独立分支，不合并、不重写 `main`。
-- **边界**：产品范围为桌面 Web 后台与响应式窄窗口、通用系统管理与示例工单；不提供离线升级、回滚账本、备份调度或组织初始化脚本。仓库只保留通用配置占位值，不含真实凭证、私有地址或客户资料。
+- **核心资产**：若依原生用户、角色、菜单、部门、岗位、字典、参数、公告、日志与监控；独立示例模块 `backend/ruoyi-demo` / `frontend/src/views/demo/ticket` 演示工单 `demo_ticket` 的提交、受理、驳回、完成、取消与时间线；原创五皮肤、明暗、一笔波纹加载、空态、居中单卡登录、首页可配置快捷入口与顶栏操作指南。
+- **默认角色**：`admin` 全部权限；`demo_requester` 仅本人申请可新建/查看/编辑待受理/取消；`demo_handler` 可看待受理池并受理、完成本人受理单；`demo_manager` 可看全部并驳回待受理单。`admin` 可代办动作但编辑仍只限申请人本人，详见 `doc/system-design/04-permission-matrix.csv`。内置管理员登录账号为 `mousse`（昵称「慕斯管理员」），角色键仍为 `admin`。
+- **版本与模板**：产品版本 `0.1.0` 的四处来源是 `backend/pom.xml`、`frontend/package.json`、`frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`；模板状态由 `.template-version`、`.template-manifest.json` 与 `project-init` 标识。`main` 是 Cocoa 主分支，`admin-penal` 为无共同历史的独立分支，不合并、不重写 `main`。
+- **边界**：产品范围为桌面 Web 后台与响应式窄窗口、通用系统管理、首页、操作指南与示例工单；不提供离线升级、回滚账本、备份调度或组织初始化脚本。仓库只保留通用配置占位值，不含真实凭证、私有地址或客户资料。
 
 ## ② 文档体系
 
@@ -53,7 +53,7 @@
 
 ### 2. 版本准备
 
-- 从默认分支拉 `feature/vX.Y.Z` 或 `fix/vX.Y.Z`；慕斯模板自身当前在 `mousse` 分支迭代，派生新项目完成初始化后按该项目的默认分支规则执行。
+- 从默认分支拉 `feature/vX.Y.Z` 或 `fix/vX.Y.Z`；慕斯模板自身当前在 `admin-penal` 分支迭代，派生新项目完成初始化后按该项目的默认分支规则执行。
 - 同步版本号单一来源并明确交付面；发布前 `CHANGELOG.md` 定稿，发布后归档再开下一版本。
 
 ### 3. 开发实现

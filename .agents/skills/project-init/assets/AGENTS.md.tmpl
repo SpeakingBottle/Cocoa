@@ -5,19 +5,19 @@
 
 ## ① 项目理解
 
-- **定位**：{{ZH_NAME}}（{{EN_NAME}}）是{{SUMMARY}}。当前处于初始化阶段：通用后台基座与示例工单可运行，正式业务模块尚未开工；新需求先按 `system-design` 技能产出并确认设计，再另立 Task 实现。
+- **定位**：{{ZH_NAME}}（{{EN_NAME}}）是{{SUMMARY}}。当前处于初始化阶段：通用后台基座已可运行，示例模块与操作指南已在初始化收尾时清理，首页保留欢迎块与快捷入口，正式业务模块尚未开工；新需求先按 `system-design` 技能产出并确认设计，再另立 Task 实现。
 - **技术栈**：Spring Boot 4.0.8 / Java 17 / MyBatis / Redis / MySQL 8；Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia。顶层 `backend/` 是 Maven 多模块根，`frontend/` 是 Vue 工程；`backend/ruoyi-admin` 等 Maven 子模块名沿用上游，不因品牌改名再改内部构件名。
-- **核心资产**：若依原生用户、角色、菜单、部门、岗位、字典、参数、公告、日志与监控；独立示例模块 `backend/ruoyi-demo` / `frontend/src/views/demo/ticket` 演示工单 `demo_ticket` 的提交、受理、驳回、完成、取消与时间线；五皮肤、明暗、加载、空态与登录视觉当前沿用初始化基座美术，属于待替换的占位品牌资产。
-- **默认角色**：`admin` 全部权限；`demo_requester` 仅本人申请可新建/查看/编辑待受理/取消；`demo_handler` 可看待受理池并受理、完成本人受理单；`demo_manager` 可看全部并驳回待受理单。`admin` 可代办动作但编辑仍只限申请人本人。示例权限参考矩阵在 `doc/examples/demo-ticket/04-permission-matrix.csv`，正式权限以项目自己的 `doc/system-design/04-permission-matrix.csv` 为准。
+- **核心资产**：若依原生用户、角色、菜单、部门、岗位、字典、参数、公告、日志与监控；统一管理页报头与筛选带、五皮肤、明暗、加载、空态与居中单卡登录视觉当前沿用基座美术，属于待替换的占位品牌资产。`doc/examples/demo-ticket/` 仅保留已移除示例工单的历史设计参考。
+- **默认角色与账号**：`admin` 角色为超级管理员，拥有全部权限；`common` 为初始化后的普通角色，按菜单授权访问。内置管理员登录账号为 `{{SLUG}}`（昵称按中文名替换），首次登录后须修改初始口令；业务角色与账号由团队在「角色管理」「用户管理」中创建，不写入版本 SQL。正式权限以项目自己的 `doc/system-design/04-permission-matrix.csv` 为准。
 - **版本**：产品版本 `{{VERSION}}` 的四处来源是 `backend/pom.xml`、`frontend/package.json`、`frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`。CHANGELOG 的 `[未发布]` 保留本项目初始化来源说明，之后从本项目的版本开始记录。
-- **边界**：当前交付面为桌面 Web 后台与响应式窄窗口、通用系统管理、示例工单与工程治理；品牌视觉、正式业务设计与上线环境由团队按 README「初始化待办」补齐。仓库只保留配置占位值，不含真实凭证、私有地址或用户资料。
+- **边界**：当前交付面为桌面 Web 后台与响应式窄窗口、通用系统管理、项目首页与工程治理；操作指南与示例模块已随初始化清理，品牌视觉、正式业务设计与上线环境由团队按 README「初始化待办」补齐。仓库只保留配置占位值，不含真实凭证、私有地址或用户资料。
 
 ## ② 文档体系
 
 | 文档 | 用途 |
 |---|---|
 | `doc/system-design/` | **当前项目系统设计真源**：数据字典、页面设计、业务流程、权限矩阵；初始化阶段为待办骨架，改代码同步改对应处 |
-| `doc/examples/demo-ticket/` | 基座附带的示例工单参考设计；仅作分层与权限示范，不是{{ZH_NAME}}的正式需求 |
+| `doc/examples/demo-ticket/` | 已移除示例工单的历史设计归档；仅作分层与权限示范，不是{{ZH_NAME}}的正式需求 |
 | `doc/system-develop/` | **系统开发文档**：机制深潜、测试策略、技术债、回归清单、本地重建、部署、上线检查；按需定位小节再读，不整读大文件 |
 | `doc/history-version/` | **历史版本归档**：本项目已验收归档版本的实现指南与测试报告；归档不改写，新项目初始化后从空骨架开始 |
 | `doc/v{{VERSION}}-implementation-guide.md` / `doc/v{{VERSION}}-test-report.md` | **进行中版本**的实现指南与测试报告，位于 `doc/` 根；版本收尾时移入 `doc/history-version/` 对应子目录 |
@@ -62,7 +62,7 @@
 - 按 Task 顺序编码；不提前做后续 Task，不跳过验证。开发期只跑受影响范围，改公共契约时纳入直接使用方，不做无关全量探测。
 - 修 bug 先补能复现的回归断言并确认红灯→绿灯；改状态机/Service 同步增改单测；改 `.vue` 跑 `node e2e/vue_sfc_check.cjs`；改 SQL/权限/版本同步相应静态契约。
 - 改后端且服务正在运行需重新打包并只重启本次实例；改品牌或皮肤先看 `frontend/src/config/skins.ts`、`--ms-` 令牌与 README「初始化待办」，原创资产替换后同步 `doc/system-design/02-page-design.md` 与测试报告。
-- 新增能力放独立模块 `backend/ruoyi-<模块>` 与 `com.ruoyi.<模块>`，不塞回原生 `ruoyi-system` / `ruoyi-admin`；示例模块是参考实现，不是唯一可写位置。移除或改造示例模块须另立 Task 并同步全部引用。
+- 新增能力放独立模块 `backend/ruoyi-<模块>` 与 `com.ruoyi.<模块>`，不塞回原生 `ruoyi-system` / `ruoyi-admin`；`doc/examples/demo-ticket/` 的历史分层可作参考，不是唯一写法。移除或改造示例模块须另立 Task 并同步全部引用。
 
 ### 4. 人工复核（硬性门禁）
 

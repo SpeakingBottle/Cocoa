@@ -14,7 +14,11 @@ EXPECTED = {"list", "query", "add", "edit", "cancel", "accept", "reject", "compl
 
 def main() -> int:
     errors: list[str] = []
-    controller = CONTROLLER.read_text(encoding="utf-8-sig") if CONTROLLER.exists() else ""
+    if not CONTROLLER.exists():
+        # 初始化收尾会清理示例模块；新项目的新业务权限由项目自己的权限矩阵与静态契约守护。
+        print("[permission] 当前项目未包含示例模块，跳过示例权限四方对账")
+        return 0
+    controller = CONTROLLER.read_text(encoding="utf-8-sig")
     backend_perms = set(re.findall(r"@PreAuthorize\(\"@ss\.hasPermi\('demo:ticket:([a-z]+)'\)\"\)", controller))
     if backend_perms != EXPECTED:
         errors.append(f"Controller @PreAuthorize 集合不符：{sorted(backend_perms)}")

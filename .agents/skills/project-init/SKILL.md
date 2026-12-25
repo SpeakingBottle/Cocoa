@@ -8,15 +8,15 @@ description: "Use when creating a new project from the Mousse admin template —
 慕斯是可直接运行的后台管理领域模板。派生新项目时，本技能用两个受版本控制的脚本完成初始化：
 
 1. `init_project.py`：机械、可复核地更换品牌、版权、年份、路径并重置 CHANGELOG；写入一次性收尾状态。
-2. `finalize_project.py`：按访谈得到的项目定位生成项目专属说明、界面品牌初稿与设计待办；归档示例参考；移除一切模板入口与模板专用 CI；写入前做完整残留预检。
+2. `finalize_project.py`：按访谈得到的项目定位生成项目专属说明、用户更新说明与设计待办；清理示例模块（前后端、SQL、本地场景与类型出口）、操作指南（独立页、顶栏入口与路由）与一切模板入口/模板专用 CI；首页保留并随品牌改名；写入前做完整残留预检。
 
 两个脚本都支持预检，只有 `--apply` 才写入。模板自身继续以慕斯迭代，不在自身运行本技能。
 
 ## 边界
 
 - **做**：访谈项目身份与保留范围；替换默认品牌和用户可见文案；生成 README/AGENTS/CONTRIBUTING/用户更新说明/Issue 与 PR 模板/实现与测试骨架；归档示例设计、建立正式设计待办；验证并清理模板入口。
-- **不做**：改技术栈、生成真实业务需求与数据字典内容、重写业务模块、修改若依原生包名或模板自身；不伪造原创品牌美术。
-- **不替用户决定**：新项目名称、定位、版权人、是否保留示例工单都必须问；不编造需求、测试结果或用户确认。
+- **不做**：改技术栈、生成真实业务需求与数据字典内容、重写业务模块、修改若依原生包名或模板自身；不伪造原创品牌美术。示例模块固定清理，不提供保留选项。
+- **不替用户决定**：新项目名称、定位、版权人；不编造需求、测试结果或用户确认。
 
 ## 阶段 0：探测
 
@@ -35,18 +35,18 @@ description: "Use when creating a new project from the Mousse admin template —
 
 - 中文名、英文显示名（帕斯卡英文标识，如 `Apricot`）、小写 slug（如 `apricot`，用于包名、容器名、库名、Redis 键前缀）。
 - 版权年份与版权人。模板作者 `SpeakingBottle` 不应原样保留为新项目版权人。
-- **一句话定位**（`--summary`，2–160 字）：面向谁、解决什么、是什么形态的后台，例如“面向社区运营团队的活动筹备与协作后台”。它会进入 README、AGENTS ①、首页欢迎语、package 描述与用户更新说明。
+- **一句话定位**（`--summary`，2–160 字）：面向谁、解决什么、是什么形态的后台，例如“面向社区运营团队的活动筹备与协作后台”。它会进入 README、AGENTS ①、releaseNotes、package 描述与初始化文档。
 - **登录品牌语**（`--tagline`，可选）：一句面向使用者的短语，例如“让每一次活动，都有清晰的流程与记录”；省略时复用定位。
 - 初始版本日期（`--release-date`，默认当天），用于用户更新说明与测试报告骨架。
 - 项目形态默认沿用若依前后端分离的后台管理 Web 应用；若团队要改变形态，另开设计，不在初始化中改技术栈。
 
 ### 第二批：保留范围与后续资产
 
-- 是否保留示例工单作为团队的业务分层范本？**当前收尾器始终保留并归档其参考设计**：保留时只替换品牌文案，工单业务、角色键 `demo_*`、表名 `demo_ticket*` 与示例菜单保持，原设计移到 `doc/examples/demo-ticket/` 仅作参考。决定移除则须另立 Task 清理前后端、SQL、菜单、测试契约与参考文档，不能只删页面或假装最终化已删除。
+- 示例模块与操作指南固定由收尾器清理：`ruoyi-demo` 前后端、父 POM 登记、示例增量 SQL、`e2e/demo_ticket_lifecycle.py` 本地场景全部移除，原四份设计归档到 `doc/examples/demo-ticket/` 仅作历史参考；操作指南页面、顶栏入口与 `/guide` 路由一并移除。**首页保留**（精简欢迎块与可配置快捷入口），品牌名与标题随初始化自动替换。
 - 新项目是否保留中文单语？模板现有文档为中文；如需英文 README 另行新增，不机械翻译归档。
 - 原创品牌资产的安排：由团队提供 Logo、favicon、风味徽记、皮肤/登录背景、加载与空态素材的时间与责任人；收尾前没有原创素材时如实登记为占位待办。
 
-访谈后复述“新项目是什么、默认品牌换什么、生成哪些文档、示例是否保留、下一步做什么”，请用户确认。
+访谈后复述“新项目是什么、默认品牌换什么、生成哪些文档、示例模块与操作指南清理后交付面是什么、下一步做什么”，请用户确认。
 
 ## 阶段 2：初始化方案
 
@@ -59,7 +59,7 @@ description: "Use when creating a new project from the Mousse admin template —
 | `CHANGELOG.md` | 同上重置，收尾时追加 | 新项目 `[未发布]` 初始条目，保留“基于慕斯模板初始化”的溯源；不继承慕斯自身版本日志 |
 | `.template-version`、`.template-manifest.json` | `init_project.py --apply` 移除，`.init-state.json` 供收尾 | 状态只含项目身份与模板版本，随 `project-init` 目录在收尾时删除 |
 | `README.md`、`AGENTS.md`、`CONTRIBUTING.md` | `finalize_project.py` 生成项目专属初稿 | 填入定位、技术栈、启动命令、治理与人工复核；不是只改品牌名 |
-| 登录品牌语、首页欢迎定位/阶段说明、特性标题、`package.json` description | `finalize_project.py` 改写 | 使用访谈定位与品牌语；首页特性卡保留真实的基础能力描述 |
+| 首页与 `package.json` description | `finalize_project.py` 复核并改写 | 首页保留：欢迎块标题随品牌名替换、快捷入口默认项按当前账号真实可见菜单过滤；`package.json` description 使用访谈定位 |
 | `frontend/src/config/releaseNotes.ts` | `finalize_project.py` 生成初稿 | 只描述初始化阶段已具备的能力，不声称已有原创品牌或正式业务 |
 | `.github/PULL_REQUEST_TEMPLATE.md`、Issue 表单、`config.yml` | 前两者生成项目版，`config.yml` 模板外链删除 | 不再指向模板作者或模板仓库 |
 | `e2e/README.md`、`doc/system-develop/*` | 生成/改写为项目口径 | 移除模板自测、模板源状态与一次性工具入口；保留测试、部署、回归、技术债基线 |
@@ -67,7 +67,8 @@ description: "Use when creating a new project from the Mousse admin template —
 | `doc/system-design/*` | 原四份移入 `doc/examples/demo-ticket/` 并加用途说明；正式目录生成待办骨架 | 两份 CSV 只有表头；README、页面与流程写清要确认的问题，不编造需求 |
 | `frontend/src/assets/logo/*.svg`、`public/favicon.svg`、皮肤/登录背景、加载/空态 SVG | 不由脚本替换 | 机械改名不等于视觉换新；README「初始化待办」、AGENTS、实现指南与技术债登记为占位，待团队原创设计 |
 | `.agents/skills/project-init/`、`.agents/hooks/check_template.py`、`.agents/hooks/README.md` 模板自测节、`.github/workflows/ci.yml` 的模板任务与旧入口检查 | `finalize_project.py --apply` 清理 | 一次性初始化资产不留在新项目；保留的技能、钩子、主体 CI 与文档钩子继续工作 |
-| 示例工单模块及其业务 | 不在收尾中删除 | 由团队决定保留或另立 Task 移除，并同步测试契约与文档 |
+| 示例模块（`backend/ruoyi-demo`、`frontend/src/views/demo`、`api/demo`、`types/api/demo`、父 POM 登记、示例增量 SQL、`e2e/demo_ticket_lifecycle.py`、`e2e/run.py` 本地场景登记） | `finalize_project.py --apply` 清理 | 后端单测与依赖随之移除；`sql_contract.py`、`permission_contract.py` 在无示例模块时只核对基线卫生；`doc/examples/demo-ticket/` 保留历史设计参考 |
+| 操作指南（`frontend/src/views/guide`、顶栏入口、`/guide` 路由）与模板首页 | 指南清理、首页保留 | 派生的新项目按自己的业务另建帮助页面；首页欢迎块与快捷入口继续可用，`utils/shortcut.ts` 保留 |
 
 技术内部命名不要求更换：若依 Maven 子模块名与 `com.ruoyi` 基础包、设计令牌 `--ms-` / 类前缀 `ms-`、替换后的新品牌组件名可继续沿用。它们不是用户可见的默认文案。
 
@@ -97,7 +98,7 @@ description: "Use when creating a new project from the Mousse admin template —
 
 4. 逐项审阅生成结果：README/AGENTS 的定位是否符合项目真实情况，用户更新说明是否只描述已具备能力，正式设计四件套确实还是待办，示例参考目录带说明。需要调整就在生成稿基础上改；不要回头重新运行已删除的初始化脚本。
 
-5. 若用户选择移除示例工单，另立 Task：删 `backend/ruoyi-demo`、父 POM 登记、`frontend/src/views/demo` 与 API/类型、增量 SQL 中示例表/字典/角色/菜单、示例单测与相关契约场景、`doc/examples/demo-ticket` 及 README/AGENTS/技术债/回归清单中的示例引用；原生能力保留。同步把 `sql_contract.py`、`permission_contract.py`、`demo_ticket_lifecycle.py` 改为守护新业务或明确的新基线，不能留空门禁。
+5. 审阅 `deploy/` 与 `frontend/src/router/index.ts`：确认示例模块 SQL 挂载、Dockerfile 示例模块复制、类型出口与 `/guide` 路由已清理；`backend/ruoyi-admin` 等原生模块保持原样，团队业务按 `system-design` 另立 Task。
 
 6. 确认 `.gitignore` 仍只忽略缓存与构建物，`.agents/skills/` 和 `.agents/hooks/` 的规则继续受版本控制；`.init-state.json` 已随技能目录移除。
 
@@ -118,9 +119,9 @@ git diff --check
 
 - [ ] 收尾预检与 `--apply` 均成功；`.template-version`、模板清单、`project-init`、`check_template.py`、模板 Issue 配置与 `.init-state.json` 已移除；CI 四项主体任务仍在且不再引用模板入口。
 - [ ] `LICENSE`、页脚、README、AGENTS ①、CONTRIBUTING、releaseNotes 与 package 描述符合新项目定位与版权；用户文案只描述真实已具备能力。
-- [ ] `doc/system-design/` 为待团队填写的骨架，`doc/examples/demo-ticket/` 明确为参考；实现指南/测试报告明确“待实测/待用户确认”，没有把自动生成写成验收通过。
+- [ ] `doc/system-design/` 为待团队填写的骨架，`doc/examples/demo-ticket/` 明确为已移除示例工单的历史参考；实现指南/测试报告明确“待实测/待用户确认”，没有把自动生成写成验收通过。
 - [ ] README「初始化待办」列明原创品牌资产仍为占位及责任人安排；品牌美术替换前不宣称完成视觉设计。
-- [ ] 保留示例工单时，后端单测与打包、前端 lint/typecheck/build、`e2e/run.py static` 5 项、Python 静态契约与文档钩子通过；真库/浏览器/容器按回归清单实测后写入报告。移除示例另开 Task 后重新验证。
+- [ ] 后端单测与打包、前端 lint/typecheck/build、`e2e/run.py static` 5 项、Python 静态契约与文档钩子通过；真库/浏览器/容器按回归清单实测后写入报告。示例模块与操作指南已清理、首页保留并在新品牌下可渲染。
 - [ ] `git status` 只有预期改动，没有 `.env`、私钥、本机临时脚本或模板缓存；提交前由维护者审阅生成文案。
 
 ## 阶段 5：交接

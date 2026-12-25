@@ -1,18 +1,18 @@
 # 贡献指南
 
-{{ZH_NAME}}（{{EN_NAME}}）是{{SUMMARY}}。欢迎围绕已确认的需求贡献代码、测试、文档与设计；当前处于初始化阶段，新增能力先对齐项目定位与设计真源，不把示例工单当作正式业务范围。
+{{ZH_NAME}}（{{EN_NAME}}）是{{SUMMARY}}。欢迎围绕已确认的需求贡献代码、测试、文档与设计；当前处于初始化阶段：示例模块与操作指南已清理，首页与通用后台基座保留；新增能力先对齐项目定位与设计真源。
 
 ## 开始之前
 
 1. 阅读 `AGENTS.md`：项目理解、文档体系、交互协议、七步开发工作流与红线都在其中。
-2. 新需求先使用 `.agents/skills/system-design/SKILL.md` 产出并确认 `doc/system-design/` 四件套与实现指南；示例参考在 `doc/examples/demo-ticket/`，不能直接当作{{ZH_NAME}}的需求。
+2. 新需求先使用 `.agents/skills/system-design/SKILL.md` 产出并确认 `doc/system-design/` 四件套与实现指南；历史示例归档在 `doc/examples/demo-ticket/`，不能直接当作{{ZH_NAME}}的需求。
 3. 本地环境、启动与排障见 `README.md` 与 `.agents/skills/local-dev-runbook/SKILL.md`；真实口令、测试账号口令只放本机环境或未入库配置。
 
 ## 开发与复核
 
 - 按已确认的 Task 顺序小步实现；每个 Task 跑受影响测试与静态契约，再交用户进行**人工复核**。未获明确确认前不冻结、不归档、不发布。
 - 修 bug 先补能复现的回归断言并确认红灯，再修复见绿灯；改状态机/Service 同步增改单测，改 `.vue` 跑 SFC 点检，改 SQL/权限/版本同步相应契约。
-- 新业务放独立模块 `backend/ruoyi-<模块>` 与 `frontend/src/views/<模块>`，不把业务类塞回 `ruoyi-system` 或 `ruoyi-admin`；状态机、CAS、数据范围与日志事务的范本见示例工单。
+- 新业务放独立模块 `backend/ruoyi-<模块>` 与 `frontend/src/views/<模块>`，不把业务类塞回 `ruoyi-system` 或 `ruoyi-admin`；状态机、CAS、数据范围与日志事务的分层可参考 `doc/examples/demo-ticket/` 的历史设计。
 - 改表结构同步数据字典、幂等 SQL、部署挂载与静态契约；改权限同步 Controller 注解、菜单 SQL、权限矩阵与前端引用；改产品版本同步四处来源与 `releaseNotes.ts`。
 - 界面改动遵循 `--ms-` / `ms-` 设计系统，检查明暗、皮肤、空态/错误态、窄窗口、键盘可达与减少动效；原创品牌资产的替换按 `README.md`「初始化待办」逐项完成并更新设计文档。
 

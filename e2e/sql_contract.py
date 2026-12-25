@@ -18,9 +18,27 @@ EXPECTED_MENU_IDS = set(range(2000, 2009))
 def main() -> int:
     errors: list[str] = []
     scripts = sorted(p for p in SQL_DIR.glob("*.sql") if p.name not in {"ry_20260417.sql", "quartz.sql"})
-    if len(scripts) != 1:
+    demo_scripts = [p for p in scripts if "demo_ticket" in p.read_text(encoding="utf-8-sig")]
+    if not demo_scripts:
+        # 初始化收尾后的项目已清理示例模块：此处只核对基线卫生，新业务 SQL 由项目自己的契约守护。
+        base = (SQL_DIR / "ry_20260417.sql").read_text(encoding="utf-8-sig")
+        if "系统工具" in base or "gen_table" in base:
+            errors.append("基线 SQL 仍含已下线的系统工具或代码生成表")
+        for key in ("sys.index.skinName", "sys.index.sideTheme"):
+            if key in base:
+                errors.append(f"基线 SQL 仍含未使用的残留参数 {key}")
+        for token in ("若依科技", "ry@qq.com", "ry@163.com", "'admin', sysdate()"):
+            if token in base:
+                errors.append(f"基线 SQL 仍含若依内置数据残留：{token}")
+        for item in errors:
+            print(f"[sql] {item}", file=sys.stderr)
+        if not errors:
+            print("[sql] 当前项目已清理示例模块，基线 SQL 卫生检查通过")
+        return 1 if errors else 0
+    if len(demo_scripts) != 1 or len(scripts) != 1:
         errors.append(f"应恰有一份示例增量 SQL，实际：{[p.name for p in scripts]}")
     if not errors:
+        scripts = demo_scripts
         sql = scripts[0].read_text(encoding="utf-8-sig")
         code = re.sub(r"/\*.*?\*/|--[^\n]*", "", sql, flags=re.S)  # 去注释后再看真实语句
         if re.search(r"\b(DROP\s+TABLE|TRUNCATE|DELETE\s+FROM)\b", code, re.I):

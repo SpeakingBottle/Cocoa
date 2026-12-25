@@ -208,11 +208,30 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     c.require(all(token not in ci for token in ("template-selftest", "check_template", "project-init", ".template-version", "慕斯", "模板自身")), "CI 仍引用模板专用任务、脚本或状态")
     c.require("repo-gate:" in ci and "backend:" in ci and "frontend:" in ci and "hygiene:" in ci, "收尾后 CI 主体任务缺失")
 
+    # 示例模块与操作指南在收尾时清理；首页保留。
+    for gone in (
+        "backend/ruoyi-demo", "frontend/src/views/demo", "frontend/src/api/demo", "frontend/src/types/api/demo",
+        "frontend/src/views/guide", "backend/sql/apricot_v0.1.0.sql", "e2e/demo_ticket_lifecycle.py",
+    ):
+        c.require(not (work / gone).exists(), f"收尾后仍保留示例模块或操作指南资产：{gone}")
+    c.require("ruoyi-demo" not in text(work / "backend/pom.xml"), "父 POM 仍登记 ruoyi-demo")
+    c.require("demo/ticket" not in text(work / "frontend/src/types/api/index.ts"), "类型出口仍导出示例工单")
+    c.require("ruoyi-demo" not in text(work / "deploy/backend/Dockerfile"), "后端镜像仍复制示例模块")
+    compose_text = text(work / "deploy/docker-compose.yml")
+    c.require("/initdb.d/03-" not in compose_text and "两份脚本" in compose_text, "Compose 仍挂载或描述示例 SQL")
+    run_py = text(work / "e2e/run.py")
+    c.require("demo_ticket_lifecycle" not in run_py and "LOCAL_SUITE = []" in run_py, "e2e 入口仍登记示例场景")
+    router_text = text(work / "frontend/src/router/index.ts")
+    c.require("/guide" not in router_text and "Guide" not in router_text, "路由仍保留操作指南")
+    navbar_text = text(work / "frontend/src/layout/components/Navbar.vue")
+    c.require("操作指南" not in navbar_text and "openGuide" not in navbar_text and "guide-entry" not in navbar_text, "顶栏仍保留操作指南入口")
+    c.require((work / "frontend/src/views/index.vue").is_file(), "首页不应在初始化收尾时被删除")
+
     # 项目专属治理文档与用户说明。
     readme = text(work / "README.md")
     c.require(readme.startswith("# 杏子 · Apricot\n") and "面向社区运营团队的活动筹备与协作后台" in readme, "README 未生成新项目身份与定位")
     c.require("初始化待办" in readme and "原创品牌资产" in readme and "finalize_project.py" not in readme, "README 缺少待办或仍提到已删除的初始化脚本")
-    c.require("apricot_v0.1.0.sql" in readme and "apricot-mysql" in readme and "Copyright (c) 2030 Example Maintainer" in readme, "README 的 SQL/Compose/版权未使用新项目身份")
+    c.require("apricot_v0.1.0.sql" not in readme and "apricot-mysql" in readme and "Copyright (c) 2030 Example Maintainer" in readme, "README 仍提示例 SQL 或 Compose/版权未使用新项目身份")
     agents = text(work / "AGENTS.md")
     c.require(agents.startswith("# AGENTS.md · 杏子（Apricot）\n") and "是面向社区运营团队的活动筹备与协作后台" in agents, "AGENTS.md 未按访谈定位生成")
     c.require("### 4. 人工复核（硬性门禁）" in agents and "用户人工复核已完成并获明确确认" in agents, "AGENTS.md 缺少人工复核门禁或 DoD")
@@ -228,13 +247,14 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     for rel, marker in ((".github/PULL_REQUEST_TEMPLATE.md", "杏子（Apricot）"), (".github/ISSUE_TEMPLATE/bug_report.yml", "杏子可复现的问题"), (".github/ISSUE_TEMPLATE/feature_request.yml", "为杏子提交")):
         c.require(marker in text(work / rel), f"{rel} 未生成项目专属模板")
 
-    # 界面文案：登录品牌语、首页定位与工作台特性标题。
+    # 界面文案：登录为居中单卡且无项目介绍；首页保留欢迎块与快捷入口并随品牌改名。
     login = text(work / "frontend/src/views/login.vue")
-    c.require("让每一次活动，都有清晰的流程与记录" in login and 'aria-label="产品特性"' in login, "登录页品牌语或特性标签未更新")
-    c.require(all(token not in login for token in ("后台管理模板", "模板特性", "轻盈的界面之下")), "登录页仍残留模板说明文案")
+    c.require('class="login-form"' in login and "login-brand" not in login, "登录页未保持居中单卡或无介绍文字")
+    c.require(all(token not in login for token in ("后台管理模板", "模板特性", "轻盈的界面之下", "分层清晰的后台管理模板")), "登录页仍残留模板说明文案")
     index = text(work / "frontend/src/views/index.vue")
-    c.require('class="hero-card__lead">面向社区运营团队的活动筹备与协作后台</p>' in index and "杏子当前处于初始化阶段" in index, "首页欢迎定位或初始化阶段说明未更新")
-    c.require("<h2 id=\"feature-title\">工作台特性</h2>" in index and "模板特性" not in index and "通用后台管理模板" not in index, "首页仍含模板特性或模板自述")
+    c.require("home-welcome" in index and "欢迎使用杏子" in index and "快捷入口配置" in index, "首页欢迎块或快捷入口未随项目保留")
+    c.require(all(token not in index for token in ("慕斯", "模板特性", "后台管理模板")), "首页仍残留模板品牌或模板特性文案")
+    c.require((work / "frontend/src/utils/shortcut.ts").is_file(), "首页保留时快捷入口工具不应被清理")
 
     # 设计骨架与示例参考分离、版本过程文档重置。
     skeleton = text(work / "doc/system-design/01-data-dictionary.csv").splitlines()
@@ -286,7 +306,8 @@ def simulate(root: Path, version: str, c: Checker) -> None:
         c.require((work / "frontend/src/assets/images/login-apricot.svg").exists(), "登录背景未随品牌改名")
         pkg = json.loads(text(work / "frontend/package.json"))
         c.require(pkg.get("name") == "apricot-ui", f"package.json name 未重命名：{pkg.get('name')}")
-        c.require("杏子 v" in text(work / "frontend/src/settings.ts") and "2030 Example Maintainer" in text(work / "frontend/src/settings.ts"), "settings.ts 默认页脚未替换")
+        settings_text = text(work / "frontend/src/settings.ts")
+        c.require("杏子" in settings_text and "系统版本 v" in settings_text and "慕斯" not in settings_text, "settings.ts 的项目名称或系统版本未替换")
         c.require("APRICOT_LOADING_SVG" in text(work / "frontend/src/config/loading.ts"), "加载器常量未替换")
         c.require("Copyright (c) 2030 Example Maintainer" in text(work / "LICENSE"), "LICENSE 版权人/年份未替换")
         changelog = text(work / "CHANGELOG.md")

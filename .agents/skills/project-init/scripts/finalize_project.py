@@ -8,7 +8,7 @@
 2. 生成项目专属的 README、AGENTS、CONTRIBUTING、用户更新说明、Issue/PR 模板、
    初始化阶段的实现指南与测试报告，以及 doc/system-design 待办骨架；
 3. 将示例工单的原始设计移到 doc/examples/demo-ticket/ 作为参考，而不是冒充正式设计；
-4. 按新项目身份改写登录页品牌语、首页欢迎语、工作台特性标题和 package description；
+4. 保留品牌阶段替换后的首页（欢迎块与快捷入口）并复核挂载点，按新项目身份改写 package description；
 5. 清理 system-develop 中只属于模板维护的说明、模板自测与旧入口引用；
 6. 移除一次性初始化技能、模板自测钩子、模板清单 CI 任务、模板状态与版本文件，更新 CI；
 7. 在写入前做残留扫描：除 CHANGELOG 的初始化溯源外，生成后的仓库不得再出现模板品牌或
@@ -182,8 +182,8 @@ def load_identity(root: Path, summary: str, tagline: str, release_date: str) -> 
         raise FinalizeError("frontend/package.json 无法解析。") from exc
     if pkg.get("name") != f"{slug}-ui" or pkg.get("version") != version:
         raise FinalizeError("package.json 的名称或版本与初始化状态不一致，拒绝继续。")
-    if f"{zh} v" not in settings or f"© {year} {author}" not in settings:
-        raise FinalizeError("settings.ts 的页脚品牌/版权与初始化状态不一致，拒绝继续。")
+    if f"const version = '{version}'" not in settings or zh not in settings:
+        raise FinalizeError("settings.ts 的版本或项目名称与初始化状态不一致，拒绝继续。")
     if f"Copyright (c) {year} {author}" not in license_text:
         raise FinalizeError("LICENSE 的版权人与年份与初始化状态不一致，拒绝继续。")
     sql_file = f"{slug}_v{version}.sql"
@@ -203,29 +203,140 @@ def load_identity(root: Path, summary: str, tagline: str, release_date: str) -> 
     return core
 
 
-def rewrite_login(root: Path, ctx: dict[str, str], plan: Plan) -> None:
-    rel = "frontend/src/views/login.vue"
-    src = read(root, rel)
-    src = replace_once(src, '<p class="login-brand__tagline">分层清晰的后台管理模板</p>', f'<p class="login-brand__tagline">{ctx["TAGLINE_HTML"]}</p>', rel)
-    src = replace_once(src, '<p class="login-brand__desc">轻盈的界面之下，是秩序分明的权限、流程与组件。</p>', f'<p class="login-brand__desc">{ctx["ZH_NAME_HTML"]}把清晰的流程、明确的权限与舒适的界面带到日常工作中。</p>', rel)
-    src = replace_once(src, '<ul class="login-brand__notes" aria-label="模板特性">', '<ul class="login-brand__notes" aria-label="产品特性">', rel)
-    src = replace_once(src, '<li><i aria-hidden="true" />多皮肤与明暗外观</li>', '<li><i aria-hidden="true" />统一的工作台与多皮肤外观</li>', rel)
-    plan.writes[rel] = src
-
-
-def rewrite_index(root: Path, ctx: dict[str, str], plan: Plan) -> None:
+def rewrite_home(root: Path, ctx: dict[str, str], plan: Plan) -> None:
+    """首页随项目保留：品牌名已由品牌阶段替换，这里只复核关键挂载点并同步欢迎标题。"""
     rel = "frontend/src/views/index.vue"
     src = read(root, rel)
-    src = replace_once(src, '<!-- 欢迎横幅：原创分层奶油波纹 + 品牌标识，不请求任何业务统计接口 -->', '<!-- 欢迎横幅：使用当前皮肤的品牌标识与背景，不请求任何业务统计接口 -->', rel)
-    src = replace_once(src, '<p class="hero-card__lead">基于若依前后端分离版打磨的通用后台管理模板</p>', f'<p class="hero-card__lead">{ctx["SUMMARY_HTML"]}</p>', rel)
-    src = replace_once(src, '<p class="hero-card__desc">保留成熟的原生后台能力，重新梳理品牌、皮肤与明暗体验，并用一个克制的示例工单演示流程和角色数据范围。</p>', f'<p class="hero-card__desc">{ctx["ZH_NAME_HTML"]}当前处于初始化阶段：通用后台与示例工单已可使用，正式业务模块将按设计逐步交付。</p>', rel)
-    src = replace_once(src, '<!-- 模板特性：静态文案，不加载外部资源 -->', '<!-- 工作台特性：静态文案，不加载外部资源 -->', rel)
-    src = replace_once(src, '<h2 id="feature-title">模板特性</h2>', '<h2 id="feature-title">工作台特性</h2>', rel)
-    src = replace_once(src, f'<p>{ctx["ZH_NAME_HTML"]}在原生后台之上补充的三件事</p>', f'<p>{ctx["ZH_NAME_HTML"]}工作台的三项基础能力</p>', rel)
-    src = replace_once(src, '/* ------------------------------ 模板特性 ------------------------------ */', '/* ------------------------------ 工作台特性 ------------------------------ */', rel)
+    src = replace_once(src, f'<h1 id="home-title" class="home-welcome__title">欢迎使用{ctx["ZH_NAME"]}</h1>', f'<h1 id="home-title" class="home-welcome__title">欢迎使用{ctx["ZH_NAME"]}</h1>', rel)
+    for marker in ('home-welcome', 'home-shortcut', '快捷入口配置', 'Changelog'):
+        if marker not in src:
+            raise FinalizeError(f"{rel}: 首页缺少预期挂载点 {marker}，锚点可能已变化。")
     if "模板特性" in src or "后台管理模板" in src:
-        raise FinalizeError(f"{rel}: 仍残留模板自述文案，锚点可能已变化。")
+        raise FinalizeError(f"{rel}: 首页仍残留模板自述文案。")
     plan.writes[rel] = src
+
+
+def cleanup_guide(root: Path, plan: Plan) -> None:
+    """清理操作指南：删除独立指南页面、顶栏入口与静态路由。"""
+    rel = "frontend/src/layout/components/Navbar.vue"
+    src = read(root, rel)
+    block = """      <!-- 操作指南：新标签页打开独立整页 /guide（不套 Layout），不打断当前页面 -->
+      <el-tooltip content="操作指南" effect="dark" placement="bottom">
+        <div class="right-menu-item hover-effect guide-entry" @click="openGuide">
+          <el-icon><Memo /></el-icon>
+        </div>
+      </el-tooltip>
+
+"""
+    src = replace_once(src, block, "", rel)
+    fn = """/** 操作指南：按路由解析出带 base 的地址后新开标签页；被浏览器拦截时退回当前页跳转。 */
+function openGuide(): void {
+  const { href } = router.resolve({ path: '/guide' })
+  const opened = window.open(href, '_blank')
+  if (!opened) router.push('/guide')
+}
+
+"""
+    src = replace_once(src, fn, "", rel)
+    css = """
+
+      /* 操作指南入口：与左右图标同一行高与颜色，图标垂直居中 */
+      &.guide-entry {
+        display: flex;
+        align-items: center;
+        font-size: var(--ms-icon-md);
+      }"""
+    src = replace_once(src, css, "", rel)
+    if "guide" in src.lower():
+        raise FinalizeError(f"{rel}: 操作指南入口未清理干净，锚点可能已变化。")
+    plan.writes[rel] = src
+
+    rel = "frontend/src/router/index.ts"
+    src = read(root, rel)
+    lines = src.split("\n")
+    path_idx = [i for i, line in enumerate(lines) if "path: '/guide'" in line]
+    if len(path_idx) != 1:
+        raise FinalizeError(f"{rel}: 未找到唯一的操作指南静态路由。")
+    idx = path_idx[0]
+    start = next(i for i in range(idx, -1, -1) if lines[i].rstrip() == "  {")
+    end = next(i for i in range(idx, len(lines)) if lines[i].rstrip() in {"  },", "  }"})
+    del lines[start : end + 1]
+    updated = "\n".join(lines)
+    if "/guide" in updated or "Guide" in updated:
+        raise FinalizeError(f"{rel}: 操作指南路由未清理干净。")
+    # 删除后若留下连续空行只保留一个
+    updated = updated.replace("\n\n\n", "\n\n")
+    plan.writes[rel] = updated
+
+
+def cleanup_demo(root: Path, ctx: dict[str, str], plan: Plan) -> None:
+    """清理示例模块：后端模块、前端页面/接口/类型、增量 SQL、本地场景与构建登记。"""
+    rel = "backend/pom.xml"
+    src = read(root, rel)
+    updated, hits = re.subn(r"(?m)^\s*<module>ruoyi-demo</module>\n", "", src)
+    if hits != 1:
+        raise FinalizeError(f"{rel}: 未找到唯一的 ruoyi-demo 模块登记。")
+    # 同时移除 dependencyManagement 中的示例模块条目（含上方注释），避免残留失效坐标。
+    updated, hits = re.subn(
+        r"\n\s*<!-- 示例业务模块[^\n]*-->\n\s*<dependency>\n\s*<groupId>com\.ruoyi</groupId>\n\s*<artifactId>ruoyi-demo</artifactId>\n\s*<version>\$\{ruoyi\.version\}</version>\n\s*</dependency>\n",
+        "\n",
+        updated,
+    )
+    if hits != 1:
+        raise FinalizeError(f"{rel}: 未找到唯一的 ruoyi-demo 依赖管理条目。")
+    plan.writes[rel] = updated
+
+    rel = "frontend/src/types/api/index.ts"
+    src = read(root, rel)
+    block = "// 示例工单模块\nexport * from \"./demo/ticket\";\n"
+    src = replace_once(src, block, "", rel)
+    plan.writes[rel] = src
+
+    rel = "deploy/backend/Dockerfile"
+    src = read(root, rel)
+    src = replace_once(src, "COPY backend/ruoyi-demo/pom.xml ./ruoyi-demo/pom.xml\n", "", rel)
+    plan.writes[rel] = src
+
+    rel = "deploy/docker-compose.yml"
+    src = read(root, rel)
+    lines = [line for line in src.split("\n") if "/docker-entrypoint-initdb.d/03-" not in line]
+    if len(lines) != len(src.split("\n")) - 1:
+        raise FinalizeError(f"{rel}: 未找到唯一的示例模块 SQL 挂载行。")
+    updated = "\n".join(lines)
+    updated = replace_once(updated, "三份脚本（原生基线 → Quartz → 示例模块）", "两份脚本（原生基线 → Quartz）", rel)
+    plan.writes[rel] = updated
+
+    rel = "e2e/run.py"
+    src = read(root, rel)
+    src = replace_pattern(src, r"LOCAL_SUITE = \[\n.*?\n\]\n", "LOCAL_SUITE = []  # 新项目在此登记真实服务场景；示例模块已随初始化清理\n", rel, re.S)
+    plan.writes[rel] = src
+
+    plan.delete_dirs.extend([
+        "backend/ruoyi-demo",
+        "frontend/src/views/demo",
+        "frontend/src/api/demo",
+        "frontend/src/types/api/demo",
+        "frontend/src/views/guide",
+    ])
+    plan.deletes.extend([
+        incremental_sql_rel(ctx),
+        "e2e/demo_ticket_lifecycle.py",
+    ])
+    # 清理后不得残留示例模块引用
+    refs = {
+        "backend/pom.xml": "ruoyi-demo",
+        "frontend/src/types/api/index.ts": "demo/ticket",
+        "deploy/backend/Dockerfile": "ruoyi-demo",
+        "deploy/docker-compose.yml": "/initdb.d/03-",
+        "e2e/run.py": "demo_ticket_lifecycle",
+    }
+    for rel, token in refs.items():
+        if token in plan.writes[rel]:
+            raise FinalizeError(f"{rel}: 清理后仍含示例模块引用 {token!r}。")
+
+
+def incremental_sql_rel(ctx: dict[str, str]) -> str:
+    return f"backend/sql/{ctx['SQL_FILE']}"
 
 
 def generated_docs(ctx: dict[str, str]) -> dict[str, str]:
@@ -424,8 +535,9 @@ def build_plan(root: Path, ctx: dict[str, str]) -> Plan:
     plan = Plan()
     plan.writes.update(generated_docs(ctx))
     plan.writes.update(skeleton_docs(ctx))
-    rewrite_login(root, ctx, plan)
-    rewrite_index(root, ctx, plan)
+    rewrite_home(root, ctx, plan)
+    cleanup_guide(root, plan)
+    cleanup_demo(root, ctx, plan)
     rewrite_package(root, ctx, plan)
     for rel, transform in DOC_TRANSFORMS.items():
         text = read(root, rel)
@@ -546,7 +658,8 @@ def main(argv: list[str]) -> int:
     print(f"定位：{ctx['SUMMARY']}")
     print(f"生成/更新文件：{len(plan.writes)} 个（项目文档、界面文案与用户说明、待办骨架、CI 与钩子说明）")
     print(f"示例参考归档：{len(plan.moves)} 项 -> doc/examples/demo-ticket/")
-    print(f"删除模板入口：{len(plan.deletes)} 个文件 + {len(plan.delete_dirs)} 个目录（project-init / check_template / 模板 Issue 配置 / 状态）")
+    print("清理模板内容：示例模块（前后端、SQL、本地场景）、操作指南页面与顶栏入口；首页随项目保留")
+    print(f"删除模板入口：{len(plan.deletes)} 个文件 + {len(plan.delete_dirs)} 个目录（project-init / check_template / 模板 Issue 配置 / 状态 / 示例模块 / 操作指南）")
     print("残留预检：除 CHANGELOG 溯源外无模板品牌或机制引用")
     if not args.apply:
         print("收尾预检完成，未写入。确认后追加 --apply。")
