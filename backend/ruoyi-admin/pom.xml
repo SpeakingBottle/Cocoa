@@ -42,6 +42,12 @@
             <artifactId>ruoyi-quartz</artifactId>
         </dependency>
 
+        <!-- 示例模块：演示独立业务模块的接入方式 -->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-demo</artifactId>
+        </dependency>
+
         <!-- 测试支持（JUnit 5 / Spring Test），仅测试编译使用 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

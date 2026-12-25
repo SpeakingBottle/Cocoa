@@ -196,6 +196,13 @@
                 <version>${ruoyi.version}</version>
             </dependency>
 
+            <!-- 示例业务模块：独立于原生系统模块，作为新增业务模块的示范 -->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-demo</artifactId>
+                <version>${ruoyi.version}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
@@ -205,6 +212,7 @@
         <module>ruoyi-system</module>
         <module>ruoyi-quartz</module>
         <module>ruoyi-common</module>
+        <module>ruoyi-demo</module>
     </modules>
     <packaging>pom</packaging>
 

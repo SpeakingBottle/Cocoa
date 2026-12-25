@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.demo.mapper.DemoTicketMapper">
+
+    <resultMap id="DemoTicketResult" type="com.ruoyi.demo.domain.DemoTicket">
+        <id property="ticketId" column="ticket_id"/>
+        <result property="ticketNo" column="ticket_no"/>
+        <result property="title" column="title"/>
+        <result property="ticketType" column="ticket_type"/>
+        <result property="priority" column="priority"/>
+        <result property="status" column="status"/>
+        <result property="description" column="description"/>
+        <result property="applicantId" column="applicant_id"/>
+        <result property="handlerId" column="handler_id"/>
+        <result property="expectedDate" column="expected_date"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="DemoTicketVoResult" type="com.ruoyi.demo.domain.vo.DemoTicketVo">
+        <id property="ticketId" column="ticket_id"/>
+        <result property="ticketNo" column="ticket_no"/>
+        <result property="title" column="title"/>
+        <result property="ticketType" column="ticket_type"/>
+        <result property="priority" column="priority"/>
+        <result property="status" column="status"/>
+        <result property="applicantId" column="applicant_id"/>
+        <result property="applicantName" column="applicant_name"/>
+        <result property="handlerId" column="handler_id"/>
+        <result property="handlerName" column="handler_name"/>
+        <result property="expectedDate" column="expected_date"/>
+        <result property="description" column="description"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 列表列：不读取 description 全文，减少传输 -->
+    <sql id="ticketVoColumnsWithoutDescription">
+        t.ticket_id, t.ticket_no, t.title, t.ticket_type, t.priority, t.status,
+        t.applicant_id, coalesce(nullif(u.nick_name, ''), u.user_name) as applicant_name,
+        t.handler_id, coalesce(nullif(h.nick_name, ''), h.user_name) as handler_name,
+        t.expected_date, t.create_by, t.create_time, t.update_by, t.update_time
+    </sql>
+
+    <!-- 服务端数据范围条件；scope 由 DemoTicketPolicy 计算，不接受客户端传值 -->
+    <sql id="dataScope">
+        <if test="scope == 'HANDLER'">
+            and (t.status = 'pending' or t.handler_id = #{scopeUserId})
+        </if>
+        <if test="scope == 'REQUESTER'">
+            and t.applicant_id = #{scopeUserId}
+        </if>
+        <if test="scope == 'NONE'">
+            and 1 = 0
+        </if>
+    </sql>
+
+    <select id="selectTicketList" resultMap="DemoTicketVoResult">
+        select
+        <include refid="ticketVoColumnsWithoutDescription"/>
+        from demo_ticket t
+        left join sys_user u on u.user_id = t.applicant_id
+        left join sys_user h on h.user_id = t.handler_id
+        <where>
+            <if test="q.ticketNo != null and q.ticketNo != ''">
+                and t.ticket_no like concat('%', #{q.ticketNo}, '%')
+            </if>
+            <if test="q.title != null and q.title != ''">
+                and t.title like concat('%', #{q.title}, '%')
+            </if>
+            <if test="q.ticketType != null and q.ticketType != ''">
+                and t.ticket_type = #{q.ticketType}
+            </if>
+            <if test="q.priority != null and q.priority != ''">
+                and t.priority = #{q.priority}
+            </if>
+            <if test="q.status != null and q.status != ''">
+                and t.status = #{q.status}
+            </if>
+            <!-- 提交时间按 [beginDate 00:00:00, endDate+1天 00:00:00) 半开区间，起止日期均含当天 -->
+            <if test="q.beginDate != null">
+                and t.create_time &gt;= #{q.beginDate}
+            </if>
+            <if test="q.endDate != null">
+                and t.create_time &lt; date_add(#{q.endDate}, interval 1 day)
+            </if>
+            <include refid="dataScope"/>
+        </where>
+        order by t.create_time desc, t.ticket_id desc
+    </select>
+
+    <select id="selectTicketVoById" resultMap="DemoTicketVoResult">
+        select
+        <include refid="ticketVoColumnsWithoutDescription"/>,
+        t.description
+        from demo_ticket t
+        left join sys_user u on u.user_id = t.applicant_id
+        left join sys_user h on h.user_id = t.handler_id
+        where t.ticket_id = #{ticketId}
+        <include refid="dataScope"/>
+    </select>
+
+    <select id="selectTicketById" parameterType="java.lang.Long" resultMap="DemoTicketResult">
+        select ticket_id, ticket_no, title, ticket_type, priority, status, description,
+               applicant_id, handler_id, expected_date, create_by, create_time, update_by, update_time
+        from demo_ticket
+        where ticket_id = #{ticketId}
+    </select>
+
+    <insert id="insertTicket" parameterType="com.ruoyi.demo.domain.DemoTicket" useGeneratedKeys="true" keyProperty="ticketId">
+        insert into demo_ticket
+        (ticket_no, title, ticket_type, priority, status, description, applicant_id, handler_id,
+         expected_date, create_by, create_time, update_by, update_time)
+        values
+        (#{ticketNo}, #{title}, #{ticketType}, #{priority}, #{status}, #{description}, #{applicantId}, #{handlerId},
+         #{expectedDate}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime})
+    </insert>
+
+    <!-- 编辑仅允许修改四个业务字段，并同时在 where 中约束待受理状态与申请人归属 -->
+    <update id="updateDemoTicket" parameterType="com.ruoyi.demo.domain.DemoTicket">
+        update demo_ticket
+        set title = #{title},
+            priority = #{priority},
+            expected_date = #{expectedDate},
+            description = #{description},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where ticket_id = #{ticketId}
+          and status = 'pending'
+          and applicant_id = #{applicantId}
+    </update>
+
+    <!--
+      状态迁移使用 CAS 条件更新：
+        handlerId 非空      → 受理动作，写入受理人且要求原 handler_id 为 NULL；
+        applicantId 非空    → 取消动作，要求申请人归属匹配（管理员不传）；
+        expectedHandlerId   → 完成动作，要求当前受理人匹配（管理员代办不传）。
+      任意条件不满足时影响行数为 0，由服务层返回 409 且不写日志。
+    -->
+    <update id="updateDemoTicketStatus">
+        update demo_ticket
+        set status = #{toStatus},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+            <if test="handlerId != null">
+                , handler_id = #{handlerId}
+            </if>
+        where ticket_id = #{ticketId}
+          and status = #{fromStatus}
+          <if test="handlerId != null">
+              and handler_id is null
+          </if>
+          <if test="applicantId != null">
+              and applicant_id = #{applicantId}
+          </if>
+          <if test="expectedHandlerId != null">
+              and handler_id = #{expectedHandlerId}
+          </if>
+    </update>
+
+</mapper>
