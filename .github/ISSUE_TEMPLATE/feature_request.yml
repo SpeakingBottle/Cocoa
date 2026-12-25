@@ -1,0 +1,26 @@
+name: 功能与治理建议
+description: 为后台领域模板提交通用能力、设计或工程治理建议
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的真实问题
+      description: 描述使用者/后台开发/模板维护场景，说明为什么通用后台或模板治理需要它，不写某家企业的私有流程。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案与取舍
+      description: 说明涉及的功能层级、权限/数据范围、兼容性、文档/测试影响，以及是否只适合示例而非模板核心。
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 范围自检
+      options:
+        - label: 不包含原项目业务、私有数据、真实凭证或已排除的第三方登录/移动 H5/离线升级体系
+          required: true
+        - label: 愿意补充受影响测试、静态契约或回归清单条目

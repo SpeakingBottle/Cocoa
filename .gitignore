@@ -30,9 +30,12 @@ Thumbs.db
 *.swp
 *.tmp
 
-# Python 缓存
+# Python 缓存（仅生成物；.agents/skills 与 .agents/hooks 是受跟踪的仓库治理资产）
 __pycache__/
 *.py[cod]
 
-# 本地智能体工具缓存
-.agents/
+# 本地智能体工具缓存（不忽略 .agents/skills 或 .agents/hooks）
+.claude/
+.codex-tmp/
+.playwright-mcp/
+.playwright-cli/

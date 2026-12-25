@@ -1,56 +1,103 @@
-# 慕斯开发指引
+# 项目开发指南（系统机制与要点）
 
-## 分支与版本
+> 从 `AGENTS.md` 瘦身迁出的深潜参考：模板机制、慕斯真实技术口径、若依工程要点与版本脚本规范。开发涉及状态机、数据范围、分页、权限、主题、模板初始化时按需打开对应小节，不整读。
 
-- `v0.1.0` 的开发位于 `mousse` 分支，与主分支没有共同历史；主分支保持原样，不合并、不推送由自动化完成。
-- 版本号四处一致：`backend/pom.xml`（含父工程与各子模块）、`frontend/package.json`、`frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`。发版前用 CI 的版本一致性步骤校验。
+## 目录
 
-## 本地开发闭环
+- [一、模板双重身份](#一模板双重身份)
+- [二、后端机制](#二后端机制)
+  - [1. 模块边界与原生能力](#1-模块边界与原生能力)
+  - [2. 权限与数据范围](#2-权限与数据范围)
+  - [3. 状态机、并发与事务](#3-状态机并发与事务)
+  - [4. JSON、异常与业务码](#4-json异常与业务码)
+  - [5. 分页时序与动态 SQL](#5-分页时序与动态-sql)
+- [三、前端机制](#三前端机制)
+- [四、SQL 与版本脚本规范](#四sql-与版本脚本规范)
+- [五、工程治理资产地图](#五工程治理资产地图)
 
-```bash
-# 后端：只测示例模块及其依赖
-cd backend && mvn -pl ruoyi-demo -am test
-# 或全量后端测试/打包
-mvn -B -ntp test
-mvn -B -ntp -DskipTests package
+## 一、模板双重身份
 
-# 前端
-cd frontend && npm ci
-npm run lint && npm run typecheck && npm run build:prod
-```
+慕斯不是一次性业务系统，也不是空占位符脚手架：默认分支内容可直接启动体验示例工单，同时保留模板初始化能力。
 
-后端使用 JDK 17+ 与 Maven 3.9+；前端 Node 22 口径。开发环境数据库与 Redis 启动方式见根 README。环境变量未设置时数据库默认 `localhost:3306/mousse`、Redis `localhost:6379`，`JWT_SECRET` 为空时只适合对照原生行为排查，不应照搬上线。
+- **模板源状态**由 `.template-version`（`0.1.0`）、`.template-manifest.json`、README 的领域模板说明、`project-init` 技能和 `check_template.py` 共同标识。LICENSE 默认署名为模板作者 SpeakingBottle。
+- **新项目初始化**：复制或派生仓库后使用 `.agents/skills/project-init`。`init_project.py` 只机械替换品牌（中文名、英文帕斯卡名、大写常量、slug）、版权与年份，对含 `Mousse`/`mousse` 的组件目录、加载指令、登录背景、SQL 文件与文本引用同步改名，再把 `CHANGELOG.md` 重置为新项目中文日志并移除 `.template-version` 与模板清单。脚本拒绝覆盖已初始化项目。
+- **机械替换不等于设计**：项目定位、README、AGENTS ①、用户更新说明、原创 Logo/背景仍需初始化访谈后由新项目重写或替换；示例工单是否保留要单独确认。
+- **内部技术命名不随品牌强制改**：`--ms-` 令牌、`ms-` 类前缀、`com.ruoyi` 基础包、Maven 子模块名 `ruoyi-*` 是模板技术标识。新项目可沿用，不与默认文案混淆。
+- **模板自测**：`python .agents/hooks/check_template.py .` 校验源状态并在临时副本实际初始化一次；初始化的新项目删除该模板专用钩子后自动不再适用。CI 的 `template-selftest` 与 `repo-gate` 都依赖受跟踪的 `.agents/`；不要忽略整个目录。
 
-## 修改指引
+## 二、后端机制
 
-### SQL 与字典
+### 1. 模块边界与原生能力
 
-- 表结构改动先更新 `doc/system-design/01-data-dictionary.csv`，再同步 `backend/sql/*.sql`；原生 `sys_*` 表不要为模板新增业务列。
-- 示例模块增量保持幂等：用 `CREATE TABLE IF NOT EXISTS`、按 `dict_type + dict_value` / `role_key` / 固定 `menu_id` 判重，角色授权通过查询 `role_key` 得到 `role_id`。不写示例账号和可用口令。
-- 新增字典应给出 `list_class`（Element Tag 语义色）和是否默认；前端 `DictTag` 与 `useDict` 自动读取，无需手写选项。
+- `backend/pom.xml` 是 Maven 聚合父工程；`ruoyi-admin` 启动与 Web 入口、`ruoyi-framework` 安全/数据源/AOP、`ruoyi-system` 原生系统管理、`ruoyi-quartz` 定时任务、`ruoyi-common` 通用工具，`ruoyi-demo` 是独立示例业务。
+- 新业务新建 `backend/ruoyi-<模块>` 与 `com.ruoyi.<模块>`，只依赖基础模块，不反向依赖启动模块，不把业务类塞回 `ruoyi-system`。启动类位于 `com.ruoyi` 根包，Spring 扫描 `com.ruoyi.**`；MyBatis 扫 `com.ruoyi.**.mapper` 与 `classpath*:mapper/**/*Mapper.xml`，示例 XML 在 `backend/ruoyi-demo/src/main/resources/mapper/demo/`。
+- 原生能力保持通用：账号注册/登录、验证码、用户/角色/菜单/部门/岗位/字典/参数/公告公告已读、操作与登录日志、在线用户、定时任务、缓存/服务监控。上传不再写业务归属；操作日志只使用原生业务类型；无第三方登录和工作台回调。
+- `backend/ruoyi-admin/src/main/resources/application*.yml` 的库名、路径、JWT 等由环境变量占位，真实值不落仓库。测试 profile 只服务自动化，不复制为生产配置。
 
-### 后端模块
+### 2. 权限与数据范围
 
-- 参考 `ruoyi-demo`：独立 `pom.xml`、包 `com.ruoyi.demo`、VO Long→字符串、DTO 校验、服务层显式范围、SQL 条件更新。模块依赖 `ruoyi-common` 与 `ruoyi-system`，不要反向依赖 `ruoyi-admin`。
-- 业务异常用模块自有异常 + `@RestControllerAdvice(basePackages=...)`，未知异常继续交若依全局处理器，不把堆栈返回给前端。
-- 写单测时 Mockito 静态 mock `SecurityUtils` 注入登录身份；新增 SQL 分支应同步更新测试策略里的 Mapper 审阅/集成清单。
+- **功能权限双门禁**：Controller 写 `@PreAuthorize("@ss.hasPermi('demo:ticket:list')")`，前端按钮用同一权限串 `v-hasPermi`，菜单 `sys_menu.perms` 与 `doc/system-design/04-permission-matrix.csv` 四方核对。权限缓存登录时写入 Redis，菜单或授权 SQL 变更后已登录用户需重新登录。
+- **数据范围在 Service，且每个入口都校验**：`DemoTicketServiceImpl.currentUser()` 从 `SecurityUtils` 取登录用户与角色键；管理员为 `user_id=1` 或角色含 `admin`。`DemoTicketPolicy` 纯静态给出 `ALL` / `HANDLER` / `REQUESTER` / `NONE`。
+  - `admin`、`demo_manager` 全部可见，但仍受动作规则约束，管理员不默认放宽编辑。
+  - `demo_handler` 可见 `status='pending' OR handler_id=当前用户`；`demo_requester` 只见 `applicant_id=当前用户`；无匹配范围返回 `NONE`，SQL 使用 `1=0` fail-closed，绝不把空集合拼成跳过过滤。
+  - 列表与详情共用同一 `dataScope` SQL 片段；动作先查详情做范围校验，再校验状态与归属。范围外与不存在分别返回 403、404；无角色/空部门等无范围账号得到空列表。
+- **动作规则**：编辑仅申请人本人且状态 `pending`（管理员也不放宽）；取消申请人本人或管理员且 `pending`；受理、驳回需相应权限且 `pending`；完成需 `processing` 且是受理人本人或管理员代办。状态与归属以数据库为准，不信任请求体里的状态、申请人、受理人或编号。
+- 权限标识固定 8 个：`demo:ticket:list`、`query`、`add`、`edit`、`cancel`、`accept`、`reject`、`complete`；对应菜单 2000–2008，角色只按 `role_key` 授权，原生 `common` 不自动获得示例权限。
 
-### 前端页面与组件
+### 3. 状态机、并发与事务
 
-- 新页面由菜单 `component` 动态加载，文件放 `frontend/src/views/<模块>/<页面>/index.vue`；静态路由只用于登录、注册、锁屏、错误页、个人中心与原生隐藏页。
-- 通用列表：`MoussePageHeader` + 筛选带 + `Pagination` + `MousseEmpty`；状态列用 `DictTag`，动作遵循 `v-hasPermi` 与状态/归属双重判断。
-- `request` 拦截器对 400/403/404/409 等业务码保留 `Error.message` 与 `code`，调用方按需刷新详情或聚焦表单；401 仍清会话回登录。
-- `UserSelect` 远程候选由宿主 `fetchUsers` + `seed` 注入，不内置业务过滤；`ExcelImportDialog` 只负责通用上传/模板/更新选项。
+- 状态值：`pending` 待受理 → `processing` 处理中 → `completed` 已完成；分支 `pending` → `rejected` 已驳回或 `cancelled` 已取消。`completed/rejected/cancelled` 为终态，不允许再迁移或编辑；非法字典值在入口拒绝，不做隐式修正。
+- **CAS 条件更新**：`DemoTicketMapper.updateDemoTicketStatus` 的 `WHERE` 同时带原状态 `from_status` 及归属/受理人条件；受理时写 `handler_id` 且要求原 `handler_id IS NULL`；非管理员取消带 `applicant_id`；非管理员完成带 `expectedHandlerId`；管理员代办不改变受理人。Service 检查影响行数必须为 1，否则抛冲突 409。
+- **同一事务写日志**：`@Transactional(rollbackFor = Exception.class)` 包住状态更新与 `demo_ticket_log` 流水；冲突或校验失败不写日志、不产生部分更新。编辑不写状态日志；提交、受理、驳回、取消、完成各写一条，备注 trim 后落库，时间线按 `id` 升序。
+- 业务规则集中在 `DemoTicketPolicy` 与 Service，可脱离 Spring 做单测；SQL 的 CAS 与范围仍需真库验证，单测 mock 不能代替数据库并发行为。重复点击、两个处理人同时受理同一单只能一人成功，败者收到 409/403 后刷新列表与详情。
 
-### 品牌与皮肤
+### 4. JSON、异常与业务码
 
-- 资产均为原创 SVG：应用标识 `assets/logo/logo.svg`、四枚风味徽记、八张亮暗皮肤艺术图、`login-mousse.svg`。新增时保持同母题亮暗成对，低对比、矢量、无外链。
-- 主色由 `skins.ts` 定义，经 `handleThemeStyle` 计算 `light/dark` 与文本提亮/填充色令牌；不要在 scoped 样式中写死品牌主色。
-- 加载动效 `MOUSSE_LOADING_SVG` 由 `mousseLoading` 注入 Element `v-loading`，动画在 `loading.scss`，reduced-motion 退化为静态加呼吸。
+- **Long 主键对前端一律字符串**。Jackson 3 环境下旧的 Jackson 2 `@JsonSerialize(using = ToStringSerializer.class)` 未对 `Long` 生效，因此 VO 标识字段直接声明为 Java `String`，在构造/映射处 `String.valueOf`；实体内部仍保留 `Long`。新增 VO 后必须用真实 HTTP 响应确认 `ticketId`、日志 ID 等是字符串而不是数字。
+- 示例模块自有 `DemoTicketException(code, message)` 与 `DemoTicketExceptionHandler`。处理器必须带 `@Order(Ordered.HIGHEST_PRECEDENCE)` 且限定 `basePackages = "com.ruoyi.demo"`，否则会被若依全局处理器覆盖成 500。映射：参数校验 400、数据范围/归属/无权限 403、不存在 404、状态冲突 409、编号溢出等系统异常 500，未知异常继续交给全局处理，不把堆栈返回前端。
+- 请求 DTO 只收可写字段并做 `@NotBlank/@Size/@Min/@Max/@PastOrPresent` 等校验；更新不接收 `ticketType`、状态、受理人、编号；`description` 允许换行并做 trim。非法 JSON/类型不匹配也归 400。
+- 前端 `utils/request.ts` 保留业务 `Error.message` 与 `code`；对话框对 409 提示并刷新列表/详情、关闭动作框；404 刷新；校验或其它错误内联显示且保留用户输入。
 
-## 提交前检查
+### 5. 分页时序与动态 SQL
 
-1. 受影响测试/门禁全部通过，记录真实输出，不编造。
-2. `git status --short` 只包含预期源码与文档；`git diff --check` 无空白错误。
-3. 版本/更新日志/设计文档与代码一致；没有新增密钥、真实数据、原业务标识、内部技能或被忽略目录。
-4. 中文任务提交；不 push、不打 tag、不合并主分支。发布动作由维护者另行授权。
+- **PageHelper 只作用于其后第一条查询**。若 Service 在列表查询前先校验或查询权限，分页会被前置查询吃掉，表现为每页返回全部行、total 等于本页条数。修法：进入分页入口先留存分页参数并 `PageHelper.clearPage()`，等校验收口，查询列表前用 `startPage` 重起一个**新页**；不要把旧 `Page` 重挂回去，也不要将重映射后的普通集合直接当分页结果返回而丢 total。慕斯列表入口用 `startPage()` 的 `try/finally clearPage()`，Service 先完成参数归一化再查列表。
+- 演示列表 Mapper：动态条件用绑定参数 `#{}` 防注入；标题/编号模糊查询；类型/优先级/状态等值；日期半开区间 `create_time >= beginDate` 且 `< date_add(endDate, interval 1 day)`；`pageSize` 默认 10、上限 100；`beginDate > endDate` 参数错误 400。列表只回展示 VO，不下发 `description` 全文，详情按权限单独取。
+- Mapper XML 的 `#{name}`、`${name}` 与 `<foreach collection>` 名称必须与方法参数 `@Param` 或合法 POJO 属性对应；改映射先看接口与测试。数据库显式 `utf8mb4`，新表排序规则与联查列的 collation 保持一致，避免跨表 `Illegal mix of collations`。
+- 编号由 Redis `opsForValue().increment` 按日生成，首次设置 48 小时过期；超过 9999 返回 500；插入遇唯一键冲突只重取号重试一次且不重复续期 TTL；编号服务端生成，编辑不可改类型与编号。
+
+## 三、前端机制
+
+- 路由由后端菜单驱动：`src/router/index.ts` 只保留登录、注册、锁屏、401/404、个人中心、首页与原生动态页；业务页面经 `sys_menu.component` 映射到 `src/views/<模块>/<页面>/index.vue`，静态路由不写死示例工单。按钮权限用 `v-hasPermi`，菜单可见性与接口授权仍以后端为准。
+- 列表页参考 `views/demo/ticket/index.vue`：`MoussePageHeader` 说明、六项筛选带、带权限的新建、刷新/错误重试条、`el-table`、状态 `DictTag`、超过三项动作收进更多菜单、`Pagination`、有筛选时 `MousseEmpty` 给重置入口。打开编辑时若行数据不含正文，先调详情取全量，不猜测缺失字段。
+- 弹窗与抽屉：`TicketFormDialog` 新建/编辑复用，编辑时编号与类型只读并提示不可改；过去日期禁用但保留未改的历史期望日期；提交手动校验并用 loading 防重。`TicketDetailDrawer` 窄屏 100% 宽，展示基本信息、正文与时间线并暴露 `reload`。`TicketActionDialog` 对备注 trim 与长度校验，失败保留输入；按钮显示条件与 Policy 一致但不替代后端校验。
+- **皮肤与明暗单一来源**：`src/config/skins.ts` 定义五键 `default/vanilla/matcha/berry/sea-salt`，含主色、徽记、亮/暗背景、缩略图、玻璃侧栏与窄屏渐变。`utils/theme.ts` 的 `handleThemeStyle` 由主色算亮暗色阶与文本/填充令牌；`store/modules/settings.ts` 管理跟随系统/浅/深三态与皮肤持久化，皮肤优先于自动底色。风格规则只写 `html[data-skin]:not([data-skin='default'])`，原味保留原生外观。
+- **原创品牌资产**：`src/assets/logo/{logo,vanilla,matcha,berry,sea-salt}.svg`、`public/favicon.svg`、`src/assets/images/skins/*-{light,dark}.svg`、`login-mousse.svg` 均手写矢量、亮暗成对、无外链；功能图标仍在 `src/assets/icons/svg` 沿用原生通用图标。`MousseEmpty` 为甜品杯空态，`MousseChangelog` 在版权区弹出用户更新说明，`MoussePageHeader` 读取路由标题与说明。
+- **加载与动效**：`config/loading.ts` 定义 `MOUSSE_LOADING_SVG/VIEW_BOX`；`directive/mousseLoading.ts` 必须在 Element Plus 注册后覆盖 `v-loading`，并供 `plugins/download.ts`、`plugins/modal.ts`、登录按钮使用；首屏 `index.html` 预挂载同源 SVG。`assets/styles/loading.scss` 旋转/呼吸动画在 `prefers-reduced-motion` 下退化为静态或轻微呼吸；主题切换圆形 View Transition 同样尊重减少动效。
+- **通用组件**：`components/UserSelect.vue` 由宿主 `fetchUsers` 注入候选、`seed` 回显，不内置业务角色过滤；`ExcelImportDialog` 只负责通用上传/模板/更新选项；`Breadcrumb`、`Pagination`、`DictTag`、`RightToolbar` 等原生通用组件保持中性。原生页面不得再向已移除的业务页头插槽 teleport。
+- 门禁口径：新增/重写文件零 TS error；`typecheck-baseline.json` 与 ESLint `--max-warnings` 只降不升；`e2e/frontend_contract.py` 守皮肤键、令牌前缀、用户可见文案与挂载点；`node e2e/vue_sfc_check.cjs` 借前端本地 Vue 编译器检查模板闭合、裸 `<template>` 与注释配对。
+
+## 四、SQL 与版本脚本规范
+
+- `backend/sql/ry_20260417.sql` 是清洗后的若依原生基线，`quartz.sql` 是 Quartz 原生表，`mousse_v0.1.0.sql` 是示例模块幂等增量。初始化项目后增量文件名随 slug 改为 `<slug>_v0.1.0.sql`，Compose 挂载与 README 引用一起更新。
+- 基线保留原生 `admin/common` 角色、原生菜单及授权；不恢复演示用户、演示部门树、岗位业务数据、公告或任何客户数据。通知已读表 `sys_notice_read` 以 `(notice_id, user_id)` 唯一，重复已读幂等。
+- 版本增量只写结构、字典、角色、菜单与授权等内置配置。建表 `IF NOT EXISTS`，字典按 `dict_type + dict_value` 判存在，角色按 `role_key`，菜单固定区间 2000–2008 且 `INSERT ... ON DUPLICATE KEY UPDATE` 保持可重跑；授权按 `role_key + menu_id` 联表且 `NOT EXISTS` 去重。禁止对 `sys_user`、`sys_user_role`、`sys_dept`、`sys_post` 写入示例数据，禁止明文/bcrypt 口令，禁止 `DROP/TRUNCATE` 清理脚本。
+- 已发布版本脚本不原地改写；新版本新增 `backend/sql/<slug>_vX.Y.Z.sql` 并同步部署挂载（`deploy/docker-compose.yml` 的 init 挂载为只读）与数据字典。菜单新号段先规划再写，不占用测试随机 ID 抬高自增。
+- 重跑验证：同一干净库顺序执行三份脚本应成功；再执行增量一次应无重复行、无错误。静态守门由 `e2e/sql_contract.py` 检查幂等关键字、无账号/弱口令写入、菜单权限数量与文档一致；真库实跑仍是冻结验收必做项。
+
+## 五、工程治理资产地图
+
+| 资产 | 责任 |
+|---|---|
+| `AGENTS.md` | 入口：定位、文档体系、交互协议、工作流、DoD、红线 |
+| `.agents/skills/project-init` | 从领域模板派生新项目：访谈、机械换品牌、重置文档、验证、自删除 |
+| `.agents/skills/system-design` | 慕斯/新项目需求设计四件套与实现指南 |
+| `.agents/skills/local-dev-runbook` | 本地 MySQL/Redis/后端/前端/Compose 启停、验证与排障 |
+| `.agents/skills/leader-code-review` | 用户明确触发的一次性评审清单，用完删除 |
+| `.agents/hooks/` | 版本标注、CSV、模板初始化自测与各自测试；纳入 CI `repo-gate`、`template-selftest` |
+| `e2e/run.py` + 契约脚本 | `static` 纯源码秒级检查；`local` 真实服务场景；`--list` 可查看清单 |
+| `.github/workflows/ci.yml` | 后端测试/打包/覆盖率汇总，仓库门禁，模板自测，前端 lint/typecheck/build，发布标签校验，卫生检查 |
+| `doc/system-develop/*` | 本指南、测试策略、回归清单、技术债、本地重建、部署、上线检查 |
+| `doc/history-version/*` | 已归档版本的指南与报告；进行中版本放 `doc/` 根 |
+| `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` | 模板使用说明、中文工程日志、模板贡献约定 |
+
+重复出现的人为疏漏优先升级为静态契约或钩子；技术债台账记录存量类型/lint 债、真库自动化与容器/浏览器验收边界，门禁基线只许收紧。

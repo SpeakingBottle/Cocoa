@@ -1,10 +1,10 @@
 name: CI
 
-on:
-  push:
-    branches: [mousse]
-  pull_request:
-  workflow_dispatch:
+# 慕斯模板自身与派生项目共用主体流水线：
+# repo-gate（文档/钩子/静态契约）、backend（单测/打包/覆盖率汇总）、frontend（lint/typecheck/build/Compose 配置）、
+# hygiene（卫生扫描与版本一致）。template-selftest 只在模板源存在 .template-version 时实际校验，初始化后的新项目跳过。
+on: [push, pull_request]
+workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,8 +14,55 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  repo-gate:
+    name: 仓库 · 文档钩子与静态契约
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies for Vue SFC check
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Check live-doc version annotations
+        run: python .agents/hooks/check_version_annotations.py .
+      - name: Check design CSV tables
+        run: python .agents/hooks/check_doc_tables.py .
+      - name: Run hook self-tests
+        run: python .agents/hooks/test_check_version_annotations.py
+      - name: Run static contracts
+        run: python e2e/run.py static -v
+      - name: Check required governance assets
+        run: |
+          set -e
+          for f in AGENTS.md README.md CHANGELOG.md LICENSE CONTRIBUTING.md .editorconfig .gitignore .agents/hooks/README.md .agents/skills/system-design/SKILL.md .agents/skills/local-dev-runbook/SKILL.md .agents/skills/leader-code-review/SKILL.md; do test -f "$f"; done
+          test -d doc/history-version/implementation-guide
+          test -d doc/history-version/test-report
+          for f in project-development testing-strategy tech-debt regression-checklist local-rebuild deployment go-live-checklist; do test -f "doc/system-develop/$f.md"; done
+
+  template-selftest:
+    name: 模板 · 初始化自测
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # 已初始化项目没有 .template-version 与模板清单时自动跳过；模板源必须实际通过。
+      - name: Validate template state and simulated initialization
+        run: python .agents/hooks/check_template.py .
+
   backend:
-    name: Backend · Maven tests
+    name: 后端 · Maven tests, package & coverage summary
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -29,13 +76,49 @@ jobs:
           java-version: '17'
           cache: maven
           cache-dependency-path: backend/pom.xml
-      - name: Test all modules
+      - name: Test all modules with JaCoCo report
         run: mvn -B -ntp test
       - name: Package runnable jar
         run: mvn -B -ntp -DskipTests package
+      - name: Upload surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-surefire-reports
+          path: backend/*/target/surefire-reports
+          retention-days: 7
+      - name: Summarize coverage (report only, no threshold)
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import csv, glob, os
+          rows = []
+          for path in sorted(glob.glob('*/target/site/jacoco/jacoco.csv')):
+              module = path.split(os.sep)[0]
+              with open(path, newline='', encoding='utf-8') as fh:
+                  rows.extend((module, r) for r in csv.DictReader(fh))
+          if not rows:
+              print('未找到 JaCoCo 报告（测试未执行或编译失败）；覆盖率仅统计不设阈值')
+              raise SystemExit(0)
+          def pct(items, metric):
+              missed = sum(int(r[metric + '_MISSED']) for _, r in items)
+              covered = sum(int(r[metric + '_COVERED']) for _, r in items)
+              total = missed + covered
+              return covered / total * 100 if total else 0.0
+          for module in sorted({m for m, _ in rows}):
+              sel = [(m, r) for m, r in rows if m == module]
+              print(f"{module}: 指令 {pct(sel, 'INSTRUCTION'):.1f}% 分支 {pct(sel, 'BRANCH'):.1f}% 行 {pct(sel, 'LINE'):.1f}%")
+          PY
+      - name: Upload JaCoCo reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jacoco-reports
+          path: backend/*/target/site/jacoco
+          retention-days: 7
 
   frontend:
-    name: Frontend · Lint, typecheck & build
+    name: 前端 · Lint, typecheck, build & Compose config
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -50,7 +133,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: ESLint
+      - name: ESLint ratchet
         run: npm run lint
       - name: TypeScript ratchet
         run: npm run typecheck
@@ -61,7 +144,7 @@ jobs:
         run: docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet
 
   hygiene:
-    name: Repository hygiene
+    name: 仓库 · 卫生扫描与发布一致性
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -74,18 +157,22 @@ jobs:
           if git grep -nEI 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}'; then
             echo '::error::Possible secret material found'; exit 1
           fi
-      - name: No forbidden files or original business identifiers
+      - name: No forbidden files or original private identifiers
         run: |
           set -euo pipefail
-          if git ls-files | grep -E '(^|/)(CLAUDE\.md|\.env|id_rsa)|\.(pem|key|p12|jks|pyc)$'; then
+          if git ls-files | grep -E '(^|/)(CLAUDE\.md|\.env|id_rsa)$|\.(pem|key|p12|jks|pyc)$|(^|/)doc/admin-template(/|$)|(^|/)NOTICE$'; then
             echo '::error::Forbidden local/credential file is tracked'; exit 1
           fi
-          # 敏感词按片段拼装，避免扫描规则文件自身命中；只扫描受版本控制的文本。
+          # 敏感词按片段拼装，避免扫描规则自身命中；只扫描受版本控制的文本。
           FORBIDDEN="$(printf '%s' '航' '司')|$(printf '%s' 'CA' 'UC')|$(printf '%s' '翼' '审')|$(printf '%s' 'quality-' 'assurance')|$(printf '%s' '60\.' '205')|$(printf '%s' 'WE' 'COM')|$(printf '%s' 'SSO_' 'TENANT')|$(printf '%s' 'QA_' 'BACKEND')|$(printf '%s' 'software-' 'copyright')|$(printf '%s' 'upgrade-' 'delivery')"
           if git grep -nEI -e "$FORBIDDEN" -- . ':!frontend/package-lock.json' ':!frontend/src/assets/401_images' ':!frontend/src/assets/404_images' ':!frontend/src/assets/images'; then
-            echo '::error::Original business identifier found'; exit 1
+            echo '::error::Original private identifier found'; exit 1
           fi
-      - name: Version metadata stays aligned
+          # 治理资产应受跟踪：.agents 的规则与脚本不得被忽略，只忽略生成缓存。
+          for f in .agents/hooks/check_version_annotations.py .agents/hooks/check_doc_tables.py .agents/hooks/test_check_version_annotations.py .agents/hooks/check_template.py .agents/skills/project-init/SKILL.md .agents/skills/system-design/SKILL.md .agents/skills/local-dev-runbook/SKILL.md .agents/skills/leader-code-review/SKILL.md; do
+            git ls-files --error-unmatch "$f" >/dev/null || { echo "::error::Governance asset is not tracked: $f"; exit 1; }
+          done
+      - name: Version metadata stays aligned and template provenance is clean
         run: |
           node <<'NODE'
           const fs = require('fs')
@@ -95,7 +182,17 @@ jobs:
           const pom = fs.readFileSync('backend/pom.xml', 'utf8').match(/<ruoyi\.version>([^<]+)<\/ruoyi\.version>/)[1]
           const versions = { 'package.json': pkg.version, 'settings.ts': settings, 'releaseNotes.ts': notes, 'backend/pom.xml': pom }
           console.log(versions)
-          if (new Set(Object.values(versions)).size !== 1) {
-            console.error('Version metadata mismatch'); process.exit(1)
+          if (new Set(Object.values(versions)).size !== 1) { console.error('Version metadata mismatch'); process.exit(1) }
+          if (fs.existsSync('.template-version')) {
+            const tv = fs.readFileSync('.template-version', 'utf8').trim()
+            if (tv !== pkg.version || !fs.existsSync('.template-manifest.json')) { console.error('Template version metadata mismatch'); process.exit(1) }
           }
+          const cl = fs.readFileSync('CHANGELOG.md', 'utf8')
+          if (!cl.startsWith('# 变更日志') || !cl.includes('慕斯模板自身')) { console.error('CHANGELOG must be Chinese template changelog'); process.exit(1) }
+          if (fs.existsSync('NOTICE') || fs.existsSync('doc/admin-template')) { console.error('Removed private/template extras must not return'); process.exit(1) }
           NODE
+      - name: Release tag changelog consistency
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! grep -qE "^## \[${version}\]" CHANGELOG.md; then echo "CHANGELOG.md missing [$version]"; exit 1; fi

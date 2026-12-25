@@ -1,0 +1,64 @@
+# 本地重建手册（仅限可丢弃的开发库）
+
+> 重建会清空目标库表与数据，属于不可逆操作。只对已确认本机可丢弃的库执行；先确认连接串、库名和备份需求，不把命令指向共享/测试/生产环境。模板不提供自动备份、升级或组织初始化脚本。
+
+## 1. 适用与前置
+
+- 适用：本机第一次建开发库、需要从基线重放三份 SQL、或本地临时验真后丢弃重来。
+- 前置：MySQL 8.0+ 客户端、仓库源码；库名为当前 `application*.yml` / `DB_URL` 指向的库（模板默认 `mousse`，初始化后为新项目 slug）。下文用 `<DB_NAME>` 作为占位，实际替换为已确认的本地库名，不直接复制尖括号。
+- 字符集 `utf8mb4`，排序规则与部署基线一致即可；不要跨环境混用不同 collation 的库做比较。
+
+## 2. 重建步骤
+
+1. 确认目标：核对 `DB_URL`、客户端连接主机与本机环境，确认没有指向真实业务数据。若库内有需要保留的内容，先由维护者自行导出到仓库之外的安全位置；仓库不保存备份。
+2. 在专用 MySQL 实例上重建空库。以下命令只对本地可丢弃库使用；如只需保留原库，可新建另一个库名并改 `DB_URL` 指向它。
+
+   ```sql
+   DROP DATABASE IF EXISTS `<DB_NAME>`;
+   CREATE DATABASE `<DB_NAME>` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+   ```
+
+3. 按顺序执行脚本（模板源增量文件名为 `mousse_v0.1.0.sql`，初始化后为 `<slug>_v0.1.0.sql`；均使用 UTF-8 客户端）：
+
+   ```bash
+   mysql -uroot -p --default-character-set=utf8mb4 "<DB_NAME>" < backend/sql/ry_20260417.sql
+   mysql -uroot -p --default-character-set=utf8mb4 "<DB_NAME>" < backend/sql/quartz.sql
+   mysql -uroot -p --default-character-set=utf8mb4 "<DB_NAME>" < backend/sql/mousse_v0.1.0.sql
+   ```
+
+   - `ry_20260417.sql`：清洗后的若依原生基线，含原生系统表、`sys_notice_read`、内置 `admin/common` 角色及可用菜单授权；无演示用户/部门树/岗位/公告/业务数据。
+   - `quartz.sql`：Quartz 原生表。
+   - 示例增量：`demo_ticket`、`demo_ticket_log`、四组字典、三角色、固定菜单 2000–2008 与授权；**不创建账号、不写弱口令**。
+
+4. 再执行一次示例增量，验证幂等：
+
+   ```bash
+   mysql -uroot -p --default-character-set=utf8mb4 "<DB_NAME>" < backend/sql/mousse_v0.1.0.sql
+   ```
+
+5. 只读核对参考 SQL：
+
+   ```sql
+   SELECT COUNT(*) AS table_count FROM information_schema.tables WHERE table_schema = DATABASE();
+   SELECT dict_type, COUNT(*) FROM sys_dict_data WHERE dict_type LIKE 'demo_ticket_%' AND del_flag = '0' GROUP BY dict_type ORDER BY dict_type;
+   SELECT r.role_key, COUNT(*) AS grants FROM sys_role_menu rm JOIN sys_role r ON r.role_id = rm.role_id WHERE r.role_key LIKE 'demo_%' GROUP BY r.role_key ORDER BY r.role_key;
+   SELECT r.role_key, COUNT(*) AS duplicate_grants FROM (SELECT role_id, menu_id, COUNT(*) c FROM sys_role_menu GROUP BY role_id, menu_id HAVING c > 1) d JOIN sys_role r ON r.role_id = d.role_id GROUP BY r.role_key;
+   SELECT user_name FROM sys_user WHERE user_name <> 'admin';
+   ```
+
+   模板 0.1.0 当前参考：含新增表共 33 张；字典数量 `demo_ticket_action=5`、`demo_ticket_priority=4`、`demo_ticket_status=5`、`demo_ticket_type=4`；授权 `demo_handler=5`、`demo_manager=4`、`demo_requester=6`；重复授权应为 0 行；除原生 `admin` 不应有示例用户。若修改了 SQL，以数据字典和脚本实际断言为准并更新测试报告。
+
+6. 启动后端与 Redis 后，在「系统管理 → 用户管理」自行创建测试账号并绑定角色（或直接使用 `admin` 建临时账号），不要往版本 SQL 里写账号。管理员初始口令为若依公开默认值，首次登录后立即修改；只存在于本地临时库，不用于公网。
+7. 如前端缓存了旧字典，重新登录或按原生方式刷新缓存；检查实际接口返回后再判断脚本是否生效。
+
+## 3. 使用 Compose 时的区别
+
+- `deploy/docker-compose.yml` 的 MySQL 挂载 `backend/sql` 作为首次建卷初始化目录；**已有命名卷不会自动重跑脚本**。更新 SQL 后要重新初始化，必须先明确会清空卷内数据，仅限一次性本地环境并取得授权，再执行 `docker compose down -v` 后重新 `up -d --build`。
+- 不要为了本地方便修改已发布版本脚本或添加 DROP 清理；结构演进走新的幂等增量并同步文档与挂载。
+
+## 4. 排障
+
+- 乱码：检查客户端 `--default-character-set=utf8mb4`、数据库/表字符集与 JDBC URL 参数，不靠改文档绕过。
+- 增量重跑重复授权或字典：先查对应 `NOT EXISTS`/`ON DUPLICATE KEY` 条件与实际库旧数据，不直接 `DELETE` 清理。
+- 登录后无示例菜单：确认账号已绑定示例角色、管理员重新登录刷新权限缓存、菜单 `component` 为 `demo/ticket/index` 且角色授权 SQL 有行。
+- 重建前无法删库：先确认没有其它会话占用、连接指向正确实例；不得对非本地确认库执行强制删除。

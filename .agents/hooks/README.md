@@ -1,0 +1,37 @@
+# .agents/hooks —— 仓库卫生钩子
+
+这些钩子与 `e2e/` 静态契约共同把“靠记忆遵守”的约定变成机器兜底；它们都是受版本控制的治理资产，不随本机缓存忽略。
+
+## check_version_annotations.py
+
+检查活文档与代码注释中的**版本演进标注**，例如 `vX.Y.Z：xxx`、`（vX.Y.Z）`、`本版新增：xxx`、`Added in vX.Y.Z`。活文档只写当前口径；版本演进只留在 `doc/history-version/`、实现指南与 `CHANGELOG.md`。
+
+- 扫描范围：Markdown/CSV 等文档整行，代码只扫注释段，避免把字符串里的版本号当演进标注。
+- 豁免：`doc/history-version/`、`CHANGELOG.md`、`.agents/skills/`、`.agents/hooks/`（规范文本和钩子自身）、进行中的 `doc/vX.Y.Z-implementation-guide.md` 与 `doc/vX.Y.Z-test-report.md`（过程记录，可含提交命令与验证演进；归档后位置在 `history-version`），以及依赖目录与构建产物。
+- 用法：`python .agents/hooks/check_version_annotations.py .`；本机 PostToolUse 可用 `--hook` 从 stdin 读取工具 JSON，只检查本次写入片段。
+- 自测：`python .agents/hooks/test_check_version_annotations.py`。CI 的 `repo-gate` 同时跑全仓检查与自测。
+
+本机注册示例（可选，仅本机生效）：在 `.claude/settings.json` 给 `Write|Edit` 挂 PostToolUse，命令指向本仓 `python .agents/hooks/check_version_annotations.py --hook`。`.claude/` 不提交，团队与其他编辑器由 CI 兜底。
+
+## check_doc_tables.py
+
+校验 `doc/system-design/*.csv` 每行列数与表头一致；空行忽略，带引号的逗号交给 `csv` 模块。表头存在空列名也失败。
+
+```bash
+python .agents/hooks/check_doc_tables.py .
+```
+
+## check_template.py —— 慕斯模板专用自测
+
+只对未初始化的慕斯模板运行；缺少 `.template-version` 与模板清单的已初始化项目自动跳过。
+
+检查两层：
+
+1. **模板源状态**：`.template-version` 是语义化版本且与后端父 POM、前端包、设置、用户更新日志一致；`project-init` 与 `system-design`、`local-dev-runbook`、`leader-code-review`、开发文档/E2E 资产齐全；LICENSE 仍为模板作者；README 仍介绍后台领域模板与初始化入口；`.gitignore` 不得忽略整个 `.agents/`。
+2. **参考初始化**：复制到临时目录，用 `project-init/scripts/init_project.py` 把模板初始化为测试品牌“杏子 / Apricot / apricot / 2030 Example Maintainer”，断言品牌、包名、页脚、LICENSE、SQL/加载器/空态/登录背景路径全部替换；旧品牌不残留；CHANGELOG 重置并保留模板溯源；模板版本文件移除；初始化后版本标注与 CSV 钩子仍通过；再次运行初始化器必须拒绝覆盖。
+
+```bash
+python .agents/hooks/check_template.py .
+```
+
+CI 的 `template-selftest` job 运行它；新项目初始化后由 `project-init` 删除该钩子与技能自身，并同步删本节及 CI job，不再保留模板自测。

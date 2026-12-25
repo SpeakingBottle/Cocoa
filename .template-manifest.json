@@ -1,0 +1,13 @@
+{
+  "template": "Mousse",
+  "versionSource": ".template-version",
+  "defaults": {
+    "zhName": "慕斯",
+    "enName": "Mousse",
+    "slug": "mousse",
+    "author": "SpeakingBottle",
+    "year": 2026
+  },
+  "initializer": ".agents/skills/project-init/scripts/init_project.py",
+  "brandingNote": "默认品牌由 project-init 在派生新项目时替换；--ms- 令牌、ms- 类名和 com.ruoyi 包名是模板内部技术命名，不要求随品牌改名。"
+}

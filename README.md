@@ -1,13 +1,13 @@
 # 慕斯 · Mousse
 
-> 分层清晰的后台管理模板。基于若依 RuoYi v3.9.2 前后端分离版打磨，保留成熟的原生后台能力，重新整理品牌、皮肤、明暗体验与通用组件，并用一个小而完整的「示例工单」示范业务流程、角色权限和自定义数据范围。
+> **Cocoa 的后台管理领域模板，可直接运行，也可用来派生新后台项目。** 慕斯把原项目验证过的文档体系、阶段门控、Task 工作流、技能、钩子、CI、静态契约与 E2E 治理资产迁到可运行的后台基座；基于若依 RuoYi v3.9.2 前后端分离版打磨，保留成熟原生能力，重新整理品牌、皮肤、明暗与通用组件，并用一个小而完整的「示例工单」示范业务流程、角色权限和自定义数据范围。
 
 - **版本**：`0.1.0`
 - **作者 / 维护**：SpeakingBottle
-- **许可**：MIT（见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）
+- **许可**：MIT（见 [LICENSE](LICENSE)）
 - **技术栈**：Spring Boot 4.0.8 · Java 17 · MyBatis · Redis · MySQL 8 ｜ Vue 3.5 · TypeScript · Element Plus 2.13 · Pinia · Vite 6
 
-> 慕斯不是某个业务系统的发行版，也不包含任何企业内部功能、客户数据或生产配置。`backend/` 内的 Maven 子模块名称沿用若依上游，便于对照；仓库最外层统一使用直观的 `backend/` 与 `frontend/`。
+> 慕斯不是某个业务系统的发行版，也不包含任何企业内部功能、客户数据或生产配置。模板自身保留原创慕斯品牌、示例工单与工程治理资产；从模板派生新项目时，先运行 [`project-init`](.agents/skills/project-init/SKILL.md) 更换默认品牌、版权、文案与元数据，再以新项目身份迭代。模板仓库本身不在自身执行初始化。`backend/` 内的 Maven 子模块名称沿用若依上游，`--ms-` 令牌与 `com.ruoyi` 包名是内部技术标识，不要求随新品牌改名。
 
 ## 特性
 
@@ -18,7 +18,26 @@
 - **克制的欢迎首页**：仅展示问候、按当前账号真实可见菜单过滤的快捷入口、三张模板特性卡和外观入口；不调用任何业务统计接口。
 - **示例工单**：独立的 `ruoyi-demo` Maven 模块与前端 `views/demo/ticket`。包含提交、编辑、取消、受理、驳回、完成六个操作，状态机、时间线、表单校验、按钮权限、并发受理冲突与三种角色数据范围；是新增业务模块的参考实现。
 - **最小通用部署**：从源码构建 MySQL 8、Redis 7、后端与前端 Nginx 四个容器，配置全部来自环境变量。
-- **工程门禁**：后端 JUnit 5 + Mockito 单测、前端 ESLint / vue-tsc 棘轮 / 生产构建 CI、仓库清洁检查。
+- **工程门禁与治理资产**：后端 JUnit 5 + Mockito 单测/打包/覆盖率汇总；前端 ESLint 与 vue-tsc 棘轮、生产构建；文档钩子、五项静态契约（版本、SQL、权限四方、设计系统、Vue SFC）、模板初始化自测与卫生扫描；中文变更日志、完整开发/测试/部署/上线文档、可复跑本地 HTTP 生命周期脚本与归档体制。
+- **技能与初始化**：`.agents/skills/` 随仓库受版本控制，含 `project-init`（新项目初始化）、`system-design`（需求设计四件套与实现指南）、`local-dev-runbook`（本地启停排障）、`leader-code-review`（用户明确触发的一次性验收评审）。
+
+## 从模板派生新后台项目
+
+慕斯既可以作为默认后台直接运行体验，也可以作为新项目的骨架：
+
+1. 在独立副本/派生仓库中工作，不在慕斯模板源仓库直接改造成某个业务项目。
+2. 阅读并触发 `.agents/skills/project-init/SKILL.md`：访谈中文名、英文帕斯卡名、slug、定位、版权人/年份、是否保留示例工单与品牌资产安排。
+3. 确认方案后运行品牌初始化器（先不加 `--apply` 预检；示例值替换为访谈结果）：
+
+   ```bash
+   python .agents/skills/project-init/scripts/init_project.py --root . \
+     --zh-name "新项目" --en-name NewProject --slug newproject --author "版权人" --year 2026 --apply
+   ```
+
+   脚本同步替换源码/配置/部署/文档中的默认品牌与版权、改名 `Mousse*` 组件目录与 `mousseLoading`/`login-mousse.svg`/`mousse_v0.1.0.sql` 等路径、重置中文 `CHANGELOG.md`、移除 `.template-version` 与模板清单；拒绝覆盖已初始化项目。
+4. 按技能人工重写 README、AGENTS ①、用户更新说明与新项目设计；原创 Logo/背景需新项目提供或后续设计，机械改名不等于品牌换新。验证通过后删除 `project-init` 与 `check_template.py`，再提交 `初始化：<项目名> 项目骨架`。
+
+模板初始化自测由 `python .agents/hooks/check_template.py .` 实际把仓库复制到临时目录完成一次模拟初始化并验证无旧品牌/路径残留、初始化后钩子仍通过。
 
 ## 预览与体验
 
@@ -63,9 +82,23 @@
 │   └── mysql/conf.d/client-charset.cnf
 ├── doc/
 │   ├── system-design/               # 数据字典、页面设计、业务流程、权限矩阵
-│   ├── system-develop/              # 开发指引、测试策略、技术债
+│   ├── system-develop/              # 开发指南、测试策略、技术债、回归清单、本地重建、部署、上线检查
+│   ├── history-version/             # 归档机制：implementation-guide / test-report（当前进行中版本仍在 doc/ 根）
 │   └── v0.1.0-implementation-guide.md
-└── .github/workflows/ci.yml         # 后端测试、前端门禁与仓库卫生
+├── e2e/
+│   ├── run.py                       # static 静态契约 / local 真服务场景统一入口
+│   ├── *_contract.py                # 版本、SQL、权限四方、前端设计系统静态契约
+│   ├── vue_sfc_check.cjs            # Vue 官方编译器模板结构点检
+│   ├── lib.py                       # 标准库 HTTP 客户端
+│   └── demo_ticket_lifecycle.py     # 专用测试实例的真实 HTTP 生命周期场景
+├── .agents/
+│   ├── skills/                      # project-init / system-design / local-dev-runbook / leader-code-review
+│   └── hooks/                       # 版本标注、CSV、模板初始化自测与钩子自测
+├── .template-version                # 模板源状态（新项目初始化后移除）
+├── .template-manifest.json          # 默认可替换品牌值、初始化器入口
+├── AGENTS.md / CONTRIBUTING.md
+├── CHANGELOG.md                     # 中文工程变更日志
+└── .github/workflows/ci.yml         # 后端、前端、仓库门禁、模板自测、卫生扫描与发布一致性
 ```
 
 ## 快速开始
@@ -207,15 +240,14 @@ cd frontend && npm ci && npm run lint && npm run typecheck && npm run build:prod
 cd deploy && docker compose --env-file .env.example config
 ```
 
-- 后端当前 25 个单测通过，覆盖策略归属/终态拒绝、提交编号与重试、受理写受理人、403/404/409、409 不写日志等。Mapper 数据范围与 CAS 条件需真实 MySQL 的集成测试，目前未纳入自动套件，详见[测试策略](doc/system-develop/testing-strategy.md)。
-- 前端类型检查保留若依原生页面的存量类型债务，使用只降不升的棘轮基线（`frontend/typecheck-baseline.json`）；ESLint 与类型检查均以当前实测值为上限。新增或重写的慕斯代码应为 0 error；收口计划见[技术债](doc/system-develop/tech-debt.md)。
+- 后端当前 25 个单测覆盖策略归属/终态拒绝、提交编号与重试、受理写受理人、400/403/404/409、冲突不写日志等。静态契约不连服务；`e2e/demo_ticket_lifecycle.py` 是对专用测试实例执行的真实 HTTP 回归，不等同于已自动化浏览器；Mapper 真库自动容器测试仍列技术债，详见[测试策略](doc/system-develop/testing-strategy.md)。
+- 前端类型检查保留若依原生页面的存量类型债务，使用只降不升的棘轮基线（`frontend/typecheck-baseline.json`）；ESLint 与类型检查均以当前实测值为上限。新增或重写的慕斯代码应为 0 error；收口计划与未验证边界见[技术债](doc/system-develop/tech-debt.md)。
 - 仅提供桌面浏览器后台，无独立移动端 H5 或微信入口；窄窗口使用抽屉侧栏与横向可滚动表格。
 - 不提供离线升级包、回滚账本、企业组织初始化、业务看板、AI 配置或第三方登录；需要这些能力时请作为独立模块扩展。
-- 本仓库只包含源码与部署文件。发布、推送与 GitHub 仓库设置由维护者审核后手动执行。
+- 本仓库只包含源码、治理资产与部署文件；模板不携带原仓库 git 历史、内部资料或真实凭证。发布、推送与 GitHub 仓库设置由维护者审核后手动执行。
 
 ## 贡献与许可
 
-- 开发约定、提交前检查与模块边界见 [AGENTS.md](AGENTS.md) 与 [开发指引](doc/system-develop/project-development.md)。
-- 变更记录见 [CHANGELOG.md](CHANGELOG.md)；版本号在 `frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`、`frontend/package.json` 与 `backend/pom.xml` 保持一致。
-- 代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 SpeakingBottle。
-- 上游若依 RuoYi / RuoYi-Vue 采用 MIT License；Element Plus、Vue、Vite 等依赖保留各自许可，详见 [NOTICE](NOTICE)。
+- 开发约定、交互协议、DoD 与红线见 [AGENTS.md](AGENTS.md)；开发机制、技能/钩子/E2E/文档职责见[开发指引](doc/system-develop/project-development.md)；贡献与模板修改约束见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 变更记录见中文 [CHANGELOG.md](CHANGELOG.md)；版本号在 `frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`、`frontend/package.json` 与 `backend/pom.xml` 保持一致，模板源 `.template-version` 同步。用户向更新说明由 `releaseNotes.ts` 提供。
+- 代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 SpeakingBottle。派生新项目由 `project-init` 替换版权人与默认品牌；上游若依 RuoYi / RuoYi-Vue 采用 MIT License，Element Plus、Vue、Vite 等依赖保留各自许可与版权归属。

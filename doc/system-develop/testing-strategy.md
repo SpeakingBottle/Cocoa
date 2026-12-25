@@ -1,43 +1,79 @@
-# 慕斯测试策略
+# 测试策略（单测 / 静态契约 / 本地 E2E / 验收 / 测试报告）
 
-## 目标
+> 目标不是把“测过”写得好听，而是让每类风险都有最低成本、可重复执行的证据。工具命令按当前 `backend/`、`frontend/`、`e2e/` 真实入口维护；版本冻结后按本文件执行并写报告。
 
-用与模板体量相称的成本保护三类风险：**原生能力不被业务清洗误伤**、**示例工单的权限/状态边界正确**、**开源仓库可干净安装、构建与部署**。不照搬具体业务系统的契约测试。
+## 1. 测试分层与触发时机
 
-## 分层
+| 层级 | 前置 | 入口 | 运行时机 | 负责的风险 |
+|---|---|---|---|---|
+| 后端单元测试 | JDK 17+、Maven | `cd backend && mvn -B -ntp -pl ruoyi-demo -am test` | 改后端即跑；CI 全量 `mvn -B -ntp test` | 策略归属、状态机分支、Service 校验/异常/事务边界、CAS mock 路径、编号重试 |
+| 前端静态门禁 | Node 22、`npm ci` | `cd frontend && npm run lint && npm run typecheck` | 改前端即跑；CI | ESLint 告警棘轮、vue-tsc 错误棘轮、新增/重写文件零错误 |
+| Vue SFC 结构点检 | 前端依赖已安装 | `node e2e/vue_sfc_check.cjs [file...]` | 改 `.vue` 后；CI `static` | 缺结束标签、裸 `<template>`、HTML 注释提前闭合等构建期/渲染期错误 |
+| 仓库静态契约 | Python 3、Node 仅 SFC 需要 | `python e2e/run.py static` | 提交前自检；CI `repo-gate` | 版本四源、模板状态、SQL 幂等/数据边界/权限集合、Controller/SQL/矩阵/前端权限对账、皮肤与挂载点契约 |
+| 真实 HTTP 本地 E2E | 专用测试库 + Redis + 已启动后端 + 测试账号 + 临时关闭验证码 | `python e2e/run.py local --only demo_ticket_lifecycle -v` | 版本冻结、涉及权限/状态机/SQL 改动的验收；人工触发 | 真实 Mapper SQL 范围、CAS 影响行数、时间线事务、字符串 ID、并发败者行为、HTTP 业务码 |
+| 数据库初始化实跑 | MySQL 8 客户端、专用空库 | 顺序执行三份 SQL，增量再执行一次并查询行数 | 改 SQL/基线后、冻结验收 | 基线可导入、增量首次/重跑幂等、字典/角色/授权数量无重复、无示例账号 |
+| Compose 配置 | Docker CLI/Compose 插件 | `docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet` | 改部署即跑；CI | 插值、服务依赖、卷、网络、挂载路径有效 |
+| 容器与浏览器人工验收 | Docker daemon / 真实浏览器 | 按 `deployment.md`、`regression-checklist.md` | 冻结与发布前；当前环境不具备则如实记未执行 | 四容器构建/健康/登录/Nginx 安全头/附件限制、五皮肤明暗、公告、锁屏、窄窗口、无障碍 |
+| 独立代码评审 | 用户明确触发 | `.agents/skills/leader-code-review` | 版本审查时一次性使用 | 权限/并发/契约/死代码/文档偏差；报告用完删除 |
 
-| 层级 | 范围 | 工具与位置 | 触发 |
-|---|---|---|---|
-| 后端单元测试 | `DemoTicketPolicy` 角色/可见范围/编辑/取消/完成与终态；`DemoTicketServiceImpl` 提交编号与重试、字典校验、403/404/409、受理写受理人、归属、无日志冲突 | JUnit 5 + Mockito，`backend/ruoyi-demo/src/test/java` | 每次变更，CI |
-| 后端构建 | 六模块 Reactor 编译、打包与依赖解析 | `mvn -B -ntp test` / `mvn -B -ntp -DskipTests package` | CI、冻结验收 |
-| MySQL SQL 冒烟 | 干净 MySQL 8 顺序执行基线、Quartz、增量两次；核对 33 张表、四组字典 4/4/5/5、三角色授权 4/5/6、无重复、`sys_notice_read` 唯一键 `(notice_id,user_id)` 与默认时间 | `mysql` 客户端；脚本 `backend/sql/*.sql` | 修改 SQL 或冻结验收（手工/环境具备时） |
-| Mapper 集成 | 动态条件、模糊/半开日期筛选、角色数据范围 SQL、CAS 影响行数、时间线排序 | 真实 MySQL 8；尚无自动化 Testcontainers 套件 | 发布前手工或后续补齐 |
-| 前端静态门禁 | ESLint、`vue-tsc --noEmit`（棘轮）、Vite 生产构建 | `frontend/package.json`、`scripts/typecheck-baseline.mjs`、`typecheck-baseline.json` | 每次变更，CI |
-| 部署配置 | Compose 插值、服务依赖、卷与环境变量渲染 | `cd deploy && docker compose --env-file .env.example config` | 修改部署，CI |
-| 端到端手工回归 | 登录/退出/验证码、五皮肤×明暗、公告已读、锁屏、工单三角色矩阵与双开冲突、原生 CRUD 冒烟 | 浏览器，真实 MySQL + Redis + 后端 + 前端 | 版本冻结 |
+单测秒级可本地常跑；静态契约不进服务，是提交前默认门禁；真库、浏览器、容器证据不能用单测或 `compose config` 冒充。
 
-## 后端自动化用例清单（v0.1.0）
+## 2. 后端单测口径
 
-- `DemoTicketPolicyTest`（5）：范围优先级；`canView`；编辑仅本人；取消本人/管理员；完成受理人/管理员与终态拒绝。
-- `DemoTicketServiceImplTest`（20）：提交生成 `pending` 与 `submit` 日志、Redis `INCR` 首次 48h 过期、编号重复重试一次不重复续期、非法字典 400、非法状态 409 且不更新不写日志、管理员对他人待受理编辑 403、未改历史期望日期保留且编辑不写日志、改到过去日期 400、驳回空白原因 400、驳回去空白写日志、受理写受理人与 `accept` 日志、受理人完成、非受理人完成 403、管理员代办不改 `handler_id`、管理员取消他人待受理、范围外详情 403 不读正文、不存在 404、范围内详情返回全文与日志、CAS 影响 0 行 409 不写日志、列表角色范围优先级与筛选归一化、日期倒置 400 与无范围角色空集。
+- 位置 `backend/ruoyi-demo/src/test/java/com/ruoyi/demo`：`DemoTicketPolicyTest`（5）覆盖范围优先级、查看、编辑、取消、完成与终态；`DemoTicketServiceImplTest`（20）覆盖提交编号/重试/TTL、字典、归属、状态冲突无日志、受理写受理人、完成权限、管理员代办、详情正文/时间线、列表归一化与空范围。
+- Mockito mock mapper、字典、Redis；`mockStatic(SecurityUtils.class)` 注入登录身份。断言业务异常 `code` 与消息，不只断言抛异常；验证冲突时 `update` 不执行或影响 0 行时不 insert 日志。
+- 纯规则留 Policy；Controller 薄、Service 事务边界清晰。新写 SQL 分支（数据范围、CAS、筛选）若不能由单测真实覆盖，必须在测试报告列“待真库验证”并配 E2E/人工证据，不宣称 mock 已证明 SQL 正确。
+- CI 运行全部模块测试并打包 jar；JaCoCo 覆盖率只作基线统计，不设虚高阈值。`*IT` 或需 Docker 的集成测试不混入秒级单测，接入独立 profile 后单列。
 
-## 前端门禁口径
+## 3. 前端与静态契约口径
 
-- `npm run lint`：0 error；warning 总数不得超过 `package.json` 中 `--max-warnings`（当前实测基线）。
-- `npm run typecheck`：`vue-tsc --noEmit` 错误数不得超过 `typecheck-baseline.json`；修掉旧错误时调低基线，禁止为通过而调高。新写与重写文件必须 0 error。
-- `npm run build:prod`：必须成功，`dist/` 不入库。构建输出包含 gzip 时只校验产物生成，不提交压缩文件。
+- ESLint：`npm run lint` 必须 0 error；warning 不超过 `package.json` 的 `--max-warnings`（当前实测棘轮）。vue-tsc：`npm run typecheck` 错误数不得超过 `frontend/typecheck-baseline.json`，修掉旧错误同步调低，不调高；新增与重写慕斯文件 0 error。构建 `npm run build:prod` 仅由 Vite 转译，不替代类型检查。
+- 静态契约纯标准库 Python（SFC 点检需前端 node_modules 的 Vue 编译器）。所有脚本按 `__file__` 定位仓库根，不依赖 cwd；输出中文可读定位；每项登记在 `e2e/run.py` 唯一清单。
+- 当前 Mousse 基线契约：`version_contract`、`sql_contract`、`permission_contract`、`frontend_contract`、`vue_sfc_check`。后续新增状态/权限/主题规则优先补相应脚本，不靠评审记忆。
+- 模板初始化后由 `init_project.py` 改名 SQL/组件/加载器/背景路径；契约不得写死模板品牌目录，应匹配改名后的实际文件或约定模式。`check_template.py` 在临时副本实际初始化一次并跑初始化后钩子，防止模板自测只测源状态。
 
-## 手工回归重点
+## 4. 本地 E2E 场景与数据规范
 
-1. 干净环境初始化 SQL → 用 `admin` 登录 → 首次安全提醒/个人中心修改密码。
-2. 五套皮肤（原味、香草奶油、抹茶、莓果、海盐）× 自动/浅/深，检查登录、首页、列表、空态、锁屏；默认皮肤不铺底。
-3. 公告：点击即已读、全部已读幂等、公告管理查看已读用户、删除公告无孤儿记录。
-4. 示例工单：三种示例角色按钮/接口/数据范围逐项对照权限矩阵；终态无可用动作；双开同时受理仅一人成功；驳回空原因、超长标题/描述/备注、过去日期、非法字典值均拒绝且保留输入。
-5. 原生页面：用户/角色/菜单/部门/字典/公告至少一次查询与新增修改删除冒烟；操作日志不再出现业务编号列；部门无缩写字段。
-6. 安全检查：没有 `.env` 入库、没有真实密钥或客户信息、受保护附件直链不能经 Nginx 下载、头像可正常显示。
+- 入口与场景见 `e2e/README.md`。`demo_ticket_lifecycle.py` 使用真实 HTTP 与专用测试账号，覆盖主链、编辑/类型不可改、管理员不越权编辑、驳回/取消/完成终态、空白/超长/非法字典/过去日期、双线程并发受理、管理员自办与代办、跨范围 403、缺失 404、非法 ID 400。
+- 专用测试库一次性初始化后，账号由管理员在后台创建并绑定角色；脚本只从环境变量读账号口令，不落库、不打印 token/口令。需要关闭验证码的测试配置只限可丢弃本机实例，不能写入生产配置或长期共享环境。
+- 脚本创建的数据必须带可识别前缀（`E2E自动化-<时间戳>`），不依赖固定自增 ID，不用保留编号段；不包含自动删库脚本。允许保留在专用库供复核，重新建库即清理。若未来加清理动作，必须先核对范围并取得授权。
+- 并发断言接受真实业务竞态的合法结果：一个成功，败者因权限/范围或状态返回 403/409；只断言最终一致性与仅一条 accept 日志，不硬编码赢家。
+- 其他后续场景优先级：真库 SQL 幂等/重复授权计数、Mapper 参数对账、公告已读幂等、登录/权限缓存失效；每个新场景登记 `LOCAL_SUITE` 与回归清单，不在临时终端里跑完就算完成。
 
-## 已知缺口
+## 5. 回归清单与人工验收
 
-- 未引入 Testcontainers：Mapper XML 的数据范围、半开日期与条件更新依赖真实 MySQL 的集成验证，当前以 XML 审阅、SQL 语法实跑与策略/服务单测组合覆盖。
-- 前端尚无 Playwright/Cypress 端到端自动套件；手工回归清单是发布前必做项。
-- 若运行环境没有可用 Docker 守护进程，只能执行 `docker compose config`，四容器实跑需要另行补证。
+- 按 `doc/system-develop/regression-checklist.md` 逐项执行，覆盖环境与数据库初始化、认证/会话、三种示例角色权限矩阵、工单状态机/并发/日志/分页筛选、原生系统管理、公告与首页、五皮肤×明暗与原味、加载/空态/错误态、窄窗口与键盘、Docker/Nginx 附件限制。
+- 浏览器验收必须使用真实构建或开发页面并截图/记录环境；没有图形环境时写明未执行，不把静态构建通过写成视觉通过。
+- 容器验收记录 `docker compose ps` 健康状态、首次初始化日志、`/captchaImage` 与前端首页、登录后主流程、`/prod-api/profile/` 非头像返回 403、backend 未直接对外暴露。仅 `config` 通过只证明编排可渲染。
+- 用户明确确认功能无误是进入发布的前提；评审或自动化通过不代替用户验收。
+
+## 6. 测试报告模板（`doc/vX.Y.Z-test-report.md`，归档移入 `doc/history-version/test-report/`）
+
+```markdown
+# 慕斯 vX.Y.Z 测试报告
+## 1. 元信息
+- 测试日期 / 提交 HEAD / 分支 / 模板或初始化项目 / 验证环境（OS、JDK、Maven、Node、npm、MySQL、Redis、Docker）
+## 2. 执行结果总览
+| 检查 | 命令 | 实测结果 | 证据位置/说明 |
+## 3. 后端单测与构建
+- 模块数、测试数、失败/错误/跳过、耗时、jar 大小、覆盖率（只统计则注明无阈值）
+## 4. 前端与静态契约
+- lint error/warning 与上限、typecheck 错误数与基线、build 产物文件数/大小、`run.py static` 各脚本结果、模板自测通过项
+## 5. 真库与本地 E2E
+- SQL 首次/重跑、表/字典/权限计数、E2E 场景断言数、未跑项及原因
+## 6. 浏览器与容器验收
+- 逐项结果/截图索引；不可用环境写未执行，不推测
+## 7. 缺陷与修复复验
+- 现象、根因、修复文件、回归断言、复测结果；确认不是产品缺陷的误报也说明依据
+## 8. 文档同口径
+- 四件套/权限/版本/用户说明/CHANGELOG/模板清单核对
+## 9. 遗留风险与技术债
+- 对应 tech-debt 台账，结论“可进入人工验收/可发布/不通过”与边界
+```
+
+## 7. 冻结与缺陷闭环
+
+1. 开发期只跑受影响测试；修 bug 先补能复现的回归断言并确认红灯，再改代码见绿灯；跨公共契约改动才扩展直接使用方。
+2. 版本冻结后在最终代码跑一次完整检查；若冻结后仍改产品代码/测试，重新跑受影响测试与完整检查，最终计数只在冻结后写一次。
+3. 文档收口只改文档时跑文档钩子与静态契约，不重跑产品全套；若发现必须改代码或测试，回到上一步。
+4. 报告区分“通过”“失败已修”“未执行/环境不具备”“后续排期”；禁止把未执行写成通过，也不把已知缺陷藏到脚注。
