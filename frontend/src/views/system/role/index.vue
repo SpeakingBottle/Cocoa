@@ -49,6 +49,7 @@
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>
          </el-form-item>
       </el-form>
+      <teleport to="#ms-admin-header-actions" defer>
       <el-row :gutter="10" class="mb8">
          <el-col :span="1.5">
             <el-button
@@ -84,6 +85,7 @@
             </el-tooltip>
          </el-col>
       </el-row>
+      </teleport>
 
       <!-- 表格数据 -->
       <el-table v-loading="loading" :data="roleList" @selection-change="handleSelectionChange">

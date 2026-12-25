@@ -51,6 +51,7 @@
          </el-form-item>
       </el-form>
 
+      <teleport to="#ms-admin-header-actions" defer>
       <el-row :gutter="10" class="mb8">
          <el-col :span="1.5">
             <el-button
@@ -87,6 +88,7 @@
             </el-tooltip>
          </el-col>
       </el-row>
+      </teleport>
 
       <el-table ref="logininforRef" v-loading="loading" :data="logininforList" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
         <template #empty>

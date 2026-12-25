@@ -149,7 +149,9 @@ html[data-skin]:not([data-skin='default']) {
     background-color: transparent;
   }
 
-  .ms-cell-status .el-tag,
+  /* 裸压在背景上的文字：页头说明、页面级说明、空态说明从次要色提到常规色 */
+  .ms-page-header__desc,
+  .ms-hint--page:not(.ms-hint--warn),
   .el-empty__description p {
     color: var(--el-text-color-regular);
   }
@@ -161,7 +163,7 @@ html[data-skin]:not([data-skin='default']) {
 
   .el-form.ms-filter-form,
   .ms-admin-skin .app-container .el-form--inline {
-    background-color: var(--el-bg-color);
+    background-color: var(--el-fill-color-light);
     background-color: color-mix(in srgb, var(--el-color-primary) 3%, var(--el-bg-color));
     border-color: color-mix(in srgb, var(--el-color-primary) 9%, transparent);
     box-shadow: var(--ms-skin-card-shadow);
@@ -173,12 +175,15 @@ html[data-skin]:not([data-skin='default']) {
   }
 
   .ms-page .el-card,
-  .ms-admin-skin .el-card {
+  .ms-admin-skin .el-card,
+  .home .el-card {
     box-shadow: var(--ms-skin-card-shadow);
   }
 
+  /* 悬停抬升：叠加 .is-hover-shadow:hover 的更具体选择器与更深一档投影 */
   .ms-page .el-card.is-hover-shadow:hover,
-  .ms-admin-skin .el-card.is-hover-shadow:hover {
+  .ms-admin-skin .el-card.is-hover-shadow:hover,
+  .home .el-card.is-hover-shadow:hover {
     box-shadow: var(--ms-skin-card-shadow-hover);
   }
 

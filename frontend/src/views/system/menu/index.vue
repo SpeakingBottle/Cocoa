@@ -26,6 +26,7 @@
          </el-form-item>
       </el-form>
 
+      <teleport to="#ms-admin-header-actions" defer>
       <el-row :gutter="10" class="mb8">
          <el-col :span="1.5">
             <el-button
@@ -53,6 +54,7 @@
             >展开/折叠</el-button>
          </el-col>
       </el-row>
+      </teleport>
 
       <el-table
          v-if="refreshTable"

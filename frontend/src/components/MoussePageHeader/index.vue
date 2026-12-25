@@ -1,58 +1,27 @@
 <template>
-  <header class="ms-page-header">
-    <div class="ms-page-header__text">
-      <h2 class="ms-page-header__title">{{ pageTitle }}</h2>
+  <!-- 页面报头：页面名取左侧菜单名（route.meta.title）+ 一句用途 + 页面级操作。 -->
+  <div class="ms-page-header">
+    <div class="ms-page-header__main">
+      <h1 class="ms-page-header__title">{{ pageTitle }}</h1>
       <p v-if="description" class="ms-page-header__desc">{{ description }}</p>
     </div>
-    <div v-if="$slots.default" class="ms-page-header__actions">
+    <div v-if="$slots.actions || $slots.default" class="ms-page-header__actions">
+      <slot name="actions" />
       <slot />
     </div>
-  </header>
+  </div>
 </template>
 
 <script setup lang="ts">
-/** 页面报头：标题读取当前路由 meta.title，说明由页面传入，可选右侧操作插槽。 */
 defineOptions({ name: 'MoussePageHeader' })
 defineProps({
-  description: { type: String, default: '' }
+  /** 一句话说清「这一页是什么 + 在这里做什么」，显示在标题下方 */
+  description: {
+    type: String,
+    default: ''
+  }
 })
+
 const route = useRoute()
-const pageTitle = computed(() => String(route.meta?.title || ''))
+const pageTitle = computed(() => String(route.meta.title || ''))
 </script>
-
-<style scoped lang="scss">
-.ms-page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-bottom: 16px;
-
-  &__text {
-    min-width: 0;
-  }
-
-  &__title {
-    margin: 0;
-    font-size: var(--ms-text-lg);
-    font-weight: var(--ms-weight-semibold);
-    line-height: 1.4;
-    color: var(--el-text-color-primary);
-  }
-
-  &__desc {
-    margin: 6px 0 0;
-    font-size: var(--ms-text-sm);
-    line-height: 1.65;
-    color: var(--el-text-color-secondary);
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-}
-</style>

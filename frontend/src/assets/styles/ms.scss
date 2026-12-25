@@ -1,0 +1,348 @@
+/**
+ * 慕斯页面公共视觉层：报头 / 筛选带 / 列表表格 / 管理页统一皮肤。
+ *
+ * 只新增 `ms-` 前缀的公共类，不改全局元素；需要覆写 Element Plus 时一律挂在
+ * `ms-page` / `ms-list-page` / `ms-admin-skin` 等容器下，避免波及未套壳的页面。
+ * 颜色与字号走 Element CSS 变量（`--el-*`），圆角走 radius.scss 的 `--ms-radius-*`。
+ * 间距统一到 4 / 8 / 16 / 24 一档。
+ */
+
+/* ---------- 页面分区与报头 ---------- */
+
+.ms-page-card {
+  margin-bottom: 16px;
+}
+
+.el-card.ms-page-card {
+  border-radius: var(--ms-radius-md);
+}
+
+.ms-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.ms-page-header__main {
+  min-width: 0;
+}
+
+.ms-page-header__title {
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: var(--ms-text-lg);
+  font-weight: var(--ms-weight-semibold);
+  line-height: var(--ms-leading-tight);
+}
+
+.ms-page-header__desc {
+  margin: 4px 0 0;
+  color: var(--el-text-color-secondary);
+  font-size: var(--ms-text-sm);
+  line-height: var(--ms-leading-base);
+}
+
+.ms-page-header__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ---------- 列表页筛选带 ---------- */
+
+.el-form.ms-filter-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px 24px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background-color: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--ms-radius-md);
+}
+
+.el-form--inline.ms-filter-form .el-form-item,
+.el-form.ms-filter-form .el-form-item {
+  margin: 0;
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .ms-filter-form:has(> .el-form-item:nth-child(3)):not(:has(> .el-form-item:nth-child(4))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ms-filter-form .el-form-item__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ms-filter-form .el-form-item__content > .el-input,
+.ms-filter-form .el-form-item__content > .el-select,
+.ms-filter-form .el-form-item__content > .el-date-editor,
+.ms-filter-form .el-form-item__content > .el-autocomplete {
+  width: 100%;
+}
+
+.ms-filter-form .ms-filter-actions {
+  display: flex;
+  grid-column: -2 / -1;
+  align-self: end;
+  justify-self: end;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- 列表页表格 ---------- */
+
+.ms-list-page .el-table,
+.ms-admin-skin .app-container .el-table {
+  overflow: clip;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--ms-radius-md);
+}
+
+.ms-list-page .el-table__header-wrapper,
+.ms-admin-skin .app-container .el-table__header-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.ms-list-page .el-table th.el-table__cell,
+.ms-admin-skin .app-container .el-table th.el-table__cell {
+  background-color: var(--el-fill-color-light);
+  color: var(--el-text-color-secondary);
+  font-size: var(--ms-text-sm);
+  font-weight: var(--ms-weight-medium);
+}
+
+html.dark .ms-list-page .el-table th.el-table__cell,
+html.dark .ms-admin-skin .app-container .el-table th.el-table__cell {
+  color: var(--el-text-color-regular);
+}
+
+/* 固定操作列压在滚动区之上：横向滚动时用一道发丝线 + 投影标出覆盖层边界 */
+.ms-list-page .el-table--scrollable-x:not(.is-scrolling-right) .el-table-fixed-column--right.is-first-column,
+.ms-admin-skin .app-container .el-table--scrollable-x:not(.is-scrolling-right) .el-table-fixed-column--right.is-first-column {
+  box-shadow:
+    inset 1px 0 0 var(--el-border-color-lighter),
+    -8px 0 12px -8px rgb(0 0 0 / 22%);
+}
+
+html.dark .ms-list-page .el-table--scrollable-x:not(.is-scrolling-right) .el-table-fixed-column--right.is-first-column,
+html.dark .ms-admin-skin .app-container .el-table--scrollable-x:not(.is-scrolling-right) .el-table-fixed-column--right.is-first-column {
+  box-shadow:
+    inset 1px 0 0 var(--el-border-color-lighter),
+    -8px 0 12px -8px rgb(0 0 0 / 60%);
+}
+
+/* ---------- 动效基调 ---------- */
+
+:root {
+  --ms-duration-fast: 150ms;
+  --ms-duration: 200ms;
+  --ms-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --el-transition-duration: var(--ms-duration);
+  --el-transition-duration-fast: var(--ms-duration-fast);
+}
+
+@keyframes ms-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.ms-page .el-empty,
+.ms-page .el-pagination,
+.ms-admin-skin .el-empty,
+.ms-admin-skin .el-pagination {
+  animation: ms-fade-in var(--ms-duration) var(--ms-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-page .el-empty,
+  .ms-page .el-pagination,
+  .ms-admin-skin .el-empty,
+  .ms-admin-skin .el-pagination {
+    animation: none;
+  }
+}
+
+/* ---------- 通用文字与容器辅助类 ---------- */
+
+.ms-hint {
+  width: 100%;
+  margin-top: 4px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.ms-hint--page {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.ms-hint--inline {
+  width: auto;
+  margin-top: 0;
+  margin-left: 8px;
+}
+
+.ms-hint--warn {
+  color: var(--el-color-warning);
+}
+
+.ms-text-muted {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.ms-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.ms-section-sub {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.ms-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.ms-actions--divided {
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.ms-mono {
+  font-family: Consolas, Monaco, monospace;
+}
+
+.ms-mono--muted {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.ms-empty-box {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+
+/* ---------- 管理页统一皮肤（系统管理 / 系统监控） ----------
+ * 由 AppMain 按路由挂到页面外壳 .ms-admin-skin 上，不写裸 Element 选择器，
+ * 也不波及业务页；Druid 整页内嵌不套这层壳。
+ * 目标是把系统管理 / 系统监控页的搜索区、表格、操作行收到与业务页同一套视觉语言。
+ */
+.ms-admin-skin .app-container .el-form--inline {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px 24px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background-color: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--ms-radius-md);
+}
+
+.ms-admin-skin .app-container .el-form--inline .el-form-item {
+  margin: 0;
+  min-width: 0;
+  width: auto !important;
+}
+
+.ms-admin-skin .app-container .el-form--inline .el-form-item__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ms-admin-skin .app-container .el-form--inline .el-form-item__content > .el-input,
+.ms-admin-skin .app-container .el-form--inline .el-form-item__content > .el-select,
+.ms-admin-skin .app-container .el-form--inline .el-form-item__content > .el-date-editor,
+.ms-admin-skin .app-container .el-form--inline .el-form-item__content > .el-autocomplete {
+  width: 100% !important;
+}
+
+.ms-admin-skin .app-container .el-form--inline > .el-form-item:last-child {
+  grid-column: -2 / -1;
+  justify-self: end;
+  align-self: end;
+}
+
+.ms-admin-skin .app-container .el-form--inline > .el-form-item:last-child .el-form-item__content {
+  justify-content: flex-end;
+}
+
+@media (min-width: 1200px) {
+  .ms-admin-skin .app-container .el-form--inline:has(> .el-form-item:nth-child(4)):not(:has(> .el-form-item:nth-child(5))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ms-admin-skin .app-container .el-dialog .el-form--inline,
+.ms-admin-skin .app-container .el-drawer .el-form--inline {
+  display: block;
+  padding: 0;
+  margin-bottom: 0;
+  background: transparent;
+  border: 0;
+}
+
+/* 页面操作行：通过 Teleport 收到报头右侧，横向排开、间距 8px */
+.ms-admin-skin__actions .mb8 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+}
+
+.ms-admin-skin__actions .mb8 .el-col {
+  flex: none;
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 !important;
+}
+
+.ms-admin-skin__actions .mb8 .top-right-btn {
+  margin: 0 !important;
+}
+
+.ms-admin-skin .app-container .el-table .small-padding .cell {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.ms-admin-skin .app-container .el-table .fixed-width .el-button--small {
+  width: auto;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+.ms-admin-skin > .ms-admin-skin__header + .app-container {
+  padding-top: 16px !important;
+}

@@ -45,6 +45,7 @@
          </el-form-item>
       </el-form>
 
+      <teleport to="#ms-admin-header-actions" defer>
       <el-row :gutter="10" class="mb8">
          <el-col :span="1.5">
             <el-button
@@ -89,6 +90,7 @@
             >刷新缓存</el-button>
          </el-col>
       </el-row>
+      </teleport>
 
       <el-table v-loading="loading" :data="configList" @selection-change="handleSelectionChange">
         <template #empty>

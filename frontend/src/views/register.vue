@@ -134,7 +134,7 @@ function handleRegister(): void {
         }).catch(() => {})
       }).catch(() => {
         loading.value = false
-        if (captchaEnabled) {
+        if (captchaEnabled.value) {
           getCode()
         }
       })
@@ -156,19 +156,14 @@ getCode()
 </script>
 
 <style lang='scss' scoped>
-/* 注册页沿用慕斯原创分层背景与磨砂表单卡；后台关闭注册时不展示登录页入口。 */
+/* 注册页与登录页同口径：单卡居中，背景沿用慕斯分层插画 / 当前皮肤艺术图。 */
 .register {
-  position: relative;
-  isolation: isolate;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
   height: 100%;
-  overflow: auto;
+  padding: 16px;
   box-sizing: border-box;
-  padding: 40px 16px 28px;
   background-color: #fff6ec;
   background-image: url('../assets/images/login-mousse.svg');
   background-repeat: no-repeat;
@@ -177,102 +172,75 @@ getCode()
 }
 
 .title {
-  margin: 0 auto 24px;
+  margin: 0 auto 22px;
   text-align: center;
-  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #3b2a26;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--el-text-color-regular);
 }
 
 .register-form {
-  position: relative;
-  z-index: 1;
-  width: 404px;
+  width: 400px;
   max-width: 100%;
+  padding: 25px 25px 5px;
   box-sizing: border-box;
-  padding: 30px 34px 26px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: var(--ms-radius-lg);
-  background: rgba(255, 252, 248, 0.8);
-  backdrop-filter: blur(26px) saturate(135%);
-  -webkit-backdrop-filter: blur(26px) saturate(135%);
-  box-shadow: 0 2px 6px rgba(126, 69, 43, 0.06), 0 24px 60px rgba(126, 69, 43, 0.17);
+  background: var(--el-bg-color-overlay);
+  box-shadow: var(--el-box-shadow-light);
+  z-index: 1;
 
-  :deep(.el-form-item) {
-    margin-bottom: 20px;
+  .el-input {
+    height: 40px;
+    input {
+      height: 40px;
+    }
   }
 
-  :deep(.el-input__wrapper) {
-    min-height: 42px;
-    border-radius: var(--ms-radius-md);
-    background: rgba(255, 255, 255, 0.72);
+  .input-icon {
+    height: 39px;
+    width: 14px;
+    margin-left: 0;
   }
-
-  .el-button {
-    height: 44px;
-    border-radius: var(--ms-radius-md);
-    font-weight: 600;
-  }
-}
-
-.input-icon {
-  width: 16px;
-  height: 16px;
-  color: #b08b77;
-}
-
-.register-tip {
-  font-size: 13px;
-  line-height: 1.7;
-  text-align: left;
-  color: #8c6f62;
 }
 
 .register-code {
-  flex: 0 0 112px;
-  width: 112px;
-  height: 42px;
-  overflow: hidden;
-  border-radius: var(--ms-radius-md);
-  border: 1px solid rgba(138, 98, 77, 0.2);
-  background: rgba(255, 255, 255, 0.8);
-  cursor: pointer;
+  width: 33%;
+  height: 40px;
+  float: right;
+  margin-left: auto;
+
+  img {
+    cursor: pointer;
+    vertical-align: middle;
+  }
 }
 
 .register-code-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.register-form :deep(.el-form-item .el-form-item__content) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 10px;
-}
-
-.register-form :deep(.el-form-item .el-form-item__content > .el-input) {
-  flex: 1 1 180px;
-}
-
-.register-form :deep(.el-form-item .el-form-item__content > .el-button) {
-  flex: 1 1 100%;
-  width: 100%;
+  height: 40px;
+  padding-left: 12px;
 }
 
 .el-register-footer {
-  position: relative;
-  z-index: 1;
-  margin-top: 22px;
+  height: 40px;
+  line-height: 40px;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
   text-align: center;
   font-size: 12px;
-  line-height: 20px;
   letter-spacing: 0.04em;
-  color: rgba(59, 42, 38, 0.64);
+  color: rgba(59, 42, 38, 0.7);
+  pointer-events: none;
+  z-index: 1;
+}
+</style>
+
+<!-- 皮肤 / 明暗取决于根元素 html 状态，单独放非 scoped 样式块，选择器只命中注册页。 -->
+<style lang="scss">
+html[data-skin]:not([data-skin='default']) .register {
+  background-image: var(--ms-skin-page-art);
 }
 
 html.dark .register {
@@ -281,66 +249,27 @@ html.dark .register {
     url('../assets/images/login-mousse.svg');
 }
 
-html.dark .title {
-  color: #fff6ec;
-}
-
-html.dark .register-form {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(27, 22, 21, 0.78);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24), 0 28px 70px rgba(0, 0, 0, 0.44);
-
-  :deep(.el-input__wrapper) {
-    background: rgba(255, 255, 255, 0.055);
-  }
-
-  :deep(.el-input__inner) {
-    color: #fff6ec;
-  }
-}
-
-html.dark .input-icon,
-html.dark .register-tip {
-  color: rgba(255, 236, 216, 0.68);
-}
-
-html.dark .el-register-footer {
-  color: rgba(255, 246, 236, 0.58);
-}
-
-html.dark .register-code {
-  border-color: rgba(255, 236, 216, 0.16);
-  background: rgba(255, 255, 255, 0.82);
-}
-
-html[data-skin]:not([data-skin='default']) .register {
-  background-image: var(--ms-skin-page-art);
-  background-position: center;
-  background-size: cover;
-}
-
 html.dark[data-skin]:not([data-skin='default']) .register {
-  background-image: linear-gradient(rgba(12, 10, 12, 0.38), rgba(12, 10, 12, 0.48)), var(--ms-skin-art, var(--ms-skin-page-art));
+  background-color: #10131a;
+  background-image: linear-gradient(rgba(12, 10, 12, 0.42), rgba(12, 10, 12, 0.52)), var(--ms-skin-page-art);
 }
 
-html[data-skin]:not([data-skin='default']) .register-form {
-  box-shadow: 0 1px 2px rgba(16, 40, 80, 0.06), 0 18px 44px rgba(16, 40, 80, 0.16);
+html.dark .register .el-register-footer {
+  color: rgba(255, 246, 236, 0.82);
 }
 
-html.dark[data-skin]:not([data-skin='default']) .register-form {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 20px 48px rgba(0, 0, 0, 0.45);
+html[data-skin]:not([data-skin='default']) .el-register-footer {
+  width: auto;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 0 14px;
+  border-radius: var(--ms-radius-pill);
+  background: rgba(0, 0, 0, 0.58);
+  color: rgba(255, 255, 255, 0.96);
 }
 
 @media (max-width: 640px) {
-  .register {
-    justify-content: flex-start;
-    padding-top: 28px;
-  }
-
-  .register-form {
-    padding: 26px 22px 22px;
-  }
-
   html[data-skin]:not([data-skin='default']) .register {
     background-image: var(--ms-skin-mobile-art);
   }
