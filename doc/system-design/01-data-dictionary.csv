@@ -1,0 +1,49 @@
+对象,字段,中文名,类型,长度/约束,必填,默认值,说明
+demo_ticket,ticket_id,工单ID,bigint,20；主键自增,是,自增,提交时由数据库生成；工单唯一标识；不作为业务编号展示
+demo_ticket,ticket_no,工单编号,varchar,32；唯一索引 uk_ticket_no,是,无,格式 MT-yyyyMMdd-NNNN（MT 为 Mousse Ticket；按天从 0001 递增）；提交时生成后不可修改；列表与详情展示
+demo_ticket,title,工单标题,varchar,120,是,无,1–120 个字符；去除首尾空白后保存；列表搜索与详情标题
+demo_ticket,ticket_type,工单类型,varchar,20,是,无,字典 demo_ticket_type；创建时选择；提交后不可修改
+demo_ticket,priority,优先级,varchar,20,是,medium,字典 demo_ticket_priority；待受理阶段可修改；受理后不可修改
+demo_ticket,status,工单状态,varchar,20,是,pending,字典 demo_ticket_status；提交固定为 pending；只允许由工单动作迁移（见 03）；不接受前端直接传值修改
+demo_ticket,description,问题描述,text,应用层限制 1–2000 字符,是,无,去除首尾空白后非空；列表不展示全文；详情完整展示；待受理阶段可修改
+demo_ticket,applicant_id,申请人ID,bigint,20；普通索引 idx_applicant_status（applicant_id，status）,是,无,关联 sys_user.user_id；提交时取当前登录用户；不可由前端指定；申请人数据范围判定依据
+demo_ticket,handler_id,受理人ID,bigint,20；普通索引 idx_handler_status（handler_id，status）,否,NULL,关联 sys_user.user_id；仅受理动作写入当前操作人；其余动作不改写；待受理时为 NULL
+demo_ticket,expected_date,期望完成日期,date,无,否,NULL,选填；填写时不得早于服务器当前日期；仅作展示，不驱动状态流转
+demo_ticket,create_by,创建者,varchar,64,是,''（空字符串）,系统自动填充为提交人登录账号；写入后不变
+demo_ticket,create_time,创建时间,datetime,无,是,CURRENT_TIMESTAMP,服务器时间；即提交时间；列表默认按此倒序
+demo_ticket,update_by,更新者,varchar,64,是,''（空字符串）,系统自动填充为最近一次修改或流转的操作人登录账号
+demo_ticket,update_time,更新时间,datetime,无,否,NULL,服务器时间；每次修改或流转时刷新；新建提交时初始化为创建时间
+demo_ticket_log,log_id,记录ID,bigint,20；主键自增,是,自增,每次动作追加一条；日志唯一标识
+demo_ticket_log,ticket_id,工单ID,bigint,20；普通索引 idx_ticket_id,是,无,关联 demo_ticket.ticket_id；日志随工单永久保留；工单不提供物理删除
+demo_ticket_log,action,动作编码,varchar,20,是,无,字典 demo_ticket_action；与 to_status 的对应关系见 03 业务流程；只追加不修改
+demo_ticket_log,from_status,变更前状态,varchar,20,否,NULL,字典 demo_ticket_status；submit 动作为 NULL；其余动作必填且必须等于动作执行前工单的 status
+demo_ticket_log,to_status,变更后状态,varchar,20,是,无,字典 demo_ticket_status；submit→pending；accept→processing；reject→rejected；complete→completed；cancel→cancelled
+demo_ticket_log,operator_id,操作人ID,bigint,20,是,无,关联 sys_user.user_id；取当前登录用户；不可由前端指定
+demo_ticket_log,remark,备注或原因,varchar,500,否,NULL,reject 必填（驳回原因）；cancel 与 complete 选填；submit 与 accept 不写入；去除首尾空白后保存
+demo_ticket_log,create_time,操作时间,datetime,无,是,CURRENT_TIMESTAMP,服务器时间；与工单状态更新处于同一事务；时间线按 log_id 升序展示
+sys_notice_read,read_id,已读记录ID,bigint,20；主键自增,是,自增,同一用户同一公告仅一条记录
+sys_notice_read,notice_id,公告ID,int,4；联合唯一索引 uk_notice_user（notice_id，user_id）,是,无,关联 sys_notice.notice_id；仅统计 status 为 0 的正常公告；删除公告时按 notice_id 清理已读记录
+sys_notice_read,user_id,用户ID,bigint,20；联合唯一索引 uk_notice_user（notice_id，user_id）,是,无,关联 sys_user.user_id；取当前登录用户；用于未读数与已读用户查询
+sys_notice_read,read_time,阅读时间,datetime,无,是,CURRENT_TIMESTAMP,服务器时间；首次标记已读时写入；重复标记不覆盖原时间
+demo_ticket_type,dict_type,字典类型编码,varchar,100；sys_dict_type 主键语义,是,无,固定值 demo_ticket_type；dict_name=示例工单类型；本组各行字段列存放 sys_dict_data.dict_value
+demo_ticket_type,consult,咨询建议,dict_value,varchar(100),是,无,dict_sort=1；用于 demo_ticket.ticket_type 的下拉与标签展示
+demo_ticket_type,fault,故障报修,dict_value,varchar(100),是,无,dict_sort=2；用于 demo_ticket.ticket_type 的下拉与标签展示
+demo_ticket_type,request,需求申请,dict_value,varchar(100),是,无,dict_sort=3；用于 demo_ticket.ticket_type 的下拉与标签展示
+demo_ticket_type,other,其他,dict_value,varchar(100),是,无,dict_sort=4；用于 demo_ticket.ticket_type 的下拉与标签展示
+demo_ticket_priority,dict_type,字典类型编码,varchar,100；sys_dict_type 主键语义,是,无,固定值 demo_ticket_priority；dict_name=示例工单优先级；本组各行字段列存放 sys_dict_data.dict_value
+demo_ticket_priority,low,低,dict_value,varchar(100),是,无,dict_sort=1；用于 demo_ticket.priority 的下拉与标签展示
+demo_ticket_priority,medium,中,dict_value,varchar(100),是,无,dict_sort=2；用于 demo_ticket.priority 的下拉与标签展示；新建工单默认值
+demo_ticket_priority,high,高,dict_value,varchar(100),是,无,dict_sort=3；用于 demo_ticket.priority 的下拉与标签展示
+demo_ticket_priority,urgent,紧急,dict_value,varchar(100),是,无,dict_sort=4；用于 demo_ticket.priority 的下拉与标签展示
+demo_ticket_status,dict_type,字典类型编码,varchar,100；sys_dict_type 主键语义,是,无,固定值 demo_ticket_status；dict_name=示例工单状态；本组各行字段列存放 sys_dict_data.dict_value
+demo_ticket_status,pending,待受理,dict_value,varchar(100),是,无,dict_sort=1；初始状态；仅 submit 动作进入
+demo_ticket_status,processing,处理中,dict_value,varchar(100),是,无,dict_sort=2；仅 accept 动作进入
+demo_ticket_status,completed,已完成,dict_value,varchar(100),是,无,dict_sort=3；仅 complete 动作进入；终态
+demo_ticket_status,rejected,已驳回,dict_value,varchar(100),是,无,dict_sort=4；仅 reject 动作进入；终态
+demo_ticket_status,cancelled,已取消,dict_value,varchar(100),是,无,dict_sort=5；仅 cancel 动作进入；终态
+demo_ticket_action,dict_type,字典类型编码,varchar,100；sys_dict_type 主键语义,是,无,固定值 demo_ticket_action；dict_name=示例工单动作；本组各行字段列存放 sys_dict_data.dict_value
+demo_ticket_action,submit,提交,dict_value,varchar(100),是,无,dict_sort=1；无前态；目标状态 pending；写入 demo_ticket_log
+demo_ticket_action,accept,受理,dict_value,varchar(100),是,无,dict_sort=2；前态 pending；目标状态 processing；写入受理人；写入 demo_ticket_log
+demo_ticket_action,reject,驳回,dict_value,varchar(100),是,无,dict_sort=3；前态 pending；目标状态 rejected；必须填写原因；写入 demo_ticket_log
+demo_ticket_action,complete,完成,dict_value,varchar(100),是,无,dict_sort=4；前态 processing；目标状态 completed；仅受理人本人可执行；写入 demo_ticket_log
+demo_ticket_action,cancel,取消,dict_value,varchar(100),是,无,dict_sort=5；前态 pending；目标状态 cancelled；仅申请人本人可执行；写入 demo_ticket_log
