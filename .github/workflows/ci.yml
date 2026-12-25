@@ -80,7 +80,9 @@ jobs:
           if git ls-files | grep -E '(^|/)(CLAUDE\.md|\.env|id_rsa)|\.(pem|key|p12|jks|pyc)$'; then
             echo '::error::Forbidden local/credential file is tracked'; exit 1
           fi
-          if git grep -nEI -- . ':!frontend/package-lock.json' ':!frontend/src/assets/401_images' ':!frontend/src/assets/404_images' ':!frontend/src/assets/images' '航司|CAUC|翼审|quality-assurance|60\.205|WECOM|SSO_TENANT|QA_BACKEND|software-copyright|upgrade-delivery'; then
+          # 敏感词按片段拼装，避免扫描规则文件自身命中；只扫描受版本控制的文本。
+          FORBIDDEN="$(printf '%s' '航' '司')|$(printf '%s' 'CA' 'UC')|$(printf '%s' '翼' '审')|$(printf '%s' 'quality-' 'assurance')|$(printf '%s' '60\.' '205')|$(printf '%s' 'WE' 'COM')|$(printf '%s' 'SSO_' 'TENANT')|$(printf '%s' 'QA_' 'BACKEND')|$(printf '%s' 'software-' 'copyright')|$(printf '%s' 'upgrade-' 'delivery')"
+          if git grep -nEI -e "$FORBIDDEN" -- . ':!frontend/package-lock.json' ':!frontend/src/assets/401_images' ':!frontend/src/assets/404_images' ':!frontend/src/assets/images'; then
             echo '::error::Original business identifier found'; exit 1
           fi
       - name: Version metadata stays aligned
