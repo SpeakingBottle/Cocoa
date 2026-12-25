@@ -79,7 +79,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import type { FormInstance, FormRules } from 'element-plus'
 import Cookies from 'js-cookie'
 import { Hide, View } from '@element-plus/icons-vue'
@@ -156,9 +156,9 @@ async function handleLogin(): Promise<void> {
 }
 
 /** 不在回跳地址里的查询参数继续带到首页。 */
-function otherQueryParams(): Record<string, any> {
+function otherQueryParams(): LocationQueryRaw {
   const query = route.query
-  return Object.keys(query).reduce<Record<string, any>>((acc, key) => {
+  return Object.keys(query).reduce<LocationQueryRaw>((acc, key) => {
     if (key !== 'redirect') acc[key] = query[key]
     return acc
   }, {})

@@ -44,6 +44,15 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    // 操作指南：顶栏图标入口新标签页打开。不套 Layout——整页只留指南自身的页头；
+    // 仍是站内静态路由，登录态、主题与 base 解析都与系统一致。不进侧边栏、不占菜单与权限码。
+    path: '/guide',
+    component: () => import('@/views/guide/index.vue'),
+    name: 'MousseGuide',
+    hidden: true,
+    meta: { title: '操作指南' }
+  },
   // 兜底路由必须最后注册；动态菜单由守卫 addRoute 追加。
   { path: '/:pathMatch(.*)*', component: () => import('@/views/error/404.vue'), hidden: true }
 ]

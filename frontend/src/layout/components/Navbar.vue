@@ -9,6 +9,13 @@
     </template>
 
     <div class="right-menu">
+      <!-- 操作指南：新标签页打开独立整页 /guide（不套 Layout），不打断当前页面 -->
+      <el-tooltip content="操作指南" effect="dark" placement="bottom">
+        <div class="right-menu-item hover-effect guide-entry" @click="openGuide">
+          <el-icon><Memo /></el-icon>
+        </div>
+      </el-tooltip>
+
       <el-tooltip content="菜单搜索" effect="dark" placement="bottom">
         <header-search id="header-search" class="right-menu-item" />
       </el-tooltip>
@@ -90,6 +97,13 @@ function logout(): void {
   })
     .then(() => userStore.logOut().then(() => (location.href = '/index')))
     .catch(() => {})
+}
+
+/** 操作指南：按路由解析出带 base 的地址后新开标签页；被浏览器拦截时退回当前页跳转。 */
+function openGuide(): void {
+  const { href } = router.resolve({ path: '/guide' })
+  const opened = window.open(href, '_blank')
+  if (!opened) router.push('/guide')
 }
 
 /** 主题皮肤入口：布局层打开抽屉，Navbar 只负责发出事件。 */
@@ -191,6 +205,13 @@ function lockScreen(): void {
       &.theme-switch-wrapper {
         display: flex;
         align-items: center;
+      }
+
+      /* 操作指南入口：与左右图标同一行高与颜色，图标垂直居中 */
+      &.guide-entry {
+        display: flex;
+        align-items: center;
+        font-size: var(--ms-icon-md);
       }
     }
 
