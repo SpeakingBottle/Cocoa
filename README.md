@@ -1,0 +1,221 @@
+# 慕斯 · Mousse
+
+> 分层清晰的后台管理模板。基于若依 RuoYi v3.9.2 前后端分离版打磨，保留成熟的原生后台能力，重新整理品牌、皮肤、明暗体验与通用组件，并用一个小而完整的「示例工单」示范业务流程、角色权限和自定义数据范围。
+
+- **版本**：`0.1.0`
+- **作者 / 维护**：SpeakingBottle
+- **许可**：MIT（见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）
+- **技术栈**：Spring Boot 4.0.8 · Java 17 · MyBatis · Redis · MySQL 8 ｜ Vue 3.5 · TypeScript · Element Plus 2.13 · Pinia · Vite 6
+
+> 慕斯不是某个业务系统的发行版，也不包含任何企业内部功能、客户数据或生产配置。`backend/` 内的 Maven 子模块名称沿用若依上游，便于对照；仓库最外层统一使用直观的 `backend/` 与 `frontend/`。
+
+## 特性
+
+- **五套皮肤 × 亮暗两档**：原味沿用 Element Plus 原生蓝与卡片外观；香草奶油、抹茶、莓果、海盐四套风味皮肤各有原创亮色 / 暗色矢量背景、侧栏毛玻璃和浮起卡片。外观支持跟随系统、浅色、深色三态，并记忆在本机。切换时在支持的浏览器使用圆形揭示动画，尊重 `prefers-reduced-motion`。
+- **原创品牌资产**：三层波浪弧叠成 M 的应用图标与 favicon、四枚风味徽记、慕斯漩涡加载动效、空甜品杯空态、分层奶油波浪登录背景，全部为仓库内可编辑的 SVG / CSS，不使用位图或外链。
+- **完整通用后台**：沿用若依原生用户、角色、菜单、部门、岗位、字典、参数、通知公告，以及在线用户、定时任务、数据监控、服务监控、缓存监控、操作日志与登录日志。
+- **顶栏与个人体验**：菜单搜索、公告铃铛（已读 / 全部已读，公告管理可查看已读用户）、主题皮肤抽屉、全屏、锁屏、更新日志、个人中心。
+- **克制的欢迎首页**：仅展示问候、按当前账号真实可见菜单过滤的快捷入口、三张模板特性卡和外观入口；不调用任何业务统计接口。
+- **示例工单**：独立的 `ruoyi-demo` Maven 模块与前端 `views/demo/ticket`。包含提交、编辑、取消、受理、驳回、完成六个操作，状态机、时间线、表单校验、按钮权限、并发受理冲突与三种角色数据范围；是新增业务模块的参考实现。
+- **最小通用部署**：从源码构建 MySQL 8、Redis 7、后端与前端 Nginx 四个容器，配置全部来自环境变量。
+- **工程门禁**：后端 JUnit 5 + Mockito 单测、前端 ESLint / vue-tsc 棘轮 / 生产构建 CI、仓库清洁检查。
+
+## 预览与体验
+
+1. 登录后先试用右上角「主题皮肤」：切换五套皮肤以及跟随系统 / 浅色 / 深色三态。
+2. 在顶栏铃铛查看公告已读；管理员可在「系统管理 → 通知公告」查看某条公告的已读用户。
+3. 用 `admin` 新建一张示例工单，或在「系统管理 → 角色管理」创建测试账号并分配示例角色，分别体验：
+   - `demo_requester` 示例申请人：仅见本人；可新建、编辑本人待受理工单、取消；
+   - `demo_handler` 示例处理人：可见待受理池；可受理并完成自己受理的处理中工单；
+   - `demo_manager` 示例主管：可见全部；可驳回待受理工单并必须填写原因；
+   - `admin` 超级管理员：全部可见；可代办受理、驳回、完成与取消任何待受理单，但**编辑仍严格限申请人本人**。
+4. 同一张待受理工单由两个浏览器窗口同时受理，只有一位成功，另一位收到状态冲突并自动刷新。
+
+## 目录结构
+
+```text
+.
+├── backend/                         # 后端多模块根目录（Maven 聚合）
+│   ├── pom.xml                      # 聚合 + 依赖版本管理（0.1.0）
+│   ├── ruoyi-admin/                 # 启动模块：Web 入口与原生控制器（保留上游模块名）
+│   ├── ruoyi-framework/             # 安全、数据源、AOP、Redis 等框架配置
+│   ├── ruoyi-system/                # 原生系统管理领域、Mapper 与 Service
+│   ├── ruoyi-quartz/                # 定时任务
+│   ├── ruoyi-common/                # 通用工具、注解、异常与基础领域
+│   ├── ruoyi-demo/                  # ★ 慕斯新增：独立示例工单模块（com.ruoyi.demo）
+│   └── sql/
+│       ├── ry_20260417.sql          # 清洗后的若依原生基线（含 sys_notice_read）
+│       ├── quartz.sql               # Quartz 原生表
+│       └── mousse_v0.1.0.sql        # 幂等示例模块增量：表、4 组字典、3 个角色、菜单与授权
+├── frontend/                        # 前端（Vue 3 + TypeScript + Vite）
+│   ├── src/api/demo/ticket.ts       # 示例工单接口
+│   ├── src/views/demo/ticket/       # 示例工单列表、表单弹窗、详情抽屉、动作对话框
+│   ├── src/config/skins.ts          # 皮肤单一来源
+│   ├── src/assets/{logo,images,styles}
+│   ├── src/views/{login,register,lock,index}.vue
+│   └── src/views/system, src/views/monitor
+├── deploy/
+│   ├── docker-compose.yml           # MySQL 8 + Redis 7 + 后端 + 前端 Nginx
+│   ├── .env.example                 # 环境变量示例（仅占位值）
+│   ├── backend/Dockerfile
+│   ├── frontend/{Dockerfile,nginx.conf}
+│   ├── config/application.yml       # 容器外置配置
+│   └── mysql/conf.d/client-charset.cnf
+├── doc/
+│   ├── system-design/               # 数据字典、页面设计、业务流程、权限矩阵
+│   ├── system-develop/              # 开发指引、测试策略、技术债
+│   └── v0.1.0-implementation-guide.md
+└── .github/workflows/ci.yml         # 后端测试、前端门禁与仓库卫生
+```
+
+## 快速开始
+
+### 1. 环境要求
+
+| 组件 | 版本 |
+|---|---|
+| JDK | 17 及以上 |
+| Maven | 3.9+ |
+| Node.js / npm | 22 / 10+（项目使用 `package-lock.json`，CI 用 `npm ci`） |
+| MySQL | 8.0+，字符集 `utf8mb4` |
+| Redis | 6+（开发与 CI 单测不需要连接真实 Redis；启动后端需要） |
+
+### 2. 初始化数据库
+
+先创建库，再按顺序在**同一个库**执行三份脚本（也可直接使用 Docker Compose 自动初始化）：
+
+```bash
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS mousse DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/ry_20260417.sql
+mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/quartz.sql
+mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/mousse_v0.1.0.sql
+```
+
+- 示例增量脚本可重复执行：表使用 `CREATE TABLE IF NOT EXISTS`，字典与角色按唯一语义判断，菜单固定在 `2000–2008`，授权按 `role_key + menu_id` 去重。
+- 增量脚本**不创建任何账号或口令**。只预置 `demo_manager`、`demo_handler`、`demo_requester` 三个角色及菜单授权，请自行创建测试账号并在「角色管理」中绑定。
+- 基线来自若依官方 SQL 清洗：仅保留原生 `sys_*`、`gen_table*`、定时任务表和内置 `admin` / `common` 角色；不包含演示用户、演示部门树或任何业务数据。
+- 若依原生的默认管理员账号为 `admin`，初始口令为若依公开的默认值 `admin123`。**首次登录后请立即修改密码**；用于非本地环境前请先在数据库中替换该口令散列。
+
+### 3. 启动后端
+
+后端读取以下环境变量（均为通用配置，无真实密钥入库）：
+
+| 变量 | 说明 | 本地默认 |
+|---|---|---|
+| `SERVER_PORT` | HTTP 端口 | `8080` |
+| `DB_URL` | JDBC URL，库名为 `mousse` | `jdbc:mysql://localhost:3306/mousse?...` |
+| `DB_USERNAME` / `DB_PASSWORD` | 数据库账号与口令 | `root` / 空 |
+| `REDIS_HOST` / `REDIS_PORT` / `REDIS_DATABASE` | Redis 连接 | `localhost` / `6379` / `0` |
+| `REDIS_PASSWORD` | Redis 口令 | 空 |
+| `JWT_SECRET` | JWT 签名密钥，建议至少 64 位随机字符 | 空（必须设置） |
+| `MOUSSE_UPLOAD_PATH` | 上传目录 | `/home/mousse/uploadPath` |
+| `LOG_PATH` | 日志目录 | `/home/mousse/logs` |
+
+Bash 示例：
+
+```bash
+export DB_URL='jdbc:mysql://localhost:3306/mousse?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai'
+export DB_USERNAME=root
+export DB_PASSWORD='你的本地数据库口令'
+export REDIS_HOST=127.0.0.1 REDIS_PORT=6379 REDIS_DATABASE=0 REDIS_PASSWORD=''
+export JWT_SECRET="$(openssl rand -base64 72 | tr -d '\n')"
+
+cd backend
+mvn -B -ntp -DskipTests package
+java -jar ruoyi-admin/target/ruoyi-admin.jar
+```
+
+Windows PowerShell 可用 `$env:DB_URL='...'` 等同名变量。接口前缀为 `http://localhost:8080`，验证码接口 `GET /captchaImage` 可用来确认启动成功。
+
+### 4. 启动前端
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+开发服务器把 `/dev-api` 代理到 `vite.config.ts` 中的 `baseUrl`（默认 `http://localhost:8080`）。如后端不在本机 8080，请改为实际地址后重启 Vite。
+
+常用脚本：
+
+```bash
+npm run lint          # ESLint（0 error；存量 warning 由 --max-warnings 棘轮控制）
+npm run typecheck     # vue-tsc 类型错误数棘轮（见下）
+npm run build:prod    # 生产构建到 frontend/dist
+npm run preview       # 本地预览构建产物
+```
+
+## Docker Compose 部署
+
+`deploy/` 提供最小四服务编排：`mousse-mysql`、`mousse-redis`、`mousse-backend`、`mousse-frontend`。**所有镜像均从源码构建**，不需要预构建离线包。
+
+```bash
+cd deploy
+cp .env.example .env
+# 编辑 .env：为 MYSQL_ROOT_PASSWORD、MYSQL_PASSWORD、REDIS_PASSWORD、JWT_SECRET 填入强随机值
+docker compose up -d --build
+docker compose ps
+```
+
+- 默认访问 `http://localhost:8088`（由 `HTTP_BIND` / `HTTP_PORT` 调整）。
+- 首次创建 MySQL 数据卷时按 `01-ry_20260417.sql` → `02-quartz.sql` → `03-mousse_v0.1.0.sql` 自动初始化。修改初始化 SQL 后需删除旧卷才会重新导入：`docker compose down -v`（会清空本地数据，请先备份）。
+- `mousse-backend` 以非 root 用户 `mousse` 运行，上传与日志使用命名卷；配置通过只读 `deploy/config/application.yml` 与 `.env` 外置，仓库不含真实密钥。
+- 前端 Nginx 只对外暴露 80：SPA 回落 `/index.html`，`/prod-api/` 反代后端并去掉前缀，单次请求上限 40 MB。后端 `/profile/**` 当前为匿名可读，因此 Nginx 仅放行 `/profile/avatar/` 的只读头像访问，其余附件直链返回 403；附件上传/下载接口仍走登录鉴权。
+- 占位值不可直接用于公网；请勿提交填写后的 `.env`。仅需 `docker compose --env-file .env.example config` 可在不启动守护进程时校验编排渲染。
+- 本仓库只做模板初始化和最小部署，不包含自动升级、回滚、备份或组织初始化脚本。
+
+## 示例工单：如何作为二次开发范本
+
+### 后端模块接入
+
+1. 在 `backend/` 新建独立 Maven 模块（可复制 `ruoyi-demo/pom.xml`），只依赖 `ruoyi-common` / `ruoyi-system`；包名放在 `com.ruoyi.<你的模块>`，不要修改原生模块。
+2. 在 `backend/pom.xml` 的 `dependencyManagement` 和 `modules` 中登记模块，并在 `backend/ruoyi-admin/pom.xml` 增加依赖。应用启动类在 `com.ruoyi` 根包，Spring 与 `@MapperScan("com.ruoyi.**.mapper")` 会自动覆盖；Mapper XML 放在 `src/main/resources/mapper/<模块>/` 即命中 `classpath*:mapper/**/*Mapper.xml`。
+3. 参考 `ruoyi-demo` 的分层：请求 DTO 只接收可写字段；实体不直接返回；VO 的 Long 标识用 `ToStringSerializer` 输出字符串，避免 JavaScript 精度丢失；业务错误用独立异常与服务层显式数据范围，状态迁移使用带原状态与归属条件的 SQL 并检查影响行数。
+4. 在 `backend/sql/` 增加幂等脚本，按 `role_key`、固定菜单区间或权限标识写入菜单与授权；不要在业务模块中硬编码角色自增 ID。
+
+### 前端模块接入
+
+1. 在 `frontend/src/types/api/<模块>/` 定义与后端 VO 对应的类型，在 `frontend/src/api/<模块>/` 封装请求；在 `frontend/src/types/api/index.ts` 导出。
+2. 页面放在 `frontend/src/views/<模块>/`，组件路径与 `sys_menu.component` 一致（示例为 `demo/ticket/index`）。路由由后端 `/getRouters` 动态生成，不在前端静态路由写死业务菜单。
+3. 按钮使用若依原生 `v-hasPermi="['模块:资源:动作']"`；数据范围、状态与归属仍以后端为准。列表优先复用 `MousseEmpty`、`DictTag`、`Pagination` 与 `v-loading`（已替换为慕斯漩涡）。
+
+### 新增皮肤
+
+1. 在 `frontend/src/config/skins.ts` 的 `SKINS` 添加一项：主色 `primary`、徽记 `mark`、亮/暗背景 `background` / `backgroundDark`、缩略图、侧栏毛玻璃叠层与窄窗口渐变。
+2. 以 1600×1000 `viewBox` 绘制两张同母题 SVG，放在 `frontend/src/assets/images/skins/`，不引用位图或外链。
+3. 皮肤规则只命中 `html[data-skin]:not([data-skin='default'])`；默认原味不铺底、不改原生蓝。暗色请复用 `handleThemeStyle` 的文本提亮与填充色令牌，不在样式里硬编码颜色。
+
+### 示例角色绑定
+
+在「系统管理 → 角色管理」修改或新增角色并勾选对应菜单与按钮，再在「用户管理」把测试账号绑定到该角色。示例授权：
+
+| 角色键 | 菜单 / 按钮权限 | 数据范围 |
+|---|---|---|
+| `demo_manager` | `demo:ticket:list` `query` `reject` | 全部 |
+| `demo_handler` | `demo:ticket:list` `query` `accept` `complete` | 待受理池 + 本人受理 |
+| `demo_requester` | `demo:ticket:list` `query` `add` `edit` `cancel` | 仅本人申请 |
+| `common` | 原生授权，不含任何 `demo:ticket:*` | 无示例范围 |
+
+完整字段、状态迁移、异常码与权限矩阵见 [数据字典](doc/system-design/01-data-dictionary.csv)、[页面设计](doc/system-design/02-page-design.md)、[业务流程](doc/system-design/03-business-flow.md)、[权限矩阵](doc/system-design/04-permission-matrix.csv)。
+
+## 质量与已知边界
+
+```bash
+cd backend && mvn -B -ntp test                 # 后端单测（示例工单策略与服务）
+cd frontend && npm ci && npm run lint && npm run typecheck && npm run build:prod
+cd deploy && docker compose --env-file .env.example config
+```
+
+- 后端当前 25 个单测通过，覆盖策略归属/终态拒绝、提交编号与重试、受理写受理人、403/404/409、409 不写日志等。Mapper 数据范围与 CAS 条件需真实 MySQL 的集成测试，目前未纳入自动套件，详见[测试策略](doc/system-develop/testing-strategy.md)。
+- 前端类型检查保留若依原生页面的存量类型债务，使用只降不升的棘轮基线（`frontend/typecheck-baseline.json`）；ESLint 与类型检查均以当前实测值为上限。新增或重写的慕斯代码应为 0 error；收口计划见[技术债](doc/system-develop/tech-debt.md)。
+- 仅提供桌面浏览器后台，无独立移动端 H5 或微信入口；窄窗口使用抽屉侧栏与横向可滚动表格。
+- 不提供离线升级包、回滚账本、企业组织初始化、业务看板、AI 配置或第三方登录；需要这些能力时请作为独立模块扩展。
+- 本仓库只包含源码与部署文件。发布、推送与 GitHub 仓库设置由维护者审核后手动执行。
+
+## 贡献与许可
+
+- 开发约定、提交前检查与模块边界见 [AGENTS.md](AGENTS.md) 与 [开发指引](doc/system-develop/project-development.md)。
+- 变更记录见 [CHANGELOG.md](CHANGELOG.md)；版本号在 `frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`、`frontend/package.json` 与 `backend/pom.xml` 保持一致。
+- 代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 SpeakingBottle。
+- 上游若依 RuoYi / RuoYi-Vue 采用 MIT License；Element Plus、Vue、Vite 等依赖保留各自许可，详见 [NOTICE](NOTICE)。

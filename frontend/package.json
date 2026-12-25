@@ -10,7 +10,7 @@
     "build:prod": "vite build",
     "build:stage": "vite build --mode staging",
     "preview": "vite preview",
-    "lint": "eslint src --max-warnings 720",
+    "lint": "eslint src --max-warnings 252",
     "lint:fix": "eslint src --fix",
     "typecheck": "node scripts/typecheck-baseline.mjs",
     "format": "prettier --write \"src/**/*.{ts,vue,js,css,scss}\""

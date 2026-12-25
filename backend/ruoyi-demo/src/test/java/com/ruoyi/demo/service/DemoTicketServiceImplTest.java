@@ -162,7 +162,7 @@ class DemoTicketServiceImplTest
 
         DemoTicketCreateVo created = service.submitTicket(createRequest());
 
-        assertEquals(9001L, created.getTicketId());
+        assertEquals("9001", created.getTicketId());
         assertEquals("MT-" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-0001",
                 created.getTicketNo());
         ArgumentCaptor<DemoTicket> ticketCaptor = ArgumentCaptor.forClass(DemoTicket.class);
@@ -491,11 +491,11 @@ class DemoTicketServiceImplTest
         loginAs(100L, "alice", false, "demo_requester");
         when(ticketMapper.selectTicketById(10L)).thenReturn(ticket(10L, "processing", 100L, 30L));
         DemoTicketVo vo = new DemoTicketVo();
-        vo.setTicketId(10L);
+        vo.setTicketId("10");
         vo.setDescription("完整的问题描述");
         List<DemoTicketLogVo> logs = new ArrayList<>();
         DemoTicketLogVo first = new DemoTicketLogVo();
-        first.setLogId(501L);
+        first.setLogId("501");
         logs.add(first);
         when(ticketMapper.selectTicketVoById(10L, "REQUESTER", 100L)).thenReturn(vo);
         when(ticketLogMapper.selectLogsByTicketId(10L)).thenReturn(logs);

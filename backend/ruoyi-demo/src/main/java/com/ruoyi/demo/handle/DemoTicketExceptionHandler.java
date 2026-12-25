@@ -3,6 +3,8 @@ package com.ruoyi.demo.handle;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -16,6 +18,7 @@ import com.ruoyi.demo.exception.DemoTicketException;
 /**
  * 仅处理示例模块的已知业务与参数异常；未知异常继续由若依全局处理器兜底。
  */
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(basePackages = "com.ruoyi.demo")
 public class DemoTicketExceptionHandler
 {

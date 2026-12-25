@@ -33,3 +33,6 @@ Thumbs.db
 # Python 缓存
 __pycache__/
 *.py[cod]
+
+# 本地智能体工具缓存
+.agents/

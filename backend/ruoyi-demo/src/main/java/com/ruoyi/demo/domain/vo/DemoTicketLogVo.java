@@ -3,8 +3,6 @@ package com.ruoyi.demo.domain.vo;
 import java.io.Serializable;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 
 /**
  * 示例工单流转时间线记录。
@@ -13,26 +11,24 @@ public class DemoTicketLogVo implements Serializable
 {
     private static final long serialVersionUID = 1L;
 
-    @JsonSerialize(using = ToStringSerializer.class)
-    private Long logId;
+    private String logId;
     private String action;
     private String fromStatus;
     private String toStatus;
 
-    @JsonSerialize(using = ToStringSerializer.class)
-    private Long operatorId;
+    private String operatorId;
     private String operatorName;
     private String remark;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
-    public Long getLogId()
+    public String getLogId()
     {
         return logId;
     }
 
-    public void setLogId(Long logId)
+    public void setLogId(String logId)
     {
         this.logId = logId;
     }
@@ -67,12 +63,12 @@ public class DemoTicketLogVo implements Serializable
         this.toStatus = toStatus;
     }
 
-    public Long getOperatorId()
+    public String getOperatorId()
     {
         return operatorId;
     }
 
-    public void setOperatorId(Long operatorId)
+    public void setOperatorId(String operatorId)
     {
         this.operatorId = operatorId;
     }

@@ -1,0 +1,38 @@
+# 统一文本换行，避免 Windows / Linux 协作产生整文件差异
+* text=auto eol=lf
+
+*.java text
+*.xml text
+*.ts text
+*.vue text
+*.scss text
+*.css text
+*.js text
+*.mjs text
+*.json text
+*.yml text
+*.yaml text
+*.sql text
+*.md text
+*.svg text
+*.cnf text
+*.conf text
+*.html text
+
+# 二进制资产不转换、不做文本 diff
+*.gif binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.jar binary
+*.war binary
+*.class binary
+*.gz binary
+*.br binary
+*.zip binary

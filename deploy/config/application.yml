@@ -1,0 +1,66 @@
+# ---------------------------------------------------------------------------
+# 慕斯后端外置配置（容器内只读挂载到 /app/config/application.yml）
+# 与打包内 application.yml 同口径，仅覆盖部署时需要外置的通用键；敏感值全部来自环境变量。
+# 非容器运行时可忽略本文件，直接在 backend 目录通过环境变量启动。
+# ---------------------------------------------------------------------------
+ruoyi:
+  name: mousse
+  version: 0.1.0
+  copyrightYear: 2026
+  profile: ${MOUSSE_UPLOAD_PATH:/home/mousse/uploadPath}
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+
+logging:
+  level:
+    com.ruoyi: info
+    org.springframework: warn
+
+spring:
+  profiles:
+    active: druid
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 40MB
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  data:
+    redis:
+      host: ${REDIS_HOST:mousse-redis}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
+      password: ${REDIS_PASSWORD:}
+      timeout: 10s
+      lettuce:
+        pool:
+          min-idle: 0
+          max-idle: 8
+          max-active: 8
+          max-wait: -1ms
+
+token:
+  header: Authorization
+  # 请在部署环境注入至少 64 位随机字符；禁止使用仓库中的占位值
+  secret: ${JWT_SECRET:}
+  expireTime: ${TOKEN_EXPIRE_MINUTES:60}
+
+mybatis:
+  typeAliasesPackage: com.ruoyi.**.domain
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  configLocation: classpath:mybatis/mybatis-config.xml
+
+pagehelper:
+  helperDialect: mysql
+  supportMethodsArguments: true
+  params: count=countSql
+
+referer:
+  enabled: false
+  allowed-domains: ${REFERER_ALLOWED_DOMAINS:localhost,127.0.0.1}

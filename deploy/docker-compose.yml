@@ -1,0 +1,128 @@
+# ---------------------------------------------------------------------------
+# 慕斯 v0.1.0 最小通用部署：MySQL 8 + Redis 7 + 后端 + 前端 Nginx，全部从源码构建。
+# 使用：在 deploy 目录复制 .env.example 为 .env 并填写随机口令后执行
+#   docker compose up -d --build
+# 首次启动 MySQL 会自动执行 backend/sql 下的三份脚本（原生基线 → Quartz → 示例模块）。
+# ---------------------------------------------------------------------------
+name: mousse
+
+services:
+  mousse-mysql:
+    image: mysql:8.0
+    container_name: mousse-mysql
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 deploy/.env 设置 MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-mousse}
+      MYSQL_USER: ${MYSQL_USER:-mousse}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在 deploy/.env 设置 MYSQL_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - mousse-mysql-data:/var/lib/mysql
+      - ./mysql/conf.d:/etc/mysql/conf.d:ro
+      - ../backend/sql/ry_20260417.sql:/docker-entrypoint-initdb.d/01-ry_20260417.sql:ro
+      - ../backend/sql/quartz.sql:/docker-entrypoint-initdb.d/02-quartz.sql:ro
+      - ../backend/sql/mousse_v0.1.0.sql:/docker-entrypoint-initdb.d/03-mousse_v0.1.0.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - mousse-net
+
+  mousse-redis:
+    image: redis:7-alpine
+    container_name: mousse-redis
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 deploy/.env 设置 REDIS_PASSWORD}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?请在 deploy/.env 设置 REDIS_PASSWORD}"]
+    volumes:
+      - mousse-redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - mousse-net
+
+  mousse-backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend/Dockerfile
+    image: mousse-backend:0.1.0
+    container_name: mousse-backend
+    restart: unless-stopped
+    depends_on:
+      mousse-mysql:
+        condition: service_healthy
+      mousse-redis:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: 8080
+      DB_URL: "jdbc:mysql://mousse-mysql:3306/${MYSQL_DATABASE:-mousse}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
+      DB_USERNAME: ${MYSQL_USER:-mousse}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?请在 deploy/.env 设置 MYSQL_PASSWORD}
+      REDIS_HOST: mousse-redis
+      REDIS_PORT: 6379
+      REDIS_DATABASE: ${REDIS_DATABASE:-0}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 deploy/.env 设置 REDIS_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?请在 deploy/.env 设置至少 64 位随机的 JWT_SECRET}
+      DRUID_USERNAME: ${DRUID_USERNAME:-}
+      DRUID_PASSWORD: ${DRUID_PASSWORD:-}
+      MOUSSE_UPLOAD_PATH: /home/mousse/uploadPath
+      LOG_PATH: /home/mousse/logs
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx512m}
+    volumes:
+      - ./config/application.yml:/app/config/application.yml:ro
+      - mousse-backend-logs:/home/mousse/logs
+      - mousse-backend-upload:/home/mousse/uploadPath
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/captchaImage"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    networks:
+      - mousse-net
+
+  mousse-frontend:
+    build:
+      context: ..
+      dockerfile: deploy/frontend/Dockerfile
+    image: mousse-frontend:0.1.0
+    container_name: mousse-frontend
+    restart: unless-stopped
+    depends_on:
+      mousse-backend:
+        condition: service_healthy
+    ports:
+      - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-8088}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    networks:
+      - mousse-net
+
+volumes:
+  mousse-mysql-data:
+  mousse-redis-data:
+  mousse-backend-logs:
+  mousse-backend-upload:
+
+networks:
+  mousse-net:
+    driver: bridge

@@ -1,0 +1,14 @@
+# Docker 构建上下文只包含 backend/ 与 frontend/ 源码及 deploy/ 配置
+.git
+.gitignore
+.agents
+doc
+deploy/.env
+**/node_modules
+**/dist
+**/target
+**/*.log
+**/__pycache__
+**/*.pyc
+.idea
+.vscode

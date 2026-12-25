@@ -7,6 +7,9 @@ export * from "./common";
 export * from "./login";
 export * from "./menu";
 
+// 示例工单模块
+export * from "./demo/ticket";
+
 // System 模块
 export * from "./system/user";
 export * from "./system/role";

@@ -4,30 +4,25 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 
 /**
- * 示例工单列表行与详情主字段。所有 Long 标识序列化为字符串，避免前端精度丢失。
+ * 示例工单列表行与详情主字段。标识字段直接使用字符串，避免 JavaScript 精度丢失。
  */
 public class DemoTicketVo implements Serializable
 {
     private static final long serialVersionUID = 1L;
 
-    @JsonSerialize(using = ToStringSerializer.class)
-    private Long ticketId;
+    private String ticketId;
     private String ticketNo;
     private String title;
     private String ticketType;
     private String priority;
     private String status;
 
-    @JsonSerialize(using = ToStringSerializer.class)
-    private Long applicantId;
+    private String applicantId;
     private String applicantName;
 
-    @JsonSerialize(using = ToStringSerializer.class)
-    private Long handlerId;
+    private String handlerId;
     private String handlerName;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
@@ -45,12 +40,12 @@ public class DemoTicketVo implements Serializable
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
-    public Long getTicketId()
+    public String getTicketId()
     {
         return ticketId;
     }
 
-    public void setTicketId(Long ticketId)
+    public void setTicketId(String ticketId)
     {
         this.ticketId = ticketId;
     }
@@ -105,12 +100,12 @@ public class DemoTicketVo implements Serializable
         this.status = status;
     }
 
-    public Long getApplicantId()
+    public String getApplicantId()
     {
         return applicantId;
     }
 
-    public void setApplicantId(Long applicantId)
+    public void setApplicantId(String applicantId)
     {
         this.applicantId = applicantId;
     }
@@ -125,12 +120,12 @@ public class DemoTicketVo implements Serializable
         this.applicantName = applicantName;
     }
 
-    public Long getHandlerId()
+    public String getHandlerId()
     {
         return handlerId;
     }
 
-    public void setHandlerId(Long handlerId)
+    public void setHandlerId(String handlerId)
     {
         this.handlerId = handlerId;
     }

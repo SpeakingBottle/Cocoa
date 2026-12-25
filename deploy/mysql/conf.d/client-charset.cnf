@@ -1,0 +1,11 @@
+# 慕斯 MySQL 8 字符集：全链路 utf8mb4，与 SQL 基线和 JDBC URL 保持一致
+[client]
+default-character-set = utf8mb4
+
+[mysql]
+default-character-set = utf8mb4
+
+[mysqld]
+character-set-server = utf8mb4
+collation-server = utf8mb4_general_ci
+skip-character-set-client-handshake
