@@ -192,7 +192,7 @@ description: "Use when a project needs requirements analysis and design artifact
    - 开发 Task：按依赖顺序逐步实现；每个 Task 只验证受影响范围的测试与静态检查，修 bug 先补回归断言，语义决定与证据简要记在对应 Task，不改成品文档；
    - 冻结验证 Task：代码和测试冻结后，在最终产物上跑一次全量测试、静态检查、构建、端到端/回归清单并记录最终快照；
    - 文档收口 Task：集中一次性同步受影响的活文档、测试报告、README 与 `CHANGELOG.md` `[Unreleased]` 定稿，做发布前自查；纯文档改动只跑文档检查；
-   - 发布 Task：tag、release、合并；
+   - 发布 Task：tag、release、经 PR 合入 `main`；
    - 归档 Task：移入 `doc/history-version/`、更新版本信息与链接。
 4. **每个 Task 固定结构**：
    - **目标**；
