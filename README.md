@@ -2,47 +2,57 @@
 
 <h1 align="center">慕斯 · Mousse</h1>
 
+<!-- init:replace id="readme-tagline" -->
 <p align="center">Cocoa 的后台管理领域模板：通用后台开箱可用，特色业务按自己的规则生长。</p>
+<!-- /init:replace -->
 
 ## 项目简介
 
-慕斯是 Cocoa 面向后台管理场景的领域项目模板。它既是可直接运行的通用后台，也是派生新项目的起点：保留若依成熟的系统管理能力，补齐统一的界面规范、工程治理与接入示例，让团队把主要精力放在自己的特色业务上。
+> Cocoa 的后台管理领域模板：通用后台开箱可用，特色业务按自己的规则生长。
 
-- **通用后台开箱可用**：内置用户、角色、菜单、部门、岗位、字典、参数、通知公告、日志、在线用户、定时任务与服务监控；已下线表单构建、代码生成等模板工具及对应菜单、表和无用参数。
-- **界面规范统一继承**：经典、琥珀、青岚、绯霞、靛蓝五套皮肤均支持亮色、暗色与跟随系统，统一登录、首页、列表页、加载、空态与窄窗口体验；默认头像是晚霞山居照片，个人上传的头像优先。
-- **业务接入有例可循**：独立示例工单用最小完整流程示范数据范围、状态流转、权限、防重复提交与并发冲突，是接入参考，不要求派生项目照搬其复杂度。
-- **工程体系随项目带走**：需求设计、Task 开发、人工复核、全面审查、系统部署、版本归档、自动发布、测试棘轮与部署手册均可继承；`project-init` 会生成派生项目专属文档，并清理慕斯品牌、示例与模板入口。
+<!-- init:replace id="readme-intro" -->
+慕斯是 Cocoa 面向后台管理场景的领域项目模板，也是可直接运行的通用后台与派生新项目的起点。当前版本 `0.2.0`。
 
-| 项目信息 | 当前口径 |
-|---|---|
-| 产品版本 | `0.2.0`，发布状态与验证证据见 [CHANGELOG.md](CHANGELOG.md)，历史版本见 `doc/history-version/` |
-| 技术栈 | Spring Boot 4.0.8 / Java 17 / MyBatis / Redis / MySQL 8；Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia |
-| 许可与维护 | MIT License，Copyright (c) 2026 SpeakingBottle |
+- **通用后台**：内置用户、角色、菜单、部门、岗位、字典、参数、通知公告、操作与登录日志、在线用户、定时任务与服务监控等原生系统管理能力。
+- **界面与外观**：登录、注册、锁屏、首页与个人中心体验一致；五套皮肤均支持亮色、暗色与跟随系统，提供加载、空态、更新日志与响应式窄窗口。
+- **工程体系**：`AGENTS.md` 统一协作规则与文档导航，人工复核为交付硬门禁，配套设计技能、文档钩子、静态契约与 CI；示例模块只用于演示基座能力，初始化时清理。
+<!-- /init:replace -->
+
+- **后端**：Spring Boot 4.0.8 / Java 17 / MyBatis / Spring Security / Redis / MySQL 8 / Quartz
+- **前端**：Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia
+- **交付**：Node 22 构建、Maven 多模块、Docker Compose 四服务（源码构建）
 
 仓库只保留通用占位配置，不含真实凭据、内部地址或客户数据。
 
+## 部署目标
+
+<!-- init:replace id="readme-deploy-note" -->
+模板源尚未确认部署目标，本机没有已确认的部署目标档案；未执行真实部署，确认服务器情况后再按部署手册推进。
+<!-- /init:replace -->
+
+部署目标档案只在本机，不入库、不进镜像，也不存放任何口令或私钥正文。真实部署步骤、TLS、备份与安全边界统一见[部署手册](doc/system-develop/deployment.md)。
+
 ## 快速开始
 
-前置环境：JDK 17+、Maven 3.9+、Node.js 22 与 npm 10+、MySQL 8.0+、Redis 6+。数据库字符集使用 `utf8mb4`。完整启停与排障见[本地重建手册](doc/system-develop/local-rebuild.md)。
+前置环境：JDK 17+、Maven 3.9+、Node 22 与 npm、MySQL 8.0+、Redis 6+。首次使用请先阅读 [AGENTS.md](AGENTS.md)；涉及真实需求前，先按 `.agents/skills/system-design/SKILL.md` 产出慕斯自己的设计四件套。
 
 ### 1. 准备数据库
 
-创建空库，然后在同一库中按顺序导入原生基线、定时任务表与慕斯示例增量：
+在同一 MySQL 库中按顺序执行两份基线脚本。脚本不创建业务工号，请登录后自行创建工号并分配角色：
 
 ```bash
 mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS mousse DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
 mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/ry_20260417.sql
 mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/quartz.sql
-mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/mousse_v0.1.0.sql
 ```
 
-- `ry_20260417.sql` 是清洗后的若依基线，只保留管理员与根部门；`quartz.sql` 创建定时任务表。
-- `mousse_v0.1.0.sql` 是幂等的示例增量，创建示例工单，预置三角色与三名示例人员：`B0002` 张三（申请人）、`B0003` 李四（处理人）、`B0004` 王五（主管）。文件名是已发布脚本标识，不随产品版本改名。
-- 内置管理员工号为 `B0001`，初始口令沿用上游公开占位值 `admin123`，只适合本地首次体验。首次登录请立即改密；任何非本地环境上线前都必须替换口令并完成[上线检查](doc/system-develop/go-live-checklist.md)。
+- `ry_20260417.sql` 是清洗后的原生基线，已移除系统工具、代码生成表、冗余参数与上游内置资料，只保留内置角色与管理员；`quartz.sql` 创建定时任务表。业务模块的表、字典、角色、菜单与授权由项目自行编写幂等增量脚本。
+- 内置管理员工号为 `B0001`（昵称「慕斯」），初始口令沿用上游公开占位值 `admin123`；新增用户时工号可留空，由系统从 `B0002` 起自动分配。**首次登录立即改密**；非本地环境上线前必须在数据库中替换公开口令散列，或由管理员完成初始化后禁用默认口令。
+- 重建开发库会清空数据，仅对确认可丢弃的本机库执行，详见[本地重建手册](doc/system-develop/local-rebuild.md)。
 
 ### 2. 启动后端
 
-通过环境变量提供连接信息，不要把真实口令写入仓库：
+连接信息只通过本机环境变量提供，不写入仓库：
 
 ```bash
 export DB_URL='jdbc:mysql://localhost:3306/mousse?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai'
@@ -53,7 +63,7 @@ mvn -B -ntp -DskipTests package
 java -jar ruoyi-admin/target/ruoyi-admin.jar
 ```
 
-Redis 默认连接 `localhost:6379` 的 `0` 号库、无口令；需要时设置 `REDIS_HOST`、`REDIS_PORT`、`REDIS_DATABASE`、`REDIS_PASSWORD`。`GET http://localhost:8080/captchaImage` 返回 HTTP 200 即表示后端已启动。Windows PowerShell 请使用同名的 `$env:变量='值'` 语法。
+Redis 默认连接 `localhost:6379` 的 `0` 号库、无口令；需要时设置 `REDIS_HOST`、`REDIS_PORT`、`REDIS_DATABASE`、`REDIS_PASSWORD`。其他可选变量包括 `SERVER_PORT`（默认 `8080`）、`MOUSSE_UPLOAD_PATH` 与 `LOG_PATH`。`GET http://localhost:8080/captchaImage` 返回 HTTP 200 可作为启动探针；Windows PowerShell 使用同名的 `$env:变量='值'` 语法。
 
 ### 3. 启动前端
 
@@ -63,27 +73,26 @@ npm ci
 npm run dev
 ```
 
-开发服务器默认运行在 `http://localhost:80`，并把 `/dev-api` 代理到 `vite.config.ts` 中配置的后端地址（默认 `http://localhost:8080`）。后端端口不同时需修改并重启前端。质量脚本为 `npm run lint`、`npm run typecheck`、`npm run build:prod`。
-
-启动后可用 `B0001` / `admin123` 登录，在右上角「主题皮肤」查看五套皮肤与明暗模式，并沿侧栏体验系统管理、更新日志与示例工单。
+开发服务器默认运行在 `http://localhost:80`，Vite 将 `/dev-api` 代理到 `vite.config.ts` 的 `baseUrl`（默认 `http://localhost:8080`）；后端改端口时同步修改并重启。页面标题由 `frontend/.env.*` 的 `VITE_APP_TITLE` 注入，当前为 `慕斯`。
 
 ### 4. Docker Compose（可选）
 
+`deploy/` 提供从源码构建的四服务编排：`mousse-mysql`、`mousse-redis`、`mousse-backend`、`mousse-frontend`。
+
 ```bash
 cd deploy
-cp .env.example .env    # 在本机填写强随机口令与 JWT_SECRET，.env 不入库
+cp .env.example .env    # 仅在本机为 MYSQL_* / REDIS_PASSWORD / JWT_SECRET 填入强随机值，.env 不入库
 docker compose up -d --build
 docker compose ps
 ```
 
-只有前端入口对外，默认访问 `http://localhost:8088`，数据库、Redis 与后端端口不发布。仅校验编排渲染可运行：
+默认从 `http://localhost:8088` 访问（`HTTP_PORT` 可调）。MySQL、Redis 与后端端口不对外发布；Nginx 仅放行 `/prod-api/profile/avatar/` 只读头像直链，其他 `/prod-api/profile/` 访问返回 403。首次创建数据卷才会导入基线 SQL；已有卷不会自动重跑脚本，`docker compose down -v` 会清空本机卷，仅在确认可丢弃并获授权后使用。详细配置与排障见[部署手册](doc/system-develop/deployment.md)。仅校验编排可解析：
 
 ```bash
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet
 ```
 
-配置项、首次建卷、升级备份、初始化服务器信息与排障统一见[部署手册](doc/system-develop/deployment.md)。`config` 通过只说明编排可解析，不代表容器或真实部署已验收。
-
+<!-- init:drop -->
 ## 从模板派生新项目
 
 慕斯模板自身不在源仓库运行初始化。请在独立副本或派生仓库中操作：
@@ -109,54 +118,66 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example confi
 4. 审阅生成物，按生成 README 的「初始化待办」替换原创品牌资产、完成真实需求设计并验收。派生项目保留通用后台与首页，清理示例模块、操作指南、模板历史与一次性脚本；后续以自己的 `main` 为集成分支。
 
 模板维护者可通过 `python .agents/hooks/check_template.py . --with-build` 验证两阶段初始化及生成项目的真实 Maven/npm 构建，详见[测试策略](doc/system-develop/testing-strategy.md)。
+<!-- /init:drop -->
 
 ## 目录结构
 
 ```text
 .
-├── backend/                  Maven 多模块根：原生管理能力、独立示例模块与 SQL
-│   └── sql/                  清洗后的原生基线、定时任务表与示例增量
-├── frontend/                 Vue 3 管理端；src/views/demo/ticket 为示例工单页面
-├── deploy/                   Compose、Dockerfile、Nginx 与外置配置示例
+├── backend/                  Maven 聚合根：原生管理能力、业务模块与 SQL
+│   └── sql/                  清洗后的原生基线、定时任务表与版本增量
+├── frontend/                 Vue 3 管理端；.env.* 注入页面标题
+├── deploy/                   docker-compose.yml、Dockerfile、Nginx、外置配置示例
 ├── doc/
 │   ├── system-design/        系统设计真源：数据字典、页面、业务流程、权限矩阵
-│   ├── system-develop/       工程机制、测试、部署、回归、上线与本地重建
-│   └── history-version/      已验收归档版本的实现指南与测试报告
-├── e2e/                      run.py 统一入口：静态契约与真实服务 HTTP 回归
-├── .agents/                  随仓库维护的技能与质量钩子
+│   ├── system-develop/       开发机制、测试、回归、重建、部署与上线
+│   ├── history-version/      已归档版本的实现指南与测试报告
+│   └── vX.Y.Z-implementation-guide.md / vX.Y.Z-test-report.md
+├── e2e/                      run.py 统一入口：static 静态契约 / local 真实服务场景
+├── .agents/                  随仓库受版本控制的技能与钩子
 ├── .github/                  CI、Issue 与 PR 模板
-├── AGENTS.md                 协作规则、开发工作流与唯一文档导航
-├── CHANGELOG.md              中文工程变更日志
-└── README.md / LICENSE       项目说明与许可证
+├── AGENTS.md / CHANGELOG.md / LICENSE
 ```
 
 ## 开发工作流
 
+<!-- init:replace id="readme-workflow" -->
 慕斯与派生项目共用同一套版本节奏。下面是要点，完整交互协议、提交约定与工作流规则见 [AGENTS.md](AGENTS.md)。
 
 1. **需求与设计**：使用 `system-design` 技能，把范围、数据字典、页面设计、业务流程与权限矩阵落实到 `doc/system-design/`，再形成 Task 化的实现指南。
 2. **版本准备**：先确认上一版本已发布并归档，再从集成分支拉出 `feature/vX.Y.Z`（功能）或 `fix/vX.Y.Z`（修复）。慕斯模板的集成分支是 `admin-penal`，不使用单独的 `vX.Y.Z` 作为开发分支；派生项目以自己的 `main` 为集成分支。同步各处版本号，并在 `CHANGELOG.md` 记录待发布变更。
-3. **开发实现**：按实现指南逐 Task 编码，每个 Task 完成即本地提交，提交信息形如 `vX.Y.Z: TaskN 摘要`。只跑受影响测试与静态检查；修 bug 必须先补能复现问题的回归断言。开发期不提前推送功能分支。
+3. **开发实现**：按实现指南逐 Task 编码，每个 Task 完成即本地提交，提交信息形如 `vX.Y.Z: TaskN 摘要`。只跑受影响测试与静态检查；修 bug 必须先补能复现问题的回归断言。
 4. **人工复核**：在可运行实例上由真实使用者复核主流程、关键负向场景与界面观感。自动化测试、类型检查、构建和代码评审都不能替代这一步；反馈作为本版变更处理，修复后重跑受影响检查并请用户复验。
 5. **全面审查**：人工复核确认后冻结本次候选代码并自查全部变更；在最终代码上运行全量后端测试与打包、前端 lint/typecheck/生产构建、静态契约、Compose 配置，以及适用的真实数据库、E2E、浏览器验收与回归清单，核对设计文档、开发文档、用户更新说明与实际实现同口径。审查发现问题先修复并复跑；涉及用户可见行为的变化必须回到人工复核。
-6. **系统部署**：全面审查通过后紧接系统部署。由实施者按[部署手册](doc/system-develop/deployment.md)对本机目标档案做只读核查，说明目标主机、部署目录、端口/域名、数据卷与可能中断，并在已确认范围及授权内备份、构建或更新，完成健康检查、登录、数据持久化等部署验证。没有服务器信息、目标未确定或用户未要求部署时，在本阶段明确记录“未部署”及原因后结束。系统部署是独立阶段，不随版本发布脚本自动发生；备份、TLS、DNS、防火墙与生产数据迁移不自动完成。
-7. **版本归档**：系统部署阶段结束后冻结版本、集中收口文档：同步系统设计、开发文档、用户更新说明与 `CHANGELOG.md`，在实现指南与测试报告中补齐最终计数、产物、人工复核结论及实际部署或未部署记录；将进行中的实现指南与测试报告移入 `doc/history-version/`，清理原型与临时报告。归档只改文档时运行文档钩子、静态契约与 `git diff --check`；若发现必须改代码或测试，退回实现与全面审查，并重新确认部署状态。
-8. **版本发布**：人工复核已确认、全面审查通过、系统部署阶段已有结论且版本归档提交完成后，发布是已长期授权的自动收尾：推送当前版本分支，创建并推送 annotated tag，从对应 `CHANGELOG.md` 生成 GitHub Release，合回集成分支并核对远端与 CI，不再另行请示。慕斯模板合回 `admin-penal`，不合并旧 `main`；派生项目自动发布并合回自己的 `main`。远端功能分支不自动删除，仓库可见性与保护规则仍需单独授权。
+6. **系统部署**：全面审查通过后紧接系统部署。按[部署手册](doc/system-develop/deployment.md)对本机目标档案只读核查，在已确认范围及授权内备份、构建或更新，并验证健康检查、登录与数据持久化。没有服务器信息、目标未确定或用户未要求部署时，在本阶段明确记录“未部署”及原因后结束。系统部署是独立阶段，不随版本发布脚本自动发生。
+7. **版本归档**：系统部署阶段结束后冻结版本，集中同步系统设计、开发文档、用户更新说明与 `CHANGELOG.md`，补齐最终计数、产物、人工复核结论及实际部署或未部署记录；将进行中的实现指南与测试报告移入 `doc/history-version/`，清理原型与临时报告。
+8. **版本发布**：人工复核已确认、全面审查通过、系统部署阶段已有结论且版本归档提交完成后，自动推送当前版本分支，创建并推送 annotated tag，按 `CHANGELOG.md` 创建 GitHub Release，合回项目自己的目标集成分支并核对远端与 CI。慕斯模板自身合回 `admin-penal`，不合并旧 `main`；派生项目自动发布并合回自己的 `main`。远端功能分支不自动删除，仓库可见性与保护规则仍需单独授权。
+<!-- /init:replace -->
 
-## 文档导航
+## 质量门禁
 
-| 想了解 | 先读 |
-|---|---|
-| 协作协议、分支与发布、文档权威归属 | [AGENTS.md](AGENTS.md) |
-| 当前业务语义与设计真源 | [数据字典](doc/system-design/01-data-dictionary.csv)、[页面设计](doc/system-design/02-page-design.md)、[业务流程](doc/system-design/03-business-flow.md)、[权限矩阵](doc/system-design/04-permission-matrix.csv) |
-| 工程机制、前后端约定、新增业务接入 | [项目开发指南](doc/system-develop/project-development.md) |
-| 测试分层、当前质量水位与自动化边界 | [测试策略](doc/system-develop/testing-strategy.md)、[e2e/README.md](e2e/README.md) |
-| 部署目标、Compose、初始化与排障 | [部署手册](doc/system-develop/deployment.md) |
-| 人工验收、上线放行与本地重建 | [回归清单](doc/system-develop/regression-checklist.md)、[上线检查](doc/system-develop/go-live-checklist.md)、[本地重建手册](doc/system-develop/local-rebuild.md) |
-| 版本历史与面向用户的更新 | [CHANGELOG.md](CHANGELOG.md)、[releaseNotes.ts](frontend/src/config/releaseNotes.ts)、`doc/history-version/` |
+```bash
+# 文档钩子与静态契约（SFC 点检需要先在前端安装依赖）
+python .agents/hooks/check_version_annotations.py .
+python .agents/hooks/check_doc_tables.py .
+python e2e/run.py static -v
 
-## 质量与许可
+# 后端单测与打包
+cd backend && mvn -B -ntp test && mvn -B -ntp -DskipTests package
 
-- 自动化入口：`python e2e/run.py static -v`、`cd backend && mvn -B -ntp test`、`cd frontend && npm run lint && npm run typecheck && npm run build:prod`。当前计数、棘轮上限、真实 HTTP 场景与尚未自动化的验收边界只维护在[测试策略](doc/system-develop/testing-strategy.md)。
-- 人工复核是版本交付的硬门禁；单测、静态契约、真库 HTTP、浏览器与容器证据分别记录，不用一种结果冒充另一种。已发布 `v0.1.0` 的冻结记录见[归档测试报告](doc/history-version/test-report/v0.1.0-test-report.md)。
-- 代码以 [MIT License](LICENSE) 发布。若依 RuoYi / RuoYi-Vue 及第三方依赖保留各自许可；默认头像是用户为本项目提供的照片，派生项目可按自身品牌与版权要求替换。
+# 前端检查
+cd frontend && npm run lint && npm run typecheck && npm run build:prod
+```
+
+- 新增业务放在独立模块 `backend/ruoyi-<模块>` 与 `frontend/src/views/<模块>`，不要塞回 `ruoyi-system` 或 `ruoyi-admin`；权限、数据范围、状态机与测试按本指南与系统设计落实。
+- ESLint 与类型检查是只降不升的棘轮：新写或重写文件必须 0 error，历史基线只降不升。单测、静态契约、真库 HTTP、浏览器与容器证据分别记录，未执行项如实说明。
+- 真实服务场景 `e2e/run.py local` 只对专用测试实例运行，工号与口令仅从环境变量读取，准备步骤见 `e2e/README.md`。
+
+<!-- init:replace id="readme-init-todo" -->
+<!-- /init:replace -->
+
+## 文档与许可
+
+- 文档职责与按任务选读统一见 [AGENTS.md](AGENTS.md)；需求与设计真源在 `doc/system-design/`，工程机制、测试规则、部署与上线在 `doc/system-develop/`，本版进度与证据在 `doc/v0.2.0-implementation-guide.md` 与 `doc/v0.2.0-test-report.md`。
+- 工程变更记录在中文 [CHANGELOG.md](CHANGELOG.md)，面向使用者的版本说明在 [releaseNotes.ts](frontend/src/config/releaseNotes.ts)。
+- 代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 SpeakingBottle。后端沿用 RuoYi / RuoYi-Vue（MIT）；Vue、Vite、Element Plus 等第三方依赖保留各自许可与版权。

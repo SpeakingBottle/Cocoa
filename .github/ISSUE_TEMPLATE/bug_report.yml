@@ -1,21 +1,21 @@
 name: 缺陷报告
-description: 报告慕斯模板本身可复现的问题（非私有业务数据）
+description: 报告慕斯可复现的问题（请勿粘贴真实口令、个人或业务敏感数据）
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        感谢反馈。请先移除真实口令、Token、客户信息、内网地址与截图中的敏感内容。安全漏洞请私下联系维护者，不在公开 issue 放利用细节或凭证。
+        感谢反馈。请先移除真实口令、Token、个人信息、内网地址与截图中的敏感内容；安全漏洞请私下联系项目维护者，不在公开 issue 放利用细节或凭证。
   - type: dropdown
     id: area
     attributes:
       label: 影响范围
       options:
-        - 模板初始化 / project-init
-        - 后端原生或示例工单
+        - 后端服务或数据权限
+        - 首页 / 页面与交互
         - 前端外壳 / 皮肤 / 组件
         - 部署 / Compose / Nginx
-        - CI / 钩子 / 静态契约 / 文档
+        - 工程质量门禁 / 文档 / 工具脚本
     validations:
       required: true
   - type: input
@@ -29,7 +29,7 @@ body:
     id: steps
     attributes:
       label: 复现步骤
-      description: 从干净环境或最小前提开始，写清角色、页面、输入与操作顺序。
+      description: 从干净环境或最小前提开始，写清角色、页面、输入与操作顺序；不要附带真实工号口令或生产数据。
     validations:
       required: true
   - type: textarea

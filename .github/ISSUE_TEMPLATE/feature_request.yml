@@ -1,19 +1,19 @@
-name: 功能与治理建议
-description: 为后台领域模板提交通用能力、设计或工程治理建议
+name: 需求与改进建议
+description: 为慕斯提交经授权的业务需求、通用能力、设计或工程治理建议
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
       label: 要解决的真实问题
-      description: 描述使用者/后台开发/模板维护场景，说明为什么通用后台或模板治理需要它，不写某家企业的私有流程。
+      description: 描述使用者、业务场景与当前痛点；需求应属于慕斯的产品范围，不写与本项目无关的私有流程。
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: 期望方案与取舍
-      description: 说明涉及的功能层级、权限/数据范围、兼容性、文档/测试影响，以及是否只适合示例而非模板核心。
+      description: 说明涉及的角色与数据范围、流程/状态变化、兼容性与部署影响，以及是否已有对应设计四件套或实现指南 Task。
     validations:
       required: true
   - type: checkboxes
@@ -21,6 +21,7 @@ body:
     attributes:
       label: 范围自检
       options:
-        - label: 不包含企业内部敏感数据、真实凭证、私有流程或与后台领域模板无关的专属功能
+        - label: 内容不含真实密钥、客户或员工个人信息、内网地址与真实业务数据
           required: true
-        - label: 愿意补充受影响测试、静态契约或回归清单条目
+        - label: 已确认是否影响数据字典、页面设计、业务流程、权限矩阵、版本说明与测试契约
+          required: true
