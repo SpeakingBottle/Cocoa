@@ -10,5 +10,5 @@
   },
   "initializer": ".agents/skills/project-init/scripts/init_project.py",
   "finalizer": ".agents/skills/project-init/scripts/finalize_project.py",
-  "brandingNote": "默认品牌、文案与文档由 project-init 两阶段替换与收尾：init_project.py 负责品牌/版权/路径并记录状态，finalize_project.py 生成项目专属文档、清理模板入口并做残留预检；--ms- 令牌、ms- 类名和 com.ruoyi 包名是模板内部技术命名，不要求随品牌改名。"
+  "brandingNote": "默认品牌、文案与文档由 project-init 两阶段替换与收尾：init_project.py 负责品牌/版权/路径并记录状态；finalize_project.py 从根文档原地派生共享活文档并生成少量项目骨架、清理模板入口并做残留预检；--ms- 令牌、ms- 类名和 com.ruoyi 包名是模板内部技术命名，不要求随品牌改名。"
 }

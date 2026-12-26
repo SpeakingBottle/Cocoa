@@ -132,7 +132,7 @@ description: "Use when creating a new project from the Mousse admin template —
 
 ```bash
 # 除 CHANGELOG 的初始化溯源外，旧品牌应无残留；project-init/check_template 等模板机制名不应再出现
-grep -R -n -I -E 'project-init|check_template|template-selftest|\.template-|init_project|finalize_project|慕斯|Mousse|MOUSSE|mousse|SpeakingBottle' \
+grep -R -n -I -E 'project-init|check_template|template-selftest|\.template-|init_project|finalize_project|init:drop|init:replace|慕斯|Mousse|MOUSSE|mousse|SpeakingBottle' \
   --exclude-dir=node_modules --exclude-dir=target --exclude-dir=dist --exclude-dir=.git --exclude-dir=__pycache__ \
   --exclude=CHANGELOG.md --exclude=package-lock.json .
 
