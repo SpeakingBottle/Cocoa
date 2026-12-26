@@ -124,7 +124,7 @@
 | `/register` | `views/register.vue` | 白名单（后台是否开放注册沿用若依配置） | 原生注册页的慕斯外观众版 |
 | `/lock` | `views/lock.vue` | 登录后可进入（隐藏） | 锁屏；背景与动效跟随主题与皮肤 |
 | `/index` | `views/index.vue` | 首页 | 精简欢迎块 + 可配置快捷入口卡片 |
-| `/guide` | `views/guide/index.vue` | 静态隐藏路由（登录后，不套 Layout） | 顶栏「操作指南」新标签页打开的独立整页；初始化收尾时清理 |
+| `/guide` | `views/guide/index.vue` | 静态隐藏路由（登录后，不套 Layout） | 顶栏「操作指南」新标签页打开的独立整页；初始化收尾时保留页面、入口、路由与通用章节，仅移除示例工单章节 |
 | `/demo/ticket` | `views/demo/ticket/index.vue` | 动态菜单，权限 `demo:ticket:list` | 示例工单列表；详情为抽屉，不单独占路由 |
 | `/system/**`、`/monitor/**`、`/user/profile`、`/redirect/**`、`/401`、`/404` | 通用管理页面 | 动态/静态 | 系统管理与监控；由 AppMain 套管理页报头与统一皮肤 |
 | 白名单 | 仅 `/login`、`/register` | — | 不包含第三方登录或工作台入口；其余路径按若依原生规则 |

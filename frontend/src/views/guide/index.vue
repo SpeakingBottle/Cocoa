@@ -7,13 +7,13 @@
       <div class="guide-topbar__brand">
         <el-icon><Memo /></el-icon>
         <span class="guide-topbar__title">操作指南</span>
-        <span class="guide-topbar__sub">慕斯后台管理模板</span>
+        <span class="guide-topbar__sub">系统操作指南</span>
       </div>
       <div class="guide-topbar__tools">
         <el-input
           v-model="keyword"
           class="guide-search"
-          placeholder="搜索功能或关键词，如 皮肤、快捷入口、工单"
+          placeholder="搜索功能或关键词，如 皮肤、快捷入口、修改密码"
           clearable
         >
           <template #prefix>

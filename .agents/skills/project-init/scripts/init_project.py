@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """慕斯（Mousse）后台领域模板 —— 新项目初始化器（品牌阶段）。
 
-本脚本负责第一步：机械、可复核地替换品牌、版权、年份与路径，重置 CHANGELOG，并写入一次性收尾状态。
+本脚本负责第一步：机械、可复核地替换品牌、版权、年份与路径，把产品版本号改为访谈确认的项目起始版本，
+重置 CHANGELOG，并写入一次性收尾状态。项目起始版本必须显式传入，不再沿用模板自身版本。
 访谈后的项目说明、界面文案、文档收尾与模板入口清理由同目录 finalize_project.py 完成。
 
 替换口径（文本文件）：
@@ -13,7 +14,8 @@
 
 用法：
   python .agents/skills/project-init/scripts/init_project.py --root . \
-    --zh-name 杏子 --en-name Apricot --slug apricot --author "Example Maintainer" --year 2026 --apply
+    --zh-name 杏子 --en-name Apricot --slug apricot --author "Example Maintainer" --year 2026 \
+    --version 0.1.0 --apply
 
 不加 --apply 只做预检和变更摘要。成功写入后状态保存到
 .agents/skills/project-init/.init-state.json，供 finalize_project.py 收尾；收尾完成时一并删除。
@@ -50,11 +52,11 @@ def fail(message: str, code: int = 1) -> int:
     return code
 
 
-def build_replacements(zh: str, en: str, slug: str, author: str, year: int, version: str) -> list[tuple[str, str]]:
+def build_replacements(zh: str, en: str, slug: str, author: str, year: int, project_version: str) -> list[tuple[str, str]]:
     # 长串优先，避免 © 2026 SpeakingBottle 或带版本号的 SQL 文件名被通用品牌词提前拆开。
-    # 慕斯源保留历史增量名 mousse_v0.1.0.sql；派生项目从当前模板版本开始，示例增量同步改为 <slug>_v<version>.sql。
+    # 慕斯源保留历史增量名 mousse_v0.1.0.sql；派生项目的示例增量以访谈确认的起始版本命名，不沿用模板版本。
     pairs = [
-        ("mousse_v0.1.0.sql", f"{slug}_v{version}.sql"),
+        ("mousse_v0.1.0.sql", f"{slug}_v{project_version}.sql"),
         (f"© {year} SpeakingBottle", f"© {year} {author}"),
         ("© 2026 SpeakingBottle", f"© {year} {author}"),
         ("Copyright (c) 2026 SpeakingBottle", f"Copyright (c) {year} {author}"),
@@ -137,7 +139,55 @@ def rename_paths(root: Path, pairs: list[tuple[str, str]], apply: bool) -> list[
     return renames
 
 
-def reset_changelog(root: Path, version: str, apply: bool) -> None:
+def update_project_version(root: Path, template_version: str, project_version: str, apply: bool) -> dict[str, int]:
+    """把派生项目的产品版本从模板版本改为访谈确认的起始版本，返回各文件命中次数。
+
+    只改可证明属于产品自身的版本字段：Maven 父工程/子模块父版本与 ruoyi.version、npm 包与锁文件根版本、
+    前端设置与用户更新说明当前条目、运行配置版本、Compose 镜像标签。第三方依赖版本保持不变。
+    apply=False 时只校验全部锚点，不写入；任一锚点不符即抛错，避免留下版本不一致的半初始化仓库。
+    """
+    tv = re.escape(template_version)
+    pv = project_version
+    rules: list[tuple[str, str, int]] = [
+        ("backend/pom.xml", rf"(<artifactId>ruoyi</artifactId>\s*<version>){tv}(</version>)", 1),
+        ("backend/pom.xml", rf"(<ruoyi\.version>){tv}(</ruoyi\.version>)", 1),
+        ("frontend/package.json", rf'(?m)^(  "version": "){tv}(",$)', 1),
+        ("frontend/package-lock.json", rf'(?m)^(  "version": "){tv}(",$)', 1),
+        ("frontend/package-lock.json", rf'(?m)^(  "packages": \{{\n    "": \{{\n      "name": "[^"]+",\n      "version": "){tv}(",$)', 1),
+        ("frontend/src/settings.ts", rf"(const version = '){tv}(')", 1),
+        ("frontend/src/config/releaseNotes.ts", rf"(version: '){tv}(')", 1),
+        ("backend/ruoyi-admin/src/main/resources/application.yml", rf"(?m)^(  version: ){tv}$", 1),
+        ("deploy/config/application.yml", rf"(?m)^(  version: ){tv}$", 1),
+        ("deploy/docker-compose.yml", rf"(?m)^(# .+? v){tv}( 最小通用部署)", 1),
+        ("deploy/docker-compose.yml", rf"(?m)^(    image: [a-z][a-z0-9-]*-backend:){tv}$", 1),
+        ("deploy/docker-compose.yml", rf"(?m)^(    image: [a-z][a-z0-9-]*-frontend:){tv}$", 1),
+    ]
+    counts: dict[str, int] = {}
+    for rel, pattern, expected in rules:
+        path = root / rel
+        if not path.is_file():
+            raise FileNotFoundError(f"版本文件缺失：{rel}")
+        text = path.read_text(encoding="utf-8")
+        updated, hits = re.subn(pattern, lambda m: m.group(1) + pv + (m.group(2) if m.re.groups >= 2 else ""), text)
+        if hits != expected:
+            raise ValueError(f"{rel}: 版本锚点命中 {hits} 次，期望 {expected} 次（{pattern}）")
+        counts[rel] = counts.get(rel, 0) + hits
+        if apply:
+            path.write_text(updated, encoding="utf-8", newline="")
+    for child in sorted((root / "backend").glob("*/pom.xml")):
+        rel = child.relative_to(root).as_posix()
+        pattern = rf"(<parent>\s*<artifactId>ruoyi</artifactId>\s*<groupId>com\.ruoyi</groupId>\s*<version>){tv}(</version>)"
+        text = child.read_text(encoding="utf-8")
+        updated, hits = re.subn(pattern, lambda m: m.group(1) + pv + m.group(2), text)
+        if hits != 1:
+            raise ValueError(f"{rel}: Maven 父工程版本锚点命中 {hits} 次，期望 1 次")
+        counts[rel] = hits
+        if apply:
+            child.write_text(updated, encoding="utf-8", newline="")
+    return counts
+
+
+def reset_changelog(root: Path, template_version: str, project_version: str, apply: bool) -> None:
     content = "\n".join([
         "# 变更日志",
         "",
@@ -147,24 +197,25 @@ def reset_changelog(root: Path, version: str, apply: bool) -> None:
         "",
         "### 新增",
         "",
-        f"- 基于慕斯（Mousse）后台管理模板 `v{version}` 初始化项目骨架，并替换默认品牌文案、版权信息与项目元数据。",
+        f"- 基于慕斯（Mousse）后台管理模板 `v{template_version}` 初始化项目骨架，起始版本为 `v{project_version}`；替换默认品牌文案、版权信息与项目元数据。",
         "",
     ])
     if apply:
         (root / "CHANGELOG.md").write_text(content, encoding="utf-8", newline="")
 
 
-def write_state(root: Path, version: str, args: argparse.Namespace) -> None:
+def write_state(root: Path, template_version: str, args: argparse.Namespace) -> None:
     """记录仅供 finalize_project.py 读取的最小身份信息；收尾时随技能目录删除。"""
     state = {
-        "schema": 1,
-        "template": {"name": "Mousse", "version": version},
+        "schema": 2,
+        "template": {"name": "Mousse", "version": template_version},
         "project": {
             "zhName": args.zh_name.strip(),
             "enName": args.en_name,
             "slug": args.slug,
             "author": args.author.strip(),
             "year": args.year,
+            "version": args.version,
         },
     }
     state_path = root / STATE_FILE
@@ -189,6 +240,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--slug", required=True)
     parser.add_argument("--author", required=True)
     parser.add_argument("--year", type=int, default=date.today().year)
+    parser.add_argument("--version", required=True, help="新项目的起始产品版本号（如 0.1.0）；由访谈确认，不沿用模板版本")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv[1:])
     root = Path(args.root).resolve()
@@ -204,27 +256,40 @@ def main(argv: list[str]) -> int:
         return fail("中文名、版权人不能为空，年份应为 2000–2100。")
     if args.en_name in {"Mousse", "Mocha"} and args.slug == "mousse":
         return fail("新项目仍使用模板默认名称，无需初始化。")
-    version = version_file.read_text(encoding="utf-8").strip()
+    project_version = args.version.strip()
+    if not re.fullmatch(r"\d+\.\d+\.\d+", project_version):
+        return fail("--version 应为三段式起始版本号（如 0.1.0、1.0.0），不使用 v 前缀；不会沿用模板版本。")
+    template_version = version_file.read_text(encoding="utf-8").strip()
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     if manifest.get("template") != "Mousse":
         return fail("模板清单不是慕斯模板。")
-    pairs = build_replacements(args.zh_name.strip(), args.en_name, args.slug, args.author.strip(), args.year, version)
+    pairs = build_replacements(args.zh_name.strip(), args.en_name, args.slug, args.author.strip(), args.year, project_version)
     counts = replace_text(root, pairs, apply=False)
     renames = rename_paths(root, pairs, apply=False)
+    try:
+        version_counts = update_project_version(root, template_version, project_version, apply=False)
+    except (OSError, ValueError) as exc:
+        return fail(f"项目起始版本预检失败：{exc}")
+    print(f"模板版本：{template_version}；项目起始版本：{project_version}")
     print(f"品牌替换：{', '.join(f'{k}×{v}' for k, v in counts.items() if v)}")
     print(f"路径改名：{len(renames)} 项")
     for old, new in renames:
         print(f"  {old} -> {new}")
+    print("版本写入：" + "，".join(f"{rel}×{hits}" for rel, hits in version_counts.items()))
     if not args.apply:
         print("预检完成，未写入。确认后追加 --apply。")
         return 0
-    replace_text(root, pairs, apply=True)
-    rename_paths(root, pairs, apply=True)
-    reset_changelog(root, version, apply=True)
+    try:
+        replace_text(root, pairs, apply=True)
+        rename_paths(root, pairs, apply=True)
+        update_project_version(root, template_version, project_version, apply=True)
+    except (OSError, ValueError) as exc:
+        return fail(f"写入阶段失败：{exc}")
+    reset_changelog(root, template_version, project_version, apply=True)
     version_file.unlink()
     manifest_file.unlink()
-    write_state(root, version, args)
-    print("品牌初始化完成：品牌文案与路径已替换，CHANGELOG 已重置，模板版本文件已移除。")
+    write_state(root, template_version, args)
+    print("品牌初始化完成：品牌文案、路径与产品起始版本已替换，CHANGELOG 已重置，模板版本文件已移除。")
     print("下一步：补充项目定位后运行 finalize_project.py 完成文案、文档与模板入口的收尾。")
     return 0
 

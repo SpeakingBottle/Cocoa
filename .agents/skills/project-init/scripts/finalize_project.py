@@ -9,7 +9,7 @@
    部署目标、分支归属等少量显式区块），生成项目说明、设计待办骨架与初始化阶段报告；
 3. 将示例工单的原始设计移到 doc/examples/demo-ticket/ 作为参考，而不是冒充正式设计；
 4. 保留品牌阶段替换后的首页（欢迎块与快捷入口）并复核挂载点，按新项目身份改写 package description；
-5. 清理 system-develop 中只属于模板维护的说明、模板自测与旧入口引用；
+5. 保留操作指南功能与通用章节，只移除模板源专属的示例工单章节；清理 system-develop 中只属于模板维护的说明、模板自测与旧入口引用；
 6. 移除一次性初始化技能、模板自测钩子、模板清单 CI 任务、模板状态与版本文件，更新 CI；
 7. 在写入前做残留扫描：除 CHANGELOG 的初始化溯源外，生成后的仓库不得再出现模板品牌或
    模板机制名称；任何锚点不匹配都会在写入前失败，不留下半收尾状态。
@@ -147,11 +147,14 @@ def load_identity(root: Path, summary: str, tagline: str, release_date: str) -> 
         raise FinalizeError(f"初始化状态不是有效 JSON：{exc}") from exc
     template = state.get("template") if isinstance(state, dict) else None
     project = state.get("project") if isinstance(state, dict) else None
-    if state.get("schema") != 1 or not isinstance(template, dict) or not isinstance(project, dict):
-        raise FinalizeError("初始化状态版本或结构不受支持，请使用与 init_project.py 配套的 finalize_project.py。")
+    if state.get("schema") != 2 or not isinstance(template, dict) or not isinstance(project, dict):
+        raise FinalizeError("初始化状态版本或结构不受支持，请使用与 init_project.py 配套的 finalize_project.py（schema 2 记录项目起始版本）。")
     if template.get("name") != "Mousse" or not re.fullmatch(r"\d+\.\d+\.\d+", str(template.get("version", ""))):
         raise FinalizeError("初始化状态中的模板身份无效。")
-    version = str(template["version"])
+    template_version = str(template["version"])
+    version = str(project.get("version", ""))
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise FinalizeError("初始化状态缺少有效的项目起始版本；请重新运行新版 init_project.py --version X.Y.Z 初始化。")
     zh = str(project.get("zhName", "")).strip()
     en = str(project.get("enName", ""))
     slug = str(project.get("slug", ""))
@@ -177,17 +180,24 @@ def load_identity(root: Path, summary: str, tagline: str, release_date: str) -> 
     except json.JSONDecodeError as exc:
         raise FinalizeError("frontend/package.json 无法解析。") from exc
     if pkg.get("name") != f"{slug}-ui" or pkg.get("version") != version:
-        raise FinalizeError("package.json 的名称或版本与初始化状态不一致，拒绝继续。")
+        raise FinalizeError("package.json 的名称或版本与初始化状态中的项目起始版本不一致，拒绝继续。")
     if f"const version = '{version}'" not in settings or zh not in settings:
         raise FinalizeError("settings.ts 的版本或项目名称与初始化状态不一致，拒绝继续。")
     if f"Copyright (c) {year} {author}" not in license_text:
         raise FinalizeError("LICENSE 的版权人与年份与初始化状态不一致，拒绝继续。")
+    parent_pom = read(root, "backend/pom.xml")
+    if f"<version>{version}</version>" not in parent_pom or f"<ruoyi.version>{version}</ruoyi.version>" not in parent_pom:
+        raise FinalizeError("backend/pom.xml 的项目版本未改为访谈确认的起始版本，拒绝继续。")
+    lock = json.loads(read(root, "frontend/package-lock.json"))
+    if lock.get("version") != version or lock.get("packages", {}).get("", {}).get("version") != version:
+        raise FinalizeError("frontend/package-lock.json 的根版本与项目起始版本不一致，拒绝继续。")
     sql_file = f"{slug}_v{version}.sql"
     if not (root / "backend/sql" / sql_file).is_file():
-        raise FinalizeError(f"缺少按初始化状态命名的示例增量 SQL：backend/sql/{sql_file}")
+        raise FinalizeError(f"缺少按项目起始版本命名的示例增量 SQL：backend/sql/{sql_file}")
     env_prefix = re.sub(r"[^A-Za-z0-9]", "", en).upper()
     core = {
         "ZH_NAME": zh, "EN_NAME": en, "SLUG": slug, "AUTHOR": author, "YEAR": str(year), "VERSION": version,
+        "TEMPLATE_VERSION": template_version,
         "SUMMARY": summary, "TAGLINE": tagline, "RELEASE_DATE": release_date,
         "SUMMARY_TS": ts_escape(summary), "ZH_NAME_TS": ts_escape(zh), "SQL_FILE": sql_file,
         "LOGIN_SVG": f"login-{slug}.svg", "ENV_PREFIX": env_prefix,
@@ -271,57 +281,34 @@ def rewrite_home(root: Path, ctx: dict[str, str], plan: Plan) -> None:
     plan.writes[rel] = src
 
 
-def cleanup_guide(root: Path, plan: Plan) -> None:
-    """清理操作指南：删除独立指南页面、顶栏入口与静态路由。"""
-    rel = "frontend/src/layout/components/Navbar.vue"
+def keep_guide(root: Path, plan: Plan) -> None:
+    """保留操作指南功能：移除仅属于模板示例模块的章节，留下可直接沿用的通用操作说明。"""
+    rel = "frontend/src/views/guide/content.ts"
     src = read(root, rel)
-    block = """      <!-- 操作指南：新标签页打开独立整页 /guide（不套 Layout），不打断当前页面 -->
-      <el-tooltip content="操作指南" effect="dark" placement="bottom">
-        <div class="right-menu-item hover-effect guide-entry" @click="openGuide">
-          <el-icon><Memo /></el-icon>
-        </div>
-      </el-tooltip>
-
-"""
-    src = replace_once(src, block, "", rel)
-    fn = """/** 操作指南：按路由解析出带 base 的地址后新开标签页；被浏览器拦截时退回当前页跳转。 */
-function openGuide(): void {
-  const { href } = router.resolve({ path: '/guide' })
-  const opened = window.open(href, '_blank')
-  if (!opened) router.push('/guide')
-}
-
-"""
-    src = replace_once(src, fn, "", rel)
-    css = """
-
-      /* 操作指南入口：与左右图标同一行高与颜色，图标垂直居中 */
-      &.guide-entry {
-        display: flex;
-        align-items: center;
-        font-size: var(--ms-icon-md);
-      }"""
-    src = replace_once(src, css, "", rel)
-    if "guide" in src.lower():
-        raise FinalizeError(f"{rel}: 操作指南入口未清理干净，锚点可能已变化。")
+    src = replace_once(src, "import { demoGuideChapters } from './demo' // 示例工单章节，初始化收尾时整行随示例模块移除\n", "", rel)
+    src = replace_once(src, "  ...demoGuideChapters,\n", "", rel)
+    # 模板源的第五章是示例工单；收尾移除该章后，个人中心与常见问题顺延为第五章，目录不留空号。
+    src = replace_once(src, "    title: '六、个人中心与常见问题',", "    title: '五、个人中心与常见问题',", rel)
+    for marker in ("export interface GuideChapter", "id: 'basics'", "id: 'appearance'", "id: 'home'", "id: 'system'", "id: 'account'"):
+        if marker not in src:
+            raise FinalizeError(f"{rel}: 保留的通用操作指南缺少预期锚点 {marker!r}。")
+    for token in ("demoGuideChapters", "示例工单", "示例角色", "'demo'", "B0002"):
+        if token in src:
+            raise FinalizeError(f"{rel}: 移除模板示例章节后仍残留 {token!r}。")
     plan.writes[rel] = src
+    plan.deletes.append("frontend/src/views/guide/demo.ts")
 
-    rel = "frontend/src/router/index.ts"
-    src = read(root, rel)
-    lines = src.split("\n")
-    path_idx = [i for i, line in enumerate(lines) if "path: '/guide'" in line]
-    if len(path_idx) != 1:
-        raise FinalizeError(f"{rel}: 未找到唯一的操作指南静态路由。")
-    idx = path_idx[0]
-    start = next(i for i in range(idx, -1, -1) if lines[i].rstrip() == "  {")
-    end = next(i for i in range(idx, len(lines)) if lines[i].rstrip() in {"  },", "  }"})
-    del lines[start : end + 1]
-    updated = "\n".join(lines)
-    if "/guide" in updated or "Guide" in updated:
-        raise FinalizeError(f"{rel}: 操作指南路由未清理干净。")
-    # 删除后若留下连续空行只保留一个
-    updated = updated.replace("\n\n\n", "\n\n")
-    plan.writes[rel] = updated
+    route = read(root, "frontend/src/router/index.ts")
+    if "path: '/guide'" not in route or "views/guide/index.vue" not in route:
+        raise FinalizeError("frontend/src/router/index.ts: 初始化收尾应保留操作指南路由。")
+    navbar = read(root, "frontend/src/layout/components/Navbar.vue")
+    for token in ("操作指南", "openGuide", "guide-entry"):
+        if token not in navbar:
+            raise FinalizeError(f"frontend/src/layout/components/Navbar.vue: 初始化收尾应保留操作指南顶栏入口（缺少 {token}）。")
+    page = read(root, "frontend/src/views/guide/index.vue")
+    for token in ("guideChapters", "操作指南"):
+        if token not in page:
+            raise FinalizeError(f"frontend/src/views/guide/index.vue: 操作指南页面缺少预期内容（{token}）。")
 
 
 def cleanup_demo(root: Path, ctx: dict[str, str], plan: Plan) -> None:
@@ -383,7 +370,6 @@ def cleanup_demo(root: Path, ctx: dict[str, str], plan: Plan) -> None:
         "frontend/src/views/demo",
         "frontend/src/api/demo",
         "frontend/src/types/api/demo",
-        "frontend/src/views/guide",
     ])
     plan.deletes.extend([
         incremental_sql_rel(ctx),
@@ -509,7 +495,7 @@ INIT_SNIPPETS: dict[str, str] = {
     "readme-tagline": '''<p align="center">{{TAGLINE}}</p>''',
     "readme-intro": """> {{SUMMARY}}
 
-{{ZH_NAME}}当前处于**初始化阶段**：通用后台基座与工程治理骨架已可运行，用于承载后续真实业务；示例模块与操作指南已在初始化收尾时清理，首页与通用后台基座保留。正式业务模块与原创品牌视觉仍按下方待办推进，产品版本为 `{{VERSION}}`。
+{{ZH_NAME}}当前处于**初始化阶段**：通用后台基座与工程治理骨架已可运行，用于承载后续真实业务；模板示例模块已在初始化收尾时清理，操作指南、首页与通用后台基座保留。正式业务模块与原创品牌视觉仍按下方待办推进，产品版本为 `{{VERSION}}`。
 
 - **通用后台**：保留用户、角色、菜单、部门、岗位、字典、参数、通知公告（含已读）、操作与登录日志、在线用户、定时任务、缓存与服务监控。
 - **界面与外观**：居中单卡登录、可选注册、锁屏与可配置快捷入口的首页；五套皮肤均支持亮色、暗色与跟随系统，提供加载、空态、更新日志和响应式窄窗口。
@@ -520,7 +506,7 @@ INIT_SNIPPETS: dict[str, str] = {
 - [ ] **原创品牌资产**：当前 Logo、favicon、四枚装饰徽记、皮肤背景、登录背景、加载与空态图形仍沿用基座美术，仅完成文字与引用替换。请提供项目自己的原创 SVG，替换 `frontend/src/assets/logo/*`、`frontend/public/favicon.svg`、`frontend/src/assets/images/skins/*`、`frontend/src/assets/images/{{LOGIN_SVG}}` 及加载/空态图形，并同步更新 `doc/system-design/02-page-design.md`。
 - [ ] **默认头像与版权素材**：默认用户头像为基座带入的晚霞照片，个人上传头像始终优先；若项目品牌或版权要求不同，请将 `frontend/src/assets/images/profile.jpg` 换成团队有权使用的方形图片，无需改动用户数据。
 - [ ] **真实需求设计**：按 `system-design` 技能，把 `doc/system-design/` 的四份待办骨架写成{{ZH_NAME}}的真实数据字典、页面设计、业务流程与权限矩阵；`doc/examples/demo-ticket/` 仅作历史参考。
-- [ ] **首页与用户说明**：首页保留精简欢迎块与按当前工号可见菜单过滤的快捷入口，可在 `frontend/src/views/index.vue` 按业务调整；操作指南已清理，请按需另建帮助页面。`frontend/src/config/releaseNotes.ts` 与 `package.json` 描述目前是初始化初稿，随真实功能上线持续改写，只描述已交付能力。
+- [ ] **首页与用户说明**：首页保留精简欢迎块与按当前工号可见菜单过滤的快捷入口，可在 `frontend/src/views/index.vue` 按业务调整；操作指南保留顶栏入口、`/guide` 独立页面与通用章节（`frontend/src/views/guide/content.ts`），上线前按项目自己的菜单、角色与业务流程修订并补充业务章节。`frontend/src/config/releaseNotes.ts` 与 `package.json` 描述目前是初始化初稿，随真实功能上线持续改写，只描述已交付能力。
 - [ ] **部署与验收**：首次部署替换所有占位密钥并改默认口令；部署前核对 `deploy/target.local.env`（仅本机，不入库）或补齐访谈确认的目标信息，按 `doc/system-develop/deployment.md` 执行。在真实数据库、浏览器与可用 Docker 环境完成人工复核，按 `doc/system-develop/regression-checklist.md` 留证并写入测试报告；未部署时不得写成已上线。""",
     "agents-positioning": "- **定位**：{{ZH_NAME}}（{{EN_NAME}}）是{{SUMMARY}}。当前处于初始化阶段：通用后台基座与治理资产可运行，正式业务尚未开工，品牌视觉按 README「初始化待办」逐步替换；新需求先按 `system-design` 技能产出并确认设计，再另立 Task 实现。",
     "agents-branch-flow": "- **{{ZH_NAME}}的集成分支是自己的 `main`**：功能从 `main` 拉 `feature/vX.Y.Z`，修复从 `main` 拉 `fix/vX.Y.Z`；不在共享分支上直接堆叠未确认改动，也不沿用基座仓库的维护分支名。不得用单独的 `vX.Y.Z` 代替功能分支名。",
@@ -604,7 +590,7 @@ def rewrite_hooks_readme(root: Path, plan: Plan) -> None:
 def update_changelog(root: Path, ctx: dict[str, str], plan: Plan) -> None:
     rel = "CHANGELOG.md"
     text = read(root, rel)
-    needle = "并替换默认品牌文案、版权信息与项目元数据。\n"
+    needle = "替换默认品牌文案、版权信息与项目元数据。\n"
     addition = "- 完成初始化收尾：生成项目说明、协作规范、用户更新说明与设计待办骨架，示例参考设计归档到 `doc/examples/demo-ticket/`；品牌美术仍为初始化阶段占位，待项目原创资产替换。\n"
     if addition in text:
         raise FinalizeError(f"{rel}: 收尾条目已存在，项目可能已收尾。")
@@ -619,7 +605,7 @@ def build_plan(root: Path, ctx: dict[str, str]) -> Plan:
         raise FinalizeError(f"已存在本机部署目标档案 {DEPLOY_PROFILE_REL}，拒绝覆盖；请先将其移出仓库/临时备份，再重新预检。")
     plan.writes[DEPLOY_PROFILE_REL] = render_deploy_profile(root, ctx)
     rewrite_home(root, ctx, plan)
-    cleanup_guide(root, plan)
+    keep_guide(root, plan)
     cleanup_demo(root, ctx, plan)
     sanitize_baseline_seed(root, ctx, plan)
     rewrite_package(root, ctx, plan)
@@ -753,12 +739,12 @@ def main(argv: list[str]) -> int:
             raise FinalizeError(f"收尾后仍检测到模板残留，未写入任何文件：\n  - {detail}{extra}")
     except FinalizeError as exc:
         return fail(str(exc))
-    print(f"收尾项目：{ctx['ZH_NAME']}（{ctx['EN_NAME']} / {ctx['SLUG']}） v{ctx['VERSION']} · {ctx['RELEASE_DATE']}")
+    print(f"收尾项目：{ctx['ZH_NAME']}（{ctx['EN_NAME']} / {ctx['SLUG']}） v{ctx['VERSION']} · {ctx['RELEASE_DATE']}（基于慕斯模板 v{ctx['TEMPLATE_VERSION']}）")
     print(f"定位：{ctx['SUMMARY']}")
     print(f"生成/更新文件：{len(plan.writes)} 个（项目文档、界面文案与用户说明、待办骨架、CI 与钩子说明）")
     print(f"示例参考归档：{len(plan.moves)} 项 -> doc/examples/demo-ticket/")
-    print("清理模板内容：示例模块（前后端、SQL、本地场景）、操作指南页面与顶栏入口、模板自身历史版本归档；基线仅保留管理员/根部门；首页随项目保留")
-    print(f"删除模板入口：{len(plan.deletes)} 个文件 + {len(plan.delete_dirs)} 个目录（project-init / check_template / 模板 Issue 配置 / 状态 / 示例模块 / 操作指南）")
+    print("清理模板内容：示例模块（前后端、SQL、本地场景与指南示例章节）、模板自身历史版本归档；基线仅保留管理员/根部门；首页与通用操作指南随项目保留")
+    print(f"删除模板入口：{len(plan.deletes)} 个文件 + {len(plan.delete_dirs)} 个目录（project-init / check_template / 模板 Issue 配置 / 状态 / 示例模块）")
     print("残留预检：除 CHANGELOG 溯源外无模板品牌或机制引用")
     if not args.apply:
         print("收尾预检完成，未写入。确认后追加 --apply。")
