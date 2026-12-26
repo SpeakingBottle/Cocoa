@@ -32,6 +32,7 @@
       max-height="420"
       @row-click="clickRow"
       @selection-change="handleSelectionChange"
+      @sort-change="handleSortChange"
     >
       <template #empty>
         <MousseEmpty description="暂无数据" />
@@ -45,7 +46,7 @@
       <el-table-column label="角色编号" align="center" prop="roleId" width="90" />
       <el-table-column label="角色名称" align="center" prop="roleName" min-width="120" />
       <el-table-column label="权限字符" align="center" prop="roleKey" min-width="120" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="160">
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom" :sort-orders="['descending', 'ascending']">
         <template #default="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
@@ -92,10 +93,25 @@ const roles = ref<SysRoleWithFlag[]>([])
 const user = ref<SysUser>({})
 const roleTableRef = ref<any>(null)
 
+/** 本地角色全集按创建时间排序后再分页；后端 getAuthRole 返回全量角色，不经过服务端分页。 */
+const sortOrder = ref<'ascending' | 'descending' | null>(null)
+const sortedRoles = computed(() => {
+  if (!sortOrder.value) return roles.value
+  const direction = sortOrder.value === 'ascending' ? 1 : -1
+  return [...roles.value].sort((left, right) =>
+    direction * String(left.createTime ?? '').localeCompare(String(right.createTime ?? '')))
+})
+
 /** 当前页展示的角色（勾选状态由 reserve-selection 跨页保留） */
 const pagedRoles = computed(() =>
-  roles.value.slice((pageNum.value - 1) * pageSize.value, pageNum.value * pageSize.value)
+  sortedRoles.value.slice((pageNum.value - 1) * pageSize.value, pageNum.value * pageSize.value)
 )
+
+/** 仅创建时间支持本地排序；切换排序后回到第一页展示全局有序结果。 */
+function handleSortChange({ order }: { order?: 'ascending' | 'descending' | null }) {
+  sortOrder.value = order ?? null
+  pageNum.value = 1
+}
 
 /** 打开弹窗并加载该用户已拥有的角色 */
 function open(userId?: number) {
@@ -104,6 +120,8 @@ function open(userId?: number) {
   loading.value = true
   roleIds.value = []
   pageNum.value = 1
+  sortOrder.value = null
+  nextTick(() => roleTableRef.value?.clearSort?.())
   getAuthRole(userId).then(response => {
     user.value = response.user
     roles.value = response.roles
@@ -159,6 +177,7 @@ function reset() {
   user.value = {}
   total.value = 0
   pageNum.value = 1
+  sortOrder.value = null
   loading.value = false
   submitting.value = false
 }

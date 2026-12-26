@@ -58,11 +58,13 @@
 
       <el-table
          v-if="refreshTable"
+         ref="tableRef"
          v-loading="loading"
          :data="deptList"
          row-key="deptId"
          :default-expand-all="isExpandAll"
          :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+         @sort-change="handleSortChange"
       >
         <template #empty>
           <MousseEmpty description="暂无数据" />
@@ -78,7 +80,7 @@
                <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="创建时间" align="center" prop="createTime" width="200">
+         <el-table-column label="创建时间" align="center" prop="createTime" width="200" sortable="custom">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
@@ -160,6 +162,7 @@
 import { listDept, getDept, delDept, addDept, updateDept, updateDeptSort, listDeptExcludeChild } from "@/api/system/dept"
 import type { SysDept, DeptQueryParams } from '@/types/api/system/dept'
 import type { TreeSelect } from '@/types/api/common'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 const proxy = getCurrentInstance()!.proxy!
 const { sys_normal_disable } = useDict("sys_normal_disable")
@@ -190,6 +193,7 @@ const data = reactive({
 })
 
 const { queryParams, form, rules } = toRefs(data)
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询部门列表 */
 function getList() {
@@ -229,6 +233,7 @@ function handleQuery() {
 /** 重置按钮操作 */
 function resetQuery() {
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

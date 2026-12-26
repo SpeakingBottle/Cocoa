@@ -1,5 +1,7 @@
 package com.ruoyi.web.controller.system;
 
+import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import org.apache.commons.lang3.ArrayUtils;
@@ -19,6 +21,8 @@ import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.common.core.page.PageDomain;
+import com.ruoyi.common.core.page.TableSupport;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.service.ISysDeptService;
@@ -43,6 +47,16 @@ public class SysDeptController extends BaseController
     public AjaxResult list(SysDept dept)
     {
         List<SysDept> depts = deptService.selectDeptList(dept);
+        // 部门为树形列表：按创建时间排序时先排平铺结果，前端建树后各层同级节点保持该顺序。
+        PageDomain pageDomain = TableSupport.buildPageRequest();
+        if ("createTime".equals(pageDomain.getOrderByColumn()))
+        {
+            boolean desc = "desc".equalsIgnoreCase(pageDomain.getIsAsc());
+            Comparator<Date> dateOrder = desc ? Comparator.reverseOrder() : Comparator.naturalOrder();
+            Comparator<Long> idOrder = desc ? Comparator.reverseOrder() : Comparator.naturalOrder();
+            depts.sort(Comparator.comparing(SysDept::getCreateTime, Comparator.nullsLast(dateOrder))
+                    .thenComparing(SysDept::getDeptId, Comparator.nullsLast(idOrder)));
+        }
         return success(depts);
     }
 

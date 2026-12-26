@@ -52,18 +52,18 @@
         </el-row>
         </teleport>
 
-        <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange">
+        <el-table ref="tableRef" v-loading="loading" :data="userList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
           <template #empty>
             <MousseEmpty description="暂无数据" />
           </template>
           <el-table-column type="selection" width="50" align="center" />
           <el-table-column label="用户编号" align="center" key="userId" prop="userId" />
-          <el-table-column label="工号" align="center" key="userName" :show-overflow-tooltip="true">
+          <el-table-column label="工号" align="center" key="userName" prop="userName" :show-overflow-tooltip="true" sortable="custom">
             <template #default="scope">
               <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.userName }}</a>
             </template>
          </el-table-column>
-          <el-table-column label="昵称" align="center" key="nickName" prop="nickName" :show-overflow-tooltip="true" />
+          <el-table-column label="昵称" align="center" key="nickName" prop="nickName" :show-overflow-tooltip="true" sortable="custom" />
           <!-- 部门＝根部门下的一级部门；科室＝用户直接归属部门（多为科室）。
                两者由后端 selectUserList 派生，直接挂在一级部门的用户两列同名 -->
           <el-table-column label="部门" align="center" key="topDeptName" prop="topDeptName" :show-overflow-tooltip="true" min-width="120" />
@@ -84,7 +84,7 @@
               ></el-switch>
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" align="center" prop="createTime" width="160">
+          <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom">
             <template #default="scope">
               <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
@@ -201,6 +201,7 @@ import UserViewDrawer from "./view.vue"
 import AuthRoleDialog from "./authRoleDialog.vue"
 import { usePasswordRule } from "@/utils/passwordRule"
 import { formatPersonName } from "@/utils/person"
+import { useMousseTableSort } from "@/utils/tableSort"
 import { changeUserStatus, listUser, resetUserPwd, delUser, getUser, updateUser, addUser, deptTreeSelect } from "@/api/system/user"
 import type { SysUser, UserQueryParams } from '@/types/api/system/user'
 import type { SysRole } from '@/types/api/system/role'
@@ -249,6 +250,7 @@ const data = reactive({
 })
 
 const { queryParams, form, rules } = toRefs(data)
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 组装列表与导出共用的查询参数：角色筛选合入 params.roleKeys，日期区间沿用原生 addDateRange。 */
 function buildListParams(): UserQueryParams {
@@ -308,6 +310,7 @@ function resetQuery() {
   dateRange.value = []
   roleKey.value = undefined
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

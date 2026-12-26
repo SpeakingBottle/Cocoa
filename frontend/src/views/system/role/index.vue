@@ -88,7 +88,7 @@
       </teleport>
 
       <!-- 表格数据 -->
-      <el-table v-loading="loading" :data="roleList" @selection-change="handleSelectionChange">
+      <el-table ref="tableRef" v-loading="loading" :data="roleList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
         <template #empty>
           <MousseEmpty description="暂无数据" />
         </template>
@@ -107,7 +107,7 @@
                ></el-switch>
             </template>
          </el-table-column>
-         <el-table-column label="创建时间" align="center" prop="createTime">
+         <el-table-column label="创建时间" align="center" prop="createTime" sortable="custom">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
@@ -196,6 +196,7 @@ import { roleMenuTreeselect, treeselect as menuTreeselect } from "@/api/system/m
 import type { SysRole, RoleQueryParams } from '@/types/api/system/role'
 import type { TreeSelect } from '@/types/api/common'
 import type { RoleMenuTreeselectResult } from '@/types/api/system/menu'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 const router = useRouter()
 const proxy = getCurrentInstance()!.proxy!
@@ -233,6 +234,7 @@ const data = reactive({
 })
 
 const { queryParams, form, rules } = toRefs(data)
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询角色列表 */
 function getList() {
@@ -254,6 +256,7 @@ function handleQuery() {
 function resetQuery() {
   dateRange.value = []
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

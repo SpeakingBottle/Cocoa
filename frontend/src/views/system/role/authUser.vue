@@ -57,13 +57,13 @@
       </el-row>
       </teleport>
 
-      <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange">
+      <el-table ref="tableRef" v-loading="loading" :data="userList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
         <template #empty>
           <MousseEmpty description="暂无数据" />
         </template>
          <el-table-column type="selection" width="55" align="center" />
-         <el-table-column label="工号" prop="userName" :show-overflow-tooltip="true" />
-         <el-table-column label="昵称" prop="nickName" :show-overflow-tooltip="true" />
+         <el-table-column label="工号" prop="userName" :show-overflow-tooltip="true" sortable="custom" />
+         <el-table-column label="昵称" prop="nickName" :show-overflow-tooltip="true" sortable="custom" />
          <el-table-column label="邮箱" prop="email" :show-overflow-tooltip="true" />
          <el-table-column label="手机" prop="phonenumber" :show-overflow-tooltip="true" />
          <el-table-column label="状态" align="center" prop="status">
@@ -71,7 +71,7 @@
                <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+         <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
@@ -99,6 +99,7 @@ import selectUser from "./selectUser.vue"
 import { allocatedUserList, authUserCancel, authUserCancelAll } from "@/api/system/role"
 import type { SysUser, AuthUserQueryParams } from '@/types/api/system/user'
 import { formatPersonName } from '@/utils/person'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 const route = useRoute()
 const proxy = getCurrentInstance()!.proxy!
@@ -118,6 +119,7 @@ const queryParams = reactive<AuthUserQueryParams>({
   userName: undefined,
   phonenumber: undefined,
 })
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询授权用户列表 */
 function getList() {
@@ -144,6 +146,7 @@ function handleQuery() {
 /** 重置按钮操作 */
 function resetQuery() {
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

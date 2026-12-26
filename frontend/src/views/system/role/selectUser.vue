@@ -26,13 +26,13 @@
          </el-form-item>
       </el-form>
       <el-row>
-         <el-table @row-click="clickRow" ref="refTable" :data="userList" @selection-change="handleSelectionChange" height="260px">
+         <el-table @row-click="clickRow" ref="tableRef" :data="userList" @selection-change="handleSelectionChange" @sort-change="handleSortChange" height="260px">
            <template #empty>
              <MousseEmpty description="暂无数据" />
            </template>
             <el-table-column type="selection" width="55"></el-table-column>
-            <el-table-column label="工号" prop="userName" :show-overflow-tooltip="true" />
-            <el-table-column label="昵称" prop="nickName" :show-overflow-tooltip="true" />
+            <el-table-column label="工号" prop="userName" :show-overflow-tooltip="true" sortable="custom" />
+            <el-table-column label="昵称" prop="nickName" :show-overflow-tooltip="true" sortable="custom" />
             <el-table-column label="邮箱" prop="email" :show-overflow-tooltip="true" />
             <el-table-column label="手机" prop="phonenumber" :show-overflow-tooltip="true" />
             <el-table-column label="状态" align="center" prop="status">
@@ -40,7 +40,7 @@
                   <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                </template>
             </el-table-column>
-            <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+            <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom">
                <template #default="scope">
                   <span>{{ parseTime(scope.row.createTime) }}</span>
                </template>
@@ -66,6 +66,7 @@
 <script setup lang="ts" name="SelectUser">
 import { authUserSelectAll, unallocatedUserList } from "@/api/system/role"
 import type { SysUser, UserQueryParams } from '@/types/api/system/user'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 const props = defineProps({
   roleId: {
@@ -88,6 +89,7 @@ const queryParams = reactive<UserQueryParams>({
   userName: undefined,
   phonenumber: undefined
 })
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 // 显示弹框
 function show() {
@@ -98,7 +100,7 @@ function show() {
 
 /**选择行 */
 function clickRow(row: SysUser) {
-  proxy.$refs["refTable"].toggleRowSelection(row)
+  tableRef.value?.toggleRowSelection?.(row)
 }
 
 // 多选框选中数据
@@ -123,6 +125,7 @@ function handleQuery() {
 /** 重置按钮操作 */
 function resetQuery() {
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

@@ -73,7 +73,7 @@
       </el-row>
       </teleport>
 
-      <el-table v-loading="loading" :data="postList" @selection-change="handleSelectionChange">
+      <el-table ref="tableRef" v-loading="loading" :data="postList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
         <template #empty>
           <MousseEmpty description="暂无数据" />
         </template>
@@ -87,7 +87,7 @@
                <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+         <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
@@ -146,6 +146,7 @@
 <script setup lang="ts" name="Post">
 import { listPost, addPost, delPost, getPost, updatePost } from "@/api/system/post"
 import type { SysPost, PostQueryParams } from '@/types/api/system/post'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 const proxy = getCurrentInstance()!.proxy!
 const { sys_normal_disable } = useDict("sys_normal_disable")
@@ -177,6 +178,7 @@ const data = reactive({
 })
 
 const { queryParams, form, rules } = toRefs(data)
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询岗位列表 */
 function getList() {
@@ -215,6 +217,7 @@ function handleQuery() {
 /** 重置按钮操作 */
 function resetQuery() {
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

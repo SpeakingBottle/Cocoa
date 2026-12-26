@@ -1,5 +1,7 @@
-/** 在线用户分页查询参数 */
-export interface OnlineQueryParams {
+import type { PageDomain } from '../common'
+
+/** 在线用户分页查询参数（排序由后端在内存白名单中处理） */
+export interface OnlineQueryParams extends PageDomain {
   /** 登录地址 */
   ipaddr?: string;
   /** 工号 */

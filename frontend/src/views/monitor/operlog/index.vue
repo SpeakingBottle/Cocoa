@@ -98,7 +98,7 @@
       </el-row>
       </teleport>
 
-      <el-table ref="operlogRef" v-loading="loading" :data="operlogList" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
+      <el-table ref="operlogRef" v-loading="loading" :data="operlogList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
         <template #empty>
           <MousseEmpty description="暂无数据" />
         </template>
@@ -154,6 +154,7 @@
 import OperlogDetail from './detail.vue'
 import { list, delOperlog, cleanOperlog } from "@/api/monitor/operlog"
 import type { SysOperLog, OperlogQueryParams } from '@/types/api/monitor/operlog'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 const proxy = getCurrentInstance()!.proxy!
 const { sys_oper_type, sys_common_status } = useDict("sys_oper_type", "sys_common_status")
@@ -170,7 +171,6 @@ const total = ref<number>(0)
 const title = ref<string>("")
 
 const dateRange = ref<string[]>([])
-const defaultSort = ref({ prop: "operTime", order: "descending" })
 
 const data = reactive({
   form: {} as SysOperLog,
@@ -186,6 +186,7 @@ const data = reactive({
 })
 
 const { queryParams, form } = toRefs(data)
+const { tableRef: operlogRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询登录日志 */
 function getList() {
@@ -207,21 +208,14 @@ function handleQuery() {
 function resetQuery() {
   dateRange.value = []
   proxy.resetForm("queryRef")
-  queryParams.value.pageNum = 1
-  proxy.$refs["operlogRef"].sort(defaultSort.value.prop, defaultSort.value.order)
+  resetSort()
+  handleQuery()
 }
 
 /** 多选框选中数据 */
 function handleSelectionChange(selection: SysOperLog[]) {
   ids.value = selection.map(item => item.operId!)
   multiple.value = !selection.length
-}
-
-/** 排序触发事件 */
-function handleSortChange(column: any) {
-  queryParams.value.orderByColumn = column.prop
-  queryParams.value.isAsc = column.order
-  getList()
 }
 
 /** 详细按钮操作 */

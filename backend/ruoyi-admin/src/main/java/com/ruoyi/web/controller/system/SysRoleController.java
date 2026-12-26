@@ -1,6 +1,7 @@
 package com.ruoyi.web.controller.system;
 
 import java.util.List;
+import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.common.utils.MousseSortUtils;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -57,7 +59,7 @@ public class SysRoleController extends BaseController
     @GetMapping("/list")
     public TableDataInfo list(SysRole role)
     {
-        startPage();
+        MousseSortUtils.startPage(Map.of("createTime", "r.create_time"));
         List<SysRole> list = roleService.selectRoleList(role);
         return getDataTable(list);
     }
@@ -188,7 +190,10 @@ public class SysRoleController extends BaseController
     @GetMapping("/authUser/allocatedList")
     public TableDataInfo allocatedList(SysUser user)
     {
-        startPage();
+        MousseSortUtils.startPage(Map.of(
+                "userName", "u.user_name",
+                "nickName", MousseSortUtils.pinyin("u.nick_name"),
+                "createTime", "u.create_time"));
         List<SysUser> list = userService.selectAllocatedList(user);
         return getDataTable(list);
     }
@@ -200,7 +205,10 @@ public class SysRoleController extends BaseController
     @GetMapping("/authUser/unallocatedList")
     public TableDataInfo unallocatedList(SysUser user)
     {
-        startPage();
+        MousseSortUtils.startPage(Map.of(
+                "userName", "u.user_name",
+                "nickName", MousseSortUtils.pinyin("u.nick_name"),
+                "createTime", "u.create_time"));
         List<SysUser> list = userService.selectUnallocatedList(user);
         return getDataTable(list);
     }

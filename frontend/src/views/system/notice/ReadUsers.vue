@@ -22,16 +22,16 @@
         </span>
       </el-form-item>
     </el-form>
-    <el-table v-loading="loading" :data="userList" size="small" stripe height="340px">
+    <el-table ref="tableRef" v-loading="loading" :data="userList" size="small" stripe height="340px" @sort-change="handleSortChange">
       <template #empty>
         <MousseEmpty description="暂无数据" />
       </template>
       <el-table-column type="index" label="序号" width="55" align="center" />
-      <el-table-column label="工号" prop="userName" align="center" :show-overflow-tooltip="true" />
-      <el-table-column label="昵称" prop="nickName" align="center" :show-overflow-tooltip="true" />
+      <el-table-column label="工号" prop="userName" align="center" :show-overflow-tooltip="true" sortable="custom" />
+      <el-table-column label="昵称" prop="nickName" align="center" :show-overflow-tooltip="true" sortable="custom" />
       <el-table-column label="所属部门" prop="deptName" align="center" :show-overflow-tooltip="true" />
       <el-table-column label="手机号码" prop="phonenumber" align="center" width="120" />
-      <el-table-column label="阅读时间" prop="readTime" align="center" width="160">
+      <el-table-column label="阅读时间" prop="readTime" align="center" width="180" sortable="custom">
         <template #default="scope">
           <span>{{ parseTime(scope.row.readTime) }}</span>
         </template>
@@ -52,6 +52,7 @@
 import { Search } from "@element-plus/icons-vue"
 import { listNoticeReadUsers } from "@/api/system/notice"
 import type { NoticeReadUser, NoticeReadUserQueryParams, SysNotice } from "@/types/api/system/notice"
+import { useMousseTableSort } from "@/utils/tableSort"
 
 const proxy = getCurrentInstance()!.proxy!
 
@@ -67,12 +68,14 @@ const queryParams = reactive<NoticeReadUserQueryParams>({
   noticeId: undefined,
   searchValue: undefined
 })
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 function open(row: SysNotice) {
   queryParams.noticeId = row.noticeId
   noticeTitle.value = row.noticeTitle ?? ""
   queryParams.searchValue = undefined
   queryParams.pageNum = 1
+  resetSort()
   visible.value = true
   getList()
 }
@@ -94,6 +97,7 @@ function handleQuery() {
 
 function resetQuery() {
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

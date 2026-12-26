@@ -93,7 +93,7 @@
       </el-row>
       </teleport>
 
-      <el-table v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange">
+      <el-table ref="tableRef" v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
         <template #empty>
           <MousseEmpty description="暂无数据" />
         </template>
@@ -112,7 +112,7 @@
                <dict-tag :options="sys_common_status" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="执行时间" align="center" prop="createTime" width="180">
+         <el-table-column label="执行时间" align="center" prop="createTime" width="180" sortable="custom">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
@@ -142,6 +142,7 @@ import JobDetail from './detail.vue'
 import { getJob } from "@/api/monitor/job"
 import { listJobLog, delJobLog, cleanJobLog } from "@/api/monitor/jobLog"
 import type { SysJobLog, JobLogQueryParams } from '@/types/api/monitor/jobLog'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 const proxy = getCurrentInstance()!.proxy!
 const { sys_common_status, sys_job_group } = useDict("sys_common_status", "sys_job_group")
@@ -168,6 +169,7 @@ const data = reactive({
 })
 
 const { queryParams, form } = toRefs(data)
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询调度日志列表 */
 function getList() {
@@ -195,6 +197,7 @@ function handleQuery() {
 function resetQuery() {
   dateRange.value = []
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

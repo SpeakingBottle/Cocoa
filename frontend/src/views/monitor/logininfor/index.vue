@@ -90,7 +90,7 @@
       </el-row>
       </teleport>
 
-      <el-table ref="logininforRef" v-loading="loading" :data="logininforList" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
+      <el-table ref="logininforRef" v-loading="loading" :data="logininforList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
         <template #empty>
           <MousseEmpty description="暂无数据" />
         </template>
@@ -131,6 +131,7 @@
 <script setup lang="ts" name="Logininfor">
 import { list, delLogininfor, cleanLogininfor, unlockLogininfor } from "@/api/monitor/logininfor"
 import type { SysLogininfor, LogininforQueryParams } from '@/types/api/monitor/logininfor'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 const proxy = getCurrentInstance()!.proxy!
 const { sys_common_status } = useDict("sys_common_status")
@@ -145,7 +146,6 @@ const selectName = ref<string[]>([])
 const selectDisplayName = ref<string[]>([])
 const total = ref<number>(0)
 const dateRange = ref<string[]>([])
-const defaultSort = ref({ prop: "loginTime", order: "descending" })
 
 // 查询参数
 const queryParams = ref<LogininforQueryParams>({
@@ -157,6 +157,8 @@ const queryParams = ref<LogininforQueryParams>({
   orderByColumn: undefined,
   isAsc: undefined
 })
+
+const { tableRef: logininforRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询登录日志列表 */
 function getList() {
@@ -178,8 +180,8 @@ function handleQuery() {
 function resetQuery() {
   dateRange.value = []
   proxy.resetForm("queryRef")
-  queryParams.value.pageNum = 1
-  proxy.$refs["logininforRef"].sort(defaultSort.value.prop, defaultSort.value.order)
+  resetSort()
+  handleQuery()
 }
 
 /** 多选框选中数据 */
@@ -189,13 +191,6 @@ function handleSelectionChange(selection: SysLogininfor[]) {
   single.value = selection.length != 1
   selectName.value = selection.map(item => item.userName!)
   selectDisplayName.value = selection.map(item => item.userDisplayName || item.userName || '—')
-}
-
-/** 排序触发事件 */
-function handleSortChange(column: any) {
-  queryParams.value.orderByColumn = column.prop
-  queryParams.value.isAsc = column.order
-  getList()
 }
 
 /** 删除按钮操作 */

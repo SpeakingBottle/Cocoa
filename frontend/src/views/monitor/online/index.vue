@@ -25,9 +25,11 @@
          </el-form-item>
       </el-form>
       <el-table
+         ref="tableRef"
          v-loading="loading"
          :data="onlineList.slice((pageNum - 1) * pageSize, pageNum * pageSize)"
          style="width: 100%;"
+         @sort-change="handleSortChange"
       >
         <template #empty>
           <MousseEmpty description="暂无数据" />
@@ -38,7 +40,7 @@
             </template>
          </el-table-column>
          <el-table-column label="会话编号" align="center" prop="tokenId" :show-overflow-tooltip="true" />
-         <el-table-column label="登录人员" align="center" prop="displayName" :show-overflow-tooltip="true" min-width="130">
+         <el-table-column label="登录人员" align="center" prop="displayName" :show-overflow-tooltip="true" min-width="150" sortable="custom">
             <template #default="scope">
                <span>{{ scope.row.displayName || formatPersonName(scope.row.nickName, scope.row.userName, scope.row.userName || '—') }}</span>
             </template>
@@ -48,7 +50,7 @@
          <el-table-column label="登录地点" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
          <el-table-column label="操作系统" align="center" prop="os" :show-overflow-tooltip="true" />
          <el-table-column label="浏览器" align="center" prop="browser" :show-overflow-tooltip="true" />
-         <el-table-column label="登录时间" align="center" prop="loginTime" width="180">
+         <el-table-column label="登录时间" align="center" prop="loginTime" width="180" sortable="custom">
             <template #default="scope">
                <span>{{ parseTime(scope.row.loginTime) }}</span>
             </template>
@@ -68,6 +70,7 @@
 import { forceLogout, list as initData } from "@/api/monitor/online"
 import type { SysUserOnline, OnlineQueryParams } from '@/types/api/monitor/online'
 import { formatPersonName } from '@/utils/person'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 const proxy = getCurrentInstance()!.proxy!
 
@@ -79,8 +82,11 @@ const pageSize = ref<number>(10)
 
 const queryParams = ref<OnlineQueryParams>({
   ipaddr: undefined,
-  userName: undefined
+  userName: undefined,
+  orderByColumn: undefined,
+  isAsc: undefined
 })
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询登录日志列表 */
 function getList() {
@@ -101,6 +107,7 @@ function handleQuery() {
 /** 重置按钮操作 */
 function resetQuery() {
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

@@ -92,7 +92,7 @@
       </el-row>
       </teleport>
 
-      <el-table v-loading="loading" :data="configList" @selection-change="handleSelectionChange">
+      <el-table ref="tableRef" v-loading="loading" :data="configList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
         <template #empty>
           <MousseEmpty description="暂无数据" />
         </template>
@@ -107,7 +107,7 @@
             </template>
          </el-table-column>
          <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
-         <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+         <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
@@ -165,6 +165,7 @@
 
 <script setup lang="ts" name="Config">
 import type { SysConfig, ConfigQueryParams } from '@/types/api/system/config'
+import { useMousseTableSort } from '@/utils/tableSort'
 import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache } from "@/api/system/config"
 
 const proxy = getCurrentInstance()!.proxy!
@@ -198,6 +199,7 @@ const data = reactive({
 })
 
 const { queryParams, form, rules } = toRefs(data)
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询参数列表 */
 function getList() {
@@ -237,6 +239,7 @@ function handleQuery() {
 function resetQuery() {
   dateRange.value = []
   proxy.resetForm("queryRef")
+  resetSort()
   handleQuery()
 }
 

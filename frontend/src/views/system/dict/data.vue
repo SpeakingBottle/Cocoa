@@ -82,7 +82,7 @@
       </el-row>
       </teleport>
 
-      <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
+      <el-table ref="tableRef" v-loading="loading" :data="dataList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
         <template #empty>
           <MousseEmpty description="暂无数据" />
         </template>
@@ -102,7 +102,7 @@
             </template>
          </el-table-column>
          <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
-         <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+         <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
@@ -179,6 +179,7 @@ import useDictStore from '@/store/modules/dict'
 import { optionselect as getDictOptionselect, getType } from "@/api/system/dict/type"
 import { listData, getData, delData, addData, updateData } from "@/api/system/dict/data"
 import type { SysDictData, SysDictType, DictDataQueryParams } from '@/types/api/system/dict'
+import { useMousseTableSort } from '@/utils/tableSort'
 
 interface ListClassOption {
   value: string
@@ -227,6 +228,7 @@ const data = reactive({
 })
 
 const { queryParams, form, rules } = toRefs(data)
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
 
 /** 查询字典类型详细 */
 function getTypes(dictId: number) {
@@ -290,6 +292,7 @@ function handleClose() {
 function resetQuery() {
   proxy.resetForm("queryRef")
   queryParams.value.dictType = defaultDictType.value
+  resetSort()
   handleQuery()
 }
 

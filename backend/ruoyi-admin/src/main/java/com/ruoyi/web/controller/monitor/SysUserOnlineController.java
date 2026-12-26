@@ -1,9 +1,12 @@
 package com.ruoyi.web.controller.monitor;
 
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,7 +19,9 @@ import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.core.page.PageDomain;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.core.page.TableSupport;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.StringUtils;
@@ -66,7 +71,41 @@ public class SysUserOnlineController extends BaseController
         }
         Collections.reverse(userOnlineList);
         userOnlineList.removeAll(Collections.singleton(null));
+        sortOnlineList(userOnlineList);
         return getDataTable(userOnlineList);
+    }
+
+    /**
+     * 在线会话来自 Redis、不走 SQL 分页：仅对白名单内的人员列与登录时间排序。
+     * 人员展示名按中文拼音排序，其他列或未知列保持原有逆序时间顺序。
+     */
+    private void sortOnlineList(List<SysUserOnline> list)
+    {
+        PageDomain pageDomain = TableSupport.buildPageRequest();
+        String column = pageDomain.getOrderByColumn();
+        boolean desc = "desc".equalsIgnoreCase(pageDomain.getIsAsc());
+        Comparator<SysUserOnline> comparator = null;
+        if ("displayName".equals(column))
+        {
+            Collator chinese = Collator.getInstance(Locale.CHINA);
+            comparator = (left, right) -> chinese.compare(
+                    left.getDisplayName() == null ? "" : left.getDisplayName(),
+                    right.getDisplayName() == null ? "" : right.getDisplayName());
+        }
+        else if ("loginTime".equals(column))
+        {
+            comparator = Comparator.comparing(SysUserOnline::getLoginTime, Comparator.nullsLast(Comparator.naturalOrder()));
+        }
+        if (comparator == null)
+        {
+            return;
+        }
+        if (desc)
+        {
+            comparator = comparator.reversed();
+        }
+        comparator = comparator.thenComparing(SysUserOnline::getTokenId, Comparator.nullsLast(Comparator.naturalOrder()));
+        list.sort(comparator);
     }
 
     /**

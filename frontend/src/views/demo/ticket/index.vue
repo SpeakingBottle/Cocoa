@@ -71,10 +71,12 @@
 
     <!-- 列表直接使用公共列表页的卡片表格、吸顶表头与分页留白，不再另起一套外观 -->
     <el-table
+      ref="tableRef"
       v-loading="loading"
       :data="ticketList"
       row-key="ticketId"
       element-loading-text="正在加载工单列表"
+      @sort-change="handleSortChange"
     >
       <template #empty>
         <div class="ticket-empty">
@@ -111,16 +113,16 @@
           <DictTag :options="demo_ticket_status" :value="row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="申请人" width="118" align="center" show-overflow-tooltip>
+      <el-table-column label="申请人" prop="applicantName" min-width="150" align="center" show-overflow-tooltip sortable="custom">
         <template #default="{ row }">{{ row.applicantName || '—' }}</template>
       </el-table-column>
-      <el-table-column label="受理人" width="118" align="center" show-overflow-tooltip>
+      <el-table-column label="受理人" prop="handlerName" min-width="140" align="center" show-overflow-tooltip sortable="custom">
         <template #default="{ row }">{{ row.handlerName || '—' }}</template>
       </el-table-column>
-      <el-table-column label="期望完成日期" width="132" align="center">
+      <el-table-column label="期望完成日期" prop="expectedDate" width="148" align="center" sortable="custom">
         <template #default="{ row }">{{ row.expectedDate || '—' }}</template>
       </el-table-column>
-      <el-table-column label="创建时间" width="168" align="center">
+      <el-table-column label="创建时间" prop="createTime" width="180" align="center" sortable="custom">
         <template #default="{ row }">{{ row.createTime || '—' }}</template>
       </el-table-column>
       <el-table-column label="操作" width="300" fixed="right" align="center">
@@ -225,6 +227,7 @@ import TicketDetailDrawer from './components/TicketDetailDrawer.vue'
 import TicketActionDialog from './components/TicketActionDialog.vue'
 import { getTicket, listTicket } from '@/api/demo/ticket'
 import { useDict } from '@/utils/dict'
+import { useMousseTableSort } from '@/utils/tableSort'
 import auth from '@/plugins/auth'
 import useUserStore from '@/store/modules/user'
 import type {
@@ -308,6 +311,8 @@ async function getList(): Promise<void> {
   }
 }
 
+const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, getList)
+
 function handleQuery(): void {
   queryParams.pageNum = 1
   getList()
@@ -323,6 +328,7 @@ function resetQuery(): void {
     status: undefined
   })
   dateRange.value = []
+  resetSort()
   nextTick(() => queryFormRef.value?.clearValidate())
   getList()
 }
