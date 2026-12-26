@@ -150,6 +150,9 @@ def check_source(root: Path, c: Checker) -> str:
         doc = text(root / rel)
         c.require("AGENTS.md" in doc and "git push origin --delete" not in doc, f"{rel} 应引用 AGENTS.md 工作流真源，不复制分支清理命令")
     c.require("NOTICE" not in readme, "README 仍引用已移除的 NOTICE")
+    c.require("### 系统截图" in readme, "README 缺少系统截图展示区")
+    for shot in ("home.png", "demo-ticket.png", "theme-amber.png", "theme-indigo-dark.png", "operation-guide.png"):
+        c.require((root / "doc/images/screenshots" / shot).is_file(), f"README 系统截图缺失：{shot}")
     agents = text(root / "AGENTS.md")
     stage_headings = (
         "### 4. 人工复核（硬性门禁）",
@@ -163,13 +166,14 @@ def check_source(root: Path, c: Checker) -> str:
         and [agents.index(heading) for heading in stage_headings] == sorted(agents.index(heading) for heading in stage_headings)
         and "全面审查通过后紧接系统部署" in agents
         and "删除本次已合入的本地及远端版本分支" in agents
-        and "分支清理（发布最后一步）" in agents
+        and "分支清理（发布最后一步）" in agents and "创建 Pull Request" in agents and "通过 PR 合入" in agents
         and "git push origin --delete" in agents
         and "远端功能分支不自动删除" not in agents
         and "### 任务完成定义（DoD）" not in agents
         and "## ⑥ 安全与发布红线" not in agents,
         "AGENTS.md 工作流顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，且不含任务完成定义与安全红线",
     )
+    c.require("vX.Y.Z-Cocoa/Mousse" in agents, "根 AGENTS.md 未注明 Mousse 发布标签格式")
     gitignore = text(root / ".gitignore")
     c.require(not re.search(r"(?m)^\s*\.agents/?\s*$", gitignore), ".gitignore 忽略了整个 .agents 目录")
     c.require((root / ".agents/skills/project-init/SKILL.md").exists(), "project-init 技能缺失")
@@ -301,7 +305,7 @@ def simulate_finalize(work: Path, template_version: str, project_version: str, c
     # 示例模块在收尾时清理；首页与通用操作指南保留，仅删除指南中的示例工单章节。
     for gone in (
         "backend/ruoyi-demo", "frontend/src/views/demo", "frontend/src/api/demo", "frontend/src/types/api/demo",
-        "frontend/src/views/guide/demo.ts", f"backend/sql/apricot_v{project_version}.sql", "e2e/demo_ticket_lifecycle.py",
+        "frontend/src/views/guide/demo.ts", "doc/images/screenshots", f"backend/sql/apricot_v{project_version}.sql", "e2e/demo_ticket_lifecycle.py",
         "e2e/native_baseline_lifecycle.py",
     ):
         c.require(not (work / gone).exists(), f"收尾后仍保留示例模块或示例资产：{gone}")
@@ -349,6 +353,7 @@ def simulate_finalize(work: Path, template_version: str, project_version: str, c
     readme = text(work / "README.md")
     c.require('<h1 align="center">杏子 · Apricot</h1>' in readme and '<img src="frontend/src/assets/logo/logo.svg" width="104" height="104" alt="杏子 Apricot 系统图标">' in readme and "面向社区运营团队的活动筹备与协作后台" in readme and "让每一次活动，都有清晰的流程与记录" in readme, "README 未生成新项目图标、身份、定位或品牌语")
     c.require("初始化待办" in readme and "原创品牌资产" in readme and "finalize_project.py" not in readme, "README 缺少待办或仍提到已删除的初始化脚本")
+    c.require("### 系统截图" not in readme and "doc/images/screenshots" not in readme, "根仓库的系统截图不应进入派生项目 README")
     c.require("apricot_v0.1.0.sql" not in readme and "apricot-mysql" in readme and "Copyright (c) 2030 Example Maintainer" in readme, "README 仍提示例 SQL 或 Compose/版权未使用新项目身份")
     agents = text(work / "AGENTS.md")
     c.require(agents.startswith("# AGENTS.md · 杏子（Apricot）\n") and "是面向社区运营团队的活动筹备与协作后台" in agents, "AGENTS.md 未按访谈定位生成")
@@ -375,7 +380,7 @@ def simulate_finalize(work: Path, template_version: str, project_version: str, c
         and "系统部署不等于版本发布" in agents
         and "发布脚本不执行真实服务器部署" in agents
         and "删除本次已合入的本地及远端版本分支" in agents
-        and "分支清理（发布最后一步）" in agents
+        and "分支清理（发布最后一步）" in agents and "创建 Pull Request" in agents and "通过 PR 合入" in agents
         and "git push origin --delete" in agents
         and "远端功能分支不自动删除" not in agents,
         "生成项目 AGENTS.md 的阶段顺序应正确并区分部署与发布，且包含本地与远端版本分支清理规则",

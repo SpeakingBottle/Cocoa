@@ -370,6 +370,8 @@ def cleanup_demo(root: Path, ctx: dict[str, str], plan: Plan) -> None:
         "frontend/src/views/demo",
         "frontend/src/api/demo",
         "frontend/src/types/api/demo",
+        # README 系统截图属于根仓库展示素材（位于 init:replace 区块内），不回收到派生项目。
+        "doc/images/screenshots",
     ])
     plan.deletes.extend([
         incremental_sql_rel(ctx),
@@ -511,7 +513,7 @@ INIT_SNIPPETS: dict[str, str] = {
     "agents-positioning": "- **定位**：{{ZH_NAME}}（{{EN_NAME}}）是{{SUMMARY}}。当前处于初始化阶段：通用后台基座与治理资产可运行，正式业务尚未开工，品牌视觉按 README「初始化待办」逐步替换；新需求先按 `system-design` 技能产出并确认设计，再另立 Task 实现。",
     "agents-branch-flow": "- **{{ZH_NAME}}的集成分支是自己的 `main`**：功能从 `main` 拉 `feature/vX.Y.Z`，修复从 `main` 拉 `fix/vX.Y.Z`；不在共享分支上直接堆叠未确认改动，也不沿用基座仓库的维护分支名。不得用单独的 `vX.Y.Z` 代替功能分支名。",
     "agents-deploy-note": "- **目标与结论**：初始化访谈记录：{{DEPLOY_TARGET_NOTE}} 部署依据只有 `doc/system-develop/deployment.md`。初始化访谈记录是否已有服务器及非敏感环境信息；已有服务器时目标保存在本机被忽略的 `deploy/target.local.env`，仓库只有占位示例。口令、私钥正文、Token 不进入对话记录、仓库或目标档案。没有服务器信息、目标未确定或用户未要求部署时，在实现指南、测试报告和交付记录中明确写“未部署”及原因后结束本阶段，不擅自连接、购买或修改服务器。",
-    "agents-release-target": "**合回{{ZH_NAME}}的 `main`，不合并其他项目的集成分支。**",
+    "agents-release-target": "**合回{{ZH_NAME}}的 `main`，不合并其他项目的集成分支；发布标签沿用项目自身仓库的命名约定。**",
 }
 # 每份共享文档必须出现的替换区块，防止根文档改动时悄悄丢掉派生口径。
 SHARED_DOC_BLOCKS: dict[str, frozenset[str]] = {

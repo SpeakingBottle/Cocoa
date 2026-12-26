@@ -14,6 +14,19 @@
 - **通用后台**：内置用户、角色、菜单、部门、岗位、字典、参数、通知公告、操作与登录日志、在线用户、定时任务与服务监控等原生系统管理能力。
 - **界面与外观**：登录、注册、锁屏、首页与个人中心体验一致；五套皮肤均支持亮色、暗色与跟随系统，提供加载、空态、更新日志与响应式窄窗口。
 - **工程体系**：`AGENTS.md` 统一协作规则与文档导航，人工复核为交付硬门禁，配套设计技能、文档钩子、静态契约与 CI；示例模块只用于演示基座能力，初始化时清理。
+
+### 系统截图
+
+> 截图取自本仓库实际运行界面，演示数据为内置合成示例。
+
+<p align="center"><img src="doc/images/screenshots/home.png" width="920" alt="慕斯首页：欢迎块、快捷入口与当前版本"></p>
+
+| 示例工单 · 经典浅色 | 示例工单 · 琥珀皮肤 |
+|:---:|:---:|
+| <img src="doc/images/screenshots/demo-ticket.png" alt="示例工单列表：经典浅色主题"> | <img src="doc/images/screenshots/theme-amber.png" alt="示例工单列表：琥珀皮肤"> |
+| **示例工单 · 靛蓝深色** | **操作指南** |
+| <img src="doc/images/screenshots/theme-indigo-dark.png" alt="示例工单列表：靛蓝深色主题"> | <img src="doc/images/screenshots/operation-guide.png" alt="操作指南独立页面：目录与全文检索"> |
+
 <!-- /init:replace -->
 
 - **后端**：Spring Boot 4.0.8 / Java 17 / MyBatis / Spring Security / Redis / MySQL 8 / Quartz
