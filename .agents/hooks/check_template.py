@@ -109,6 +109,12 @@ def check_source(root: Path, c: Checker) -> str:
     readme = text(root / "README.md")
     c.require("后台管理" in readme and ("领域模板" in readme or "项目模板" in readme), "README 未说明后台领域模板定位")
     c.require("project-init" in readme, "README 未说明从模板派生新项目的初始化方式")
+    c.require(
+        '<p align="center"><img src="frontend/src/assets/logo/logo.svg" width="104" height="104" alt="慕斯 Mousse 系统图标"></p>' in readme
+        and (root / "frontend/src/assets/logo/logo.svg").is_file(),
+        "README 未展示可用的慕斯系统图标",
+    )
+    c.require("## 开发工作流" in readme and "feature/vX.Y.Z" in readme and "人工复核" in readme and "版本发布" in readme and "部署" in readme, "README 缺少完整的开发工作流")
     c.require("NOTICE" not in readme, "README 仍引用已移除的 NOTICE")
     gitignore = text(root / ".gitignore")
     c.require(not re.search(r"(?m)^\s*\.agents/?\s*$", gitignore), ".gitignore 忽略了整个 .agents 目录")
@@ -278,7 +284,7 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
 
     # 项目专属治理文档与用户说明。
     readme = text(work / "README.md")
-    c.require(readme.startswith("# 杏子 · Apricot\n") and "面向社区运营团队的活动筹备与协作后台" in readme, "README 未生成新项目身份与定位")
+    c.require('<h1 align="center">杏子 · Apricot</h1>' in readme and '<img src="frontend/src/assets/logo/logo.svg" width="104" height="104" alt="杏子 Apricot 系统图标">' in readme and "面向社区运营团队的活动筹备与协作后台" in readme and "让每一次活动，都有清晰的流程与记录" in readme, "README 未生成新项目图标、身份、定位或品牌语")
     c.require("初始化待办" in readme and "原创品牌资产" in readme and "finalize_project.py" not in readme, "README 缺少待办或仍提到已删除的初始化脚本")
     c.require("apricot_v0.1.0.sql" not in readme and "apricot-mysql" in readme and "Copyright (c) 2030 Example Maintainer" in readme, "README 仍提示例 SQL 或 Compose/版权未使用新项目身份")
     agents = text(work / "AGENTS.md")
@@ -293,7 +299,7 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     c.require(not (work / "CONTRIBUTING.md").exists(), "收尾后不应再生成 CONTRIBUTING.md")
     c.require(not (work / "doc/README.md").exists(), "收尾后不应生成独立文档索引，导航统一放在 AGENTS.md")
     c.require(not (work / "doc/system-develop/tech-debt.md").exists() and not any("tech-debt" in p.name for p in (work / "doc/system-develop").iterdir()), "收尾后不应保留或继承独立债务台账")
-    c.require("从 **`main`** 拉" in readme and "自动发布并合回 `main`" in readme, "生成项目 README 未明确从 main 拉分支并自动合回 main")
+    c.require("## 开发工作流" in readme and "## 质量门禁" in readme and "从 **`main`** 拉" in readme and "自动发布并合回 `main`" in readme, "生成项目 README 缺少开发工作流、质量门禁，或未明确从 main 拉分支并自动合回 main")
     c.require("## 部署目标（初始化访谈记录）" in readme and "已有可用服务器" in readme and "当前尚未执行真实部署" in readme.split("## 部署目标（初始化访谈记录）", 1)[1].split("## 快速开始", 1)[0], "生成项目 README 未记录部署访谈状态或误称已部署")
     profile = text(work / "deploy/target.local.env")
     c.require(all(token in profile for token in ("DEPLOY_TARGET=server", "DEPLOY_HOST=203.0.113.10", "DEPLOY_SSH_PORT=2222", "DEPLOY_SSH_USER=deployer", "DEPLOY_SSH_KEY_REF=~/.ssh/apricot_deploy", "DEPLOY_DOMAIN=deploy.example.test", "DEPLOY_RUNTIME=docker-compose", "DEPLOY_DIR=/opt/apricot", "当前尚未执行真实部署")), "本机部署目标档案未按访谈写入非敏感字段或误称已部署")

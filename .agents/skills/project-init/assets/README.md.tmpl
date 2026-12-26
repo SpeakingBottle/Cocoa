@@ -1,52 +1,36 @@
-# {{ZH_NAME}} · {{EN_NAME}}
+<p align="center"><img src="frontend/src/assets/logo/logo.svg" width="104" height="104" alt="{{ZH_NAME}} {{EN_NAME}} 系统图标"></p>
+
+<h1 align="center">{{ZH_NAME}} · {{EN_NAME}}</h1>
+
+<p align="center">{{TAGLINE}}</p>
+
+## 项目简介
 
 > {{SUMMARY}}
 
-{{ZH_NAME}}当前处于**初始化阶段**：通用后台基座与工程治理骨架已可运行，用于承载后续真实业务；示例模块与操作指南已在初始化收尾时清理，首页与通用后台基座保留，正式业务模块与原创品牌视觉仍按下方待办推进。产品版本为 `{{VERSION}}`。
+{{ZH_NAME}}当前处于**初始化阶段**：通用后台基座与工程治理骨架已可运行，用于承载后续真实业务；示例模块与操作指南已在初始化收尾时清理，首页与通用后台基座保留。正式业务模块与原创品牌视觉仍按下方待办推进，产品版本为 `{{VERSION}}`。
 
-## 已具备的能力
+- **通用后台**：保留用户、角色、菜单、部门、岗位、字典、参数、通知公告（含已读）、操作与登录日志、在线用户、定时任务、缓存与服务监控。
+- **界面与外观**：居中单卡登录、可选注册、锁屏与可配置快捷入口的首页；五套皮肤均支持亮色、暗色与跟随系统，提供加载、空态、更新日志和响应式窄窗口。
+- **工程治理**：`AGENTS.md` 统一协作规则与文档导航，人工复核为交付硬门禁，配套设计技能、文档钩子、静态契约、质量水位与 CI。
 
-- **通用后台**：基于若依 RuoYi 前后端分离版，保留用户、角色、菜单、部门、岗位、字典、参数、通知公告（含已读）、操作与登录日志、在线用户、定时任务、缓存与服务监控。
-- **界面与外观**：居中单卡登录、可选注册、锁屏与首页（精简欢迎块、按当前工号可见菜单过滤的可配置快捷入口）；五套皮肤均提供亮暗外观，支持跟随系统/浅色/深色三档，本机记住选择，换肤时同步侧栏标识与浏览器标签页图标；提供一笔波纹加载、空态、更新日志与响应式窄窗口。
-- **工程治理**：`AGENTS.md` 统一文档入口与工作流、人工复核门禁、`system-design` 等技能、文档钩子、静态契约、质量水位与 CI。
+- **后端**：Spring Boot 4.0.8 / Java 17 / MyBatis / Spring Security / Redis / MySQL 8 / Quartz
+- **前端**：Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia
+- **交付**：Node 22 构建、Maven 多模块、Docker Compose 四服务（源码构建）
 
-## 技术栈与目录
-
-| 层 | 技术 |
-|---|---|
-| 后端 | Spring Boot 4.0.8 / Java 17 / MyBatis / Spring Security / Redis / MySQL 8 / Quartz |
-| 前端 | Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia |
-| 交付 | Node 22 构建、Maven 多模块、Docker Compose 最小四服务（源码构建） |
-
-```text
-{{EN_NAME}}/
-├── backend/                  # Maven 聚合根；ruoyi-admin/framework/system/quartz/common
-│   └── sql/                  # 清洗后的原生基线 + 定时任务建库脚本
-├── frontend/                 # Vue 3 管理端，.env.* 注入页面标题
-├── deploy/                   # docker-compose.yml、Dockerfile、Nginx、外置配置示例
-├── doc/
-│   ├── system-design/        # {{ZH_NAME}}设计真源：当前为待办骨架
-│   ├── examples/demo-ticket/ # 已移除示例工单的历史设计归档，非正式业务设计
-│   ├── system-develop/       # 开发机制、测试水位、回归、重建、部署、上线
-│   ├── history-version/      # 已归档版本（当前为空）
-│   └── v{{VERSION}}-implementation-guide.md / v{{VERSION}}-test-report.md
-├── e2e/                      # run.py 统一入口：static 静态契约 / local 真实服务场景
-├── .agents/                  # 随仓库受版本控制的技能与钩子
-├── .github/                  # CI、Issue 与 PR 模板
-├── AGENTS.md / CHANGELOG.md / LICENSE
-```
+仓库只保留通用占位配置，不含真实凭据、内部地址或客户数据。
 
 ## 部署目标（初始化访谈记录）
 
-{{DEPLOY_TARGET_NOTE}} 目标档案只在本机，不入库、不进镜像；其中不放任何口令或私钥正文。真实部署步骤、TLS/备份/安全边界统一见 `doc/system-develop/deployment.md`。
+{{DEPLOY_TARGET_NOTE}} 目标档案只在本机，不入库、不进镜像，也不存放任何口令或私钥正文。真实部署步骤、TLS、备份与安全边界统一见 `doc/system-develop/deployment.md`。
 
 ## 快速开始
 
-前置：JDK 17+、Maven 3.9+、Node 22 与 npm、MySQL 8.0+、Redis 6+。首次使用请先阅读 `AGENTS.md`；涉及真实需求前先按 `.agents/skills/system-design/SKILL.md` 产出自己的设计四件套。
+前置环境：JDK 17+、Maven 3.9+、Node 22 与 npm、MySQL 8.0+、Redis 6+。首次使用请先阅读 [AGENTS.md](AGENTS.md)；涉及真实需求前，先按 `.agents/skills/system-design/SKILL.md` 产出{{ZH_NAME}}自己的设计四件套。
 
 ### 1. 准备数据库
 
-在同一个 MySQL 库中按顺序执行两份脚本（脚本不会创建业务工号；请登录后自行创建工号并分配角色）：
+在同一 MySQL 库中按顺序执行两份基线脚本。脚本不创建业务工号，请登录后自行创建工号并分配角色：
 
 ```bash
 mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS {{SLUG}} DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
@@ -54,31 +38,24 @@ mysql -uroot -p --default-character-set=utf8mb4 {{SLUG}} < backend/sql/ry_202604
 mysql -uroot -p --default-character-set=utf8mb4 {{SLUG}} < backend/sql/quartz.sql
 ```
 
-- `ry_20260417.sql` 是清洗后的原生基线（已移除系统工具、代码生成表、冗余参数与若依内置资料，只保留内置角色与管理员）；`quartz.sql` 建定时任务表。业务模块所需表、字典、角色、菜单与授权由项目自行编写幂等增量脚本。
-- 内置管理员工号为 `B0001`（昵称「{{ZH_NAME}}」），初始口令沿用上游公开默认值 `admin123`；新增用户时工号可留空，由系统从 `B0002` 起自动分配。**首次登录立即改密**；非本地环境上线前先在数据库中替换公开口令散列，或由管理员完成初始化后禁用默认口令。
-- 重建开发库会清空数据，仅对确认可丢弃的本机库执行，详见 `doc/system-develop/local-rebuild.md`。
+- `ry_20260417.sql` 是清洗后的原生基线，已移除系统工具、代码生成表、冗余参数与上游内置资料，只保留内置角色与管理员；`quartz.sql` 创建定时任务表。业务模块的表、字典、角色、菜单与授权由项目自行编写幂等增量脚本。
+- 内置管理员工号为 `B0001`（昵称「{{ZH_NAME}}」），初始口令沿用上游公开占位值 `admin123`；新增用户时工号可留空，由系统从 `B0002` 起自动分配。**首次登录立即改密**；非本地环境上线前必须在数据库中替换公开口令散列，或由管理员完成初始化后禁用默认口令。
+- 重建开发库会清空数据，仅对确认可丢弃的本机库执行，详见[本地重建手册](doc/system-develop/local-rebuild.md)。
 
 ### 2. 启动后端
 
-通过环境变量提供连接信息，不把真实值写入仓库：
-
-| 变量 | 说明 | 本地参考 |
-|---|---|---|
-| `SERVER_PORT` | 后端 HTTP 端口 | `8080` |
-| `DB_URL` | JDBC URL | `jdbc:mysql://localhost:3306/{{SLUG}}?...` |
-| `DB_USERNAME` / `DB_PASSWORD` | 数据库账号/口令 | 按本机环境设置 |
-| `REDIS_HOST` / `REDIS_PORT` / `REDIS_DATABASE` | Redis 连接 | `localhost` / `6379` / `0` |
-| `REDIS_PASSWORD` | Redis 口令 | 有认证时设置 |
-| `JWT_SECRET` | JWT 签名密钥 | **必须设置**足够长的随机串 |
-| `{{ENV_PREFIX}}_UPLOAD_PATH` / `LOG_PATH` | 上传与日志目录 | 指向本机有写权限的目录 |
+连接信息只通过本机环境变量提供，不写入仓库：
 
 ```bash
+export DB_URL='jdbc:mysql://localhost:3306/{{SLUG}}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai'
+export DB_USERNAME=root DB_PASSWORD='你的本地数据库口令'
+export JWT_SECRET="$(openssl rand -base64 72 | tr -d '\n')"
 cd backend
 mvn -B -ntp -DskipTests package
 java -jar ruoyi-admin/target/ruoyi-admin.jar
 ```
 
-`GET http://localhost:8080/captchaImage` 返回 HTTP 200 可作为启动探针；真实口令只放在本机环境或未入库配置中。
+Redis 默认连接 `localhost:6379` 的 `0` 号库、无口令；需要时设置 `REDIS_HOST`、`REDIS_PORT`、`REDIS_DATABASE`、`REDIS_PASSWORD`。其他可选变量包括 `SERVER_PORT`（默认 `8080`）、`{{ENV_PREFIX}}_UPLOAD_PATH` 与 `LOG_PATH`。`GET http://localhost:8080/captchaImage` 返回 HTTP 200 可作为启动探针；Windows PowerShell 使用同名的 `$env:变量='值'` 语法。
 
 ### 3. 启动前端
 
@@ -88,7 +65,7 @@ npm ci
 npm run dev
 ```
 
-Vite 将 `/dev-api` 代理到 `vite.config.ts` 的 `baseUrl`（默认 `http://localhost:8080`）；后端改端口时同步修改并重启。页面标题由 `frontend/.env.*` 的 `VITE_APP_TITLE` 注入，当前为 `{{ZH_NAME}}`。
+开发服务器默认运行在 `http://localhost:80`，Vite 将 `/dev-api` 代理到 `vite.config.ts` 的 `baseUrl`（默认 `http://localhost:8080`）；后端改端口时同步修改并重启。页面标题由 `frontend/.env.*` 的 `VITE_APP_TITLE` 注入，当前为 `{{ZH_NAME}}`。
 
 ### 4. Docker Compose（可选）
 
@@ -96,18 +73,48 @@ Vite 将 `/dev-api` 代理到 `vite.config.ts` 的 `baseUrl`（默认 `http://lo
 
 ```bash
 cd deploy
-cp .env.example .env    # 仅为 MYSQL_* / REDIS_PASSWORD / JWT_SECRET 填入强随机值，.env 不入库
+cp .env.example .env    # 仅在本机为 MYSQL_* / REDIS_PASSWORD / JWT_SECRET 填入强随机值，.env 不入库
 docker compose up -d --build
 docker compose ps
 ```
 
-默认从 `http://localhost:8088` 访问（`HTTP_PORT` 可调）。MySQL、Redis 与后端端口不对外发布；Nginx 仅放行 `/prod-api/profile/avatar/` 只读头像，其它 `/prod-api/profile/` 直链返回 403。首次建卷才会导入基线 SQL；已有数据卷不会自动重跑，`docker compose down -v` 会清空本地卷，仅在确认可丢弃并获授权后使用。详细配置与排障见 `doc/system-develop/deployment.md`。仅校验编排可运行：
+默认从 `http://localhost:8088` 访问（`HTTP_PORT` 可调）。MySQL、Redis 与后端端口不对外发布；Nginx 仅放行 `/prod-api/profile/avatar/` 只读头像直链，其他 `/prod-api/profile/` 访问返回 403。首次创建数据卷才会导入基线 SQL；已有卷不会自动重跑脚本，`docker compose down -v` 会清空本机卷，仅在确认可丢弃并获授权后使用。详细配置与排障见[部署手册](doc/system-develop/deployment.md)。仅校验编排可解析：
 
 ```bash
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet
 ```
 
-## 开发与质量门禁
+## 目录结构
+
+```text
+{{EN_NAME}}/
+├── backend/                  Maven 聚合根；ruoyi-admin/framework/system/quartz/common
+│   └── sql/                  清洗后的原生基线与定时任务建库脚本
+├── frontend/                 Vue 3 管理端；.env.* 注入页面标题
+├── deploy/                   docker-compose.yml、Dockerfile、Nginx、外置配置示例
+├── doc/
+│   ├── system-design/        设计真源，当前为待办骨架
+│   ├── examples/demo-ticket/ 已移除示例工单的历史设计参考，不是正式业务设计
+│   ├── system-develop/       开发机制、测试、回归、重建、部署与上线
+│   ├── history-version/      已归档版本，当前为空
+│   └── v{{VERSION}}-implementation-guide.md / v{{VERSION}}-test-report.md
+├── e2e/                      run.py 统一入口：static 静态契约 / local 真实服务场景
+├── .agents/                  随仓库受版本控制的技能与钩子
+├── .github/                  CI、Issue 与 PR 模板
+├── AGENTS.md / CHANGELOG.md / LICENSE
+```
+
+## 开发工作流
+
+1. **需求与设计**：使用 `system-design` 技能，把范围、数据字典、页面设计、业务流程与权限矩阵写入 `doc/system-design/`，再形成 Task 化的实现指南。
+2. **版本准备**：上一版本发布并归档后，从 **`main`** 拉出 `feature/vX.Y.Z`（功能）或 `fix/vX.Y.Z`（修复），不使用单独的 `vX.Y.Z` 作为开发分支。同步产品版本号，并在 `CHANGELOG.md` 记录待发布变更。
+3. **开发实现**：按实现指南逐 Task 编码，每个 Task 完成即本地提交，提交信息形如 `vX.Y.Z: TaskN 摘要`。只跑受影响测试；修 bug 先补能复现问题的回归断言；开发期不提前推送功能分支。
+4. **人工复核**：在可运行实例上由真实使用者复核主流程、关键负向场景与界面观感。自动化不能替代这一步；反馈作为本版变更处理，修复后重跑受影响检查并请用户复验。
+5. **最终验证与收口**：人工确认后冻结代码，运行全量后端测试与打包、前端 lint/typecheck/生产构建、静态契约、Compose 配置及适用的真库或浏览器验收；集中同步设计、开发文档、用户更新说明与 `CHANGELOG.md`，将实现指南和测试报告移入 `doc/history-version/`。
+6. **版本发布**：人工确认、验证完成、文档定稿并归档后，发布是已长期授权的自动收尾：推送版本分支，创建并推送 annotated tag，按 `CHANGELOG.md` 创建 GitHub Release，自动发布并合回 `main`，再核对远端与 CI，无需另行请示。不能以发布授权绕过人工复核；远端功能分支不自动删除。
+7. **部署**：发布不等于部署。仅当访谈已确认可用服务器或用户明确要求时，按[部署手册](doc/system-develop/deployment.md)只读核查本机目标档案，说明目标、目录、端口与可能中断后再执行；没有服务器信息时保持“未部署”。口令、私钥正文与 Token 不进入对话、仓库或目标档案。
+
+## 质量门禁
 
 ```bash
 # 文档钩子与静态契约（SFC 点检需要先在前端安装依赖）
@@ -122,25 +129,20 @@ cd backend && mvn -B -ntp test && mvn -B -ntp -DskipTests package
 cd frontend && npm run lint && npm run typecheck && npm run build:prod
 ```
 
-- 实际协作规则以 `AGENTS.md` 为准：需求设计 → 从 **`main`** 拉 `feature/vX.Y.Z` / `fix/vX.Y.Z` → 开发实现 → **人工复核（硬门禁）** → 验证审查与文档收口 → 归档 → **自动发布并合回 `main`** → 按已确认目标部署。发布无需再次请示，但不能绕过人工复核；没有服务器或未要求部署时不会自动连接服务器。
-- 新增业务放独立模块 `backend/ruoyi-<模块>` 与 `frontend/src/views/<模块>`，不要塞回 `ruoyi-system` 或 `ruoyi-admin`；状态机、数据范围、权限和测试的历史分层可参考 `doc/examples/demo-ticket/`。
-- 前端 ESLint 与类型检查为棘轮：新写或重写文件必须 0 error，历史基线只降不升；测试证据须区分单测、静态契约、真库/HTTP、浏览器与容器，未执行项如实记录。
-- 真实服务场景 `e2e/run.py local` 只对专用测试实例运行，工号与口令仅来自环境变量；准备步骤见 `e2e/README.md`。
+- 新增业务放在独立模块 `backend/ruoyi-<模块>` 与 `frontend/src/views/<模块>`，不要塞回 `ruoyi-system` 或 `ruoyi-admin`；权限、数据范围、状态机与测试的历史分层可参考 `doc/examples/demo-ticket/`。
+- ESLint 与类型检查是只降不升的棘轮：新写或重写文件必须 0 error，历史基线只降不升。单测、静态契约、真库 HTTP、浏览器与容器证据分别记录，未执行项如实说明。
+- 真实服务场景 `e2e/run.py local` 只对专用测试实例运行，工号与口令仅从环境变量读取，准备步骤见 `e2e/README.md`。
 
 ## 初始化待办（交付前处理）
 
-- [ ] **原创品牌资产**：当前 Logo、favicon、四枚装饰徽记、皮肤背景、登录背景、加载与空态图形仍沿用初始化基座的基础美术，仅文字与引用已替换。请项目提供自己的原创 SVG 并替换 `frontend/src/assets/logo/*`、`public/favicon.svg`、`frontend/src/assets/images/skins/*`、`frontend/src/assets/images/{{LOGIN_SVG}}` 及加载/空态图形；同步更新 `doc/system-design/02-page-design.md`。默认用户头像为基座提供的晚霞照片，可按项目品牌或版权要求替换 `frontend/src/assets/images/profile.jpg`。
-- [ ] **真实需求设计**：按 `system-design` 技能把 `doc/system-design/` 的四份待办骨架写成{{ZH_NAME}}的真实数据字典、页面设计、业务流程与权限矩阵；`doc/examples/demo-ticket/` 仅作历史参考。
-- [ ] **首页与操作指南**：首页保留精简欢迎块与快捷入口（默认入口按当前工号可见菜单过滤），可随业务需要调整 `frontend/src/views/index.vue`；操作指南已清理，请按需另建帮助页面。
-- [ ] **用户说明**：`frontend/src/config/releaseNotes.ts` 与 `package.json` 描述由初始化收尾生成了项目初稿；随真实功能上线持续改写，确保只描述已交付能力。
-- [ ] **部署与验收**：首次部署替换所有占位密钥并改默认口令；按 `doc/system-develop/regression-checklist.md` 在真实数据库、浏览器与可用 Docker 环境完成人工复核，证据写入测试报告。部署前先核对 `deploy/target.local.env`（仅本机，不入库）或补齐访谈确认的目标信息，按 `deployment.md` 执行；未部署时不得写成已上线。
-- [ ] **默认头像与品牌素材**：默认用户头像是基座带入的照片，若项目品牌或版权要求不同，请替换 `frontend/src/assets/images/profile.jpg` 为团队有权使用的方形图片；个人上传头像始终优先，不需要改动用户数据。
+- [ ] **原创品牌资产**：当前 Logo、favicon、四枚装饰徽记、皮肤背景、登录背景、加载与空态图形仍沿用基座美术，仅完成文字与引用替换。请提供项目自己的原创 SVG，替换 `frontend/src/assets/logo/*`、`frontend/public/favicon.svg`、`frontend/src/assets/images/skins/*`、`frontend/src/assets/images/{{LOGIN_SVG}}` 及加载/空态图形，并同步更新 `doc/system-design/02-page-design.md`。
+- [ ] **默认头像与版权素材**：默认用户头像为基座带入的晚霞照片，个人上传头像始终优先；若项目品牌或版权要求不同，请将 `frontend/src/assets/images/profile.jpg` 换成团队有权使用的方形图片，无需改动用户数据。
+- [ ] **真实需求设计**：按 `system-design` 技能，把 `doc/system-design/` 的四份待办骨架写成{{ZH_NAME}}的真实数据字典、页面设计、业务流程与权限矩阵；`doc/examples/demo-ticket/` 仅作历史参考。
+- [ ] **首页与用户说明**：首页保留精简欢迎块与按当前工号可见菜单过滤的快捷入口，可在 `frontend/src/views/index.vue` 按业务调整；操作指南已清理，请按需另建帮助页面。`frontend/src/config/releaseNotes.ts` 与 `package.json` 描述目前是初始化初稿，随真实功能上线持续改写，只描述已交付能力。
+- [ ] **部署与验收**：首次部署替换所有占位密钥并改默认口令；部署前核对 `deploy/target.local.env`（仅本机，不入库）或补齐访谈确认的目标信息，按 `doc/system-develop/deployment.md` 执行。在真实数据库、浏览器与可用 Docker 环境完成人工复核，按 `doc/system-develop/regression-checklist.md` 留证并写入测试报告；未部署时不得写成已上线。
 
-## 文档与贡献
+## 文档与许可
 
-- 文档职责与按任务选读统一见 [AGENTS.md](AGENTS.md)；需求与设计真源在 `doc/system-design/`，开发机制、测试水位、回归与部署上线在 `doc/system-develop/`，版本实况在 `doc/v{{VERSION}}-implementation-guide.md` 与 `doc/v{{VERSION}}-test-report.md`。
-- 工程变更记录在中文 [CHANGELOG.md](CHANGELOG.md)；面向使用者的版本说明在 [releaseNotes.ts](frontend/src/config/releaseNotes.ts)。开发约定、分支、自动发布与部署规则见 [AGENTS.md](AGENTS.md)。
-
-## 许可
-
-以 [MIT License](LICENSE) 发布，Copyright (c) {{YEAR}} {{AUTHOR}}。后端沿用 RuoYi / RuoYi-Vue（MIT）；Vue、Vite、Element Plus 等第三方依赖保留各自许可与版权。
+- 文档职责与按任务选读统一见 [AGENTS.md](AGENTS.md)；需求与设计真源在 `doc/system-design/`，工程机制、质量水位、部署与上线在 `doc/system-develop/`，本版进度与证据在 `doc/v{{VERSION}}-implementation-guide.md` 与 `doc/v{{VERSION}}-test-report.md`。
+- 工程变更记录在中文 [CHANGELOG.md](CHANGELOG.md)，面向使用者的版本说明在 [releaseNotes.ts](frontend/src/config/releaseNotes.ts)。
+- 代码以 [MIT License](LICENSE) 发布，Copyright (c) {{YEAR}} {{AUTHOR}}。后端沿用 RuoYi / RuoYi-Vue（MIT）；Vue、Vite、Element Plus 等第三方依赖保留各自许可与版权。
