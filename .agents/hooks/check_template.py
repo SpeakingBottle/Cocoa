@@ -115,7 +115,28 @@ def check_source(root: Path, c: Checker) -> str:
         "README 未展示可用的慕斯系统图标",
     )
     c.require("## 开发工作流" in readme and "feature/vX.Y.Z" in readme and "人工复核" in readme and "版本发布" in readme and "部署" in readme, "README 缺少完整的开发工作流")
+    stage_labels = ("**人工复核**", "**全面审查**", "**系统部署**", "**版本归档**", "**版本发布**")
+    c.require(
+        all(label in readme for label in stage_labels)
+        and [readme.index(label) for label in stage_labels] == sorted(readme.index(label) for label in stage_labels)
+        and "全面审查通过后紧接系统部署" in readme,
+        "README 工作流顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布",
+    )
     c.require("NOTICE" not in readme, "README 仍引用已移除的 NOTICE")
+    agents = text(root / "AGENTS.md")
+    stage_headings = (
+        "### 4. 人工复核（硬性门禁）",
+        "### 5. 全面审查",
+        "### 6. 系统部署（全面审查通过后，针对已确认目标）",
+        "### 7. 版本归档",
+        "### 8. 版本发布（归档后自动执行，无需另行授权）",
+    )
+    c.require(
+        all(heading in agents for heading in stage_headings)
+        and [agents.index(heading) for heading in stage_headings] == sorted(agents.index(heading) for heading in stage_headings)
+        and "全面审查通过后紧接系统部署" in agents,
+        "AGENTS.md 工作流顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布",
+    )
     gitignore = text(root / ".gitignore")
     c.require(not re.search(r"(?m)^\s*\.agents/?\s*$", gitignore), ".gitignore 忽略了整个 .agents 目录")
     c.require((root / ".agents/skills/project-init/SKILL.md").exists(), "project-init 技能缺失")
@@ -293,13 +314,34 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     c.require("doc/examples/demo-ticket/" in agents and "doc/system-design/" in agents and "不是杏子的正式需求" in agents, "AGENTS.md 未区分正式设计与示例参考")
     c.require("project-init" not in agents and "模板自身" not in agents, "AGENTS.md 仍残留模板入口说明")
     c.require("的集成分支是自己的 `main`" in agents and "合回杏子的 `main`" in agents, "生成项目 AGENTS.md 未明确使用自己的 main 分支")
-    c.require("### 7. 版本发布（收口后自动执行，无需另行授权）" in agents and "### 8. 部署（发布之后，针对已确认目标）" in agents and "版本发布不等于服务器部署" in agents, "生成项目 AGENTS.md 缺少自动发布或部署工作流")
-    c.require("初始化访谈记录：已有可用服务器" in agents and "deploy/target.local.env" in agents and "没有服务器信息或用户未要求部署时" in agents, "生成项目 AGENTS.md 未写入部署访谈状态或安全边界")
+    generated_stage_headings = (
+        "### 4. 人工复核（硬性门禁）",
+        "### 5. 全面审查",
+        "### 6. 系统部署（全面审查通过后，针对已确认目标）",
+        "### 7. 版本归档",
+        "### 8. 版本发布（归档后自动执行，无需另行授权）",
+    )
+    c.require(
+        all(heading in agents for heading in generated_stage_headings)
+        and [agents.index(heading) for heading in generated_stage_headings] == sorted(agents.index(heading) for heading in generated_stage_headings)
+        and "全面审查通过后紧接系统部署" in agents
+        and "系统部署不等于版本发布" in agents
+        and "发布脚本不执行真实服务器部署" in agents,
+        "生成项目 AGENTS.md 的阶段顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，并区分部署与发布",
+    )
+    c.require("初始化访谈记录：已有可用服务器" in agents and "deploy/target.local.env" in agents and "没有服务器信息、目标未确定或用户未要求部署时" in agents, "生成项目 AGENTS.md 未写入部署访谈状态或安全边界")
     c.require("自动化门禁" in agents and "testing-strategy.md" in agents and "tech-debt.md" not in agents and "技术债" not in agents, "生成项目 AGENTS.md 仍引用已删除的债务文档或缺少质量水位入口")
     c.require(not (work / "CONTRIBUTING.md").exists(), "收尾后不应再生成 CONTRIBUTING.md")
     c.require(not (work / "doc/README.md").exists(), "收尾后不应生成独立文档索引，导航统一放在 AGENTS.md")
     c.require(not (work / "doc/system-develop/tech-debt.md").exists() and not any("tech-debt" in p.name for p in (work / "doc/system-develop").iterdir()), "收尾后不应保留或继承独立债务台账")
-    c.require("## 开发工作流" in readme and "## 质量门禁" in readme and "从 **`main`** 拉" in readme and "自动发布并合回 `main`" in readme, "生成项目 README 缺少开发工作流、质量门禁，或未明确从 main 拉分支并自动合回 main")
+    stage_labels = ("**人工复核**", "**全面审查**", "**系统部署**", "**版本归档**", "**版本发布**")
+    c.require(
+        "## 开发工作流" in readme and "## 质量门禁" in readme and "从 **`main`** 拉" in readme and "自动发布并合回 `main`" in readme
+        and all(label in readme for label in stage_labels)
+        and [readme.index(label) for label in stage_labels] == sorted(readme.index(label) for label in stage_labels)
+        and "全面审查通过后紧接系统部署" in readme,
+        "生成项目 README 缺少开发工作流、质量门禁或 main 发布口径，或阶段顺序不是人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布",
+    )
     c.require("## 部署目标（初始化访谈记录）" in readme and "已有可用服务器" in readme and "当前尚未执行真实部署" in readme.split("## 部署目标（初始化访谈记录）", 1)[1].split("## 快速开始", 1)[0], "生成项目 README 未记录部署访谈状态或误称已部署")
     profile = text(work / "deploy/target.local.env")
     c.require(all(token in profile for token in ("DEPLOY_TARGET=server", "DEPLOY_HOST=203.0.113.10", "DEPLOY_SSH_PORT=2222", "DEPLOY_SSH_USER=deployer", "DEPLOY_SSH_KEY_REF=~/.ssh/apricot_deploy", "DEPLOY_DOMAIN=deploy.example.test", "DEPLOY_RUNTIME=docker-compose", "DEPLOY_DIR=/opt/apricot", "当前尚未执行真实部署")), "本机部署目标档案未按访谈写入非敏感字段或误称已部署")

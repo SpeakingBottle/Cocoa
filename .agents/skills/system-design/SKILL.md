@@ -72,7 +72,7 @@ description: "Use when requirements need analysis and design for the current pro
 
 ## 阶段 5：实现指南
 
-产出进行中的 `doc/vX.Y.Z-implementation-guide.md`（文件名英文、内容中文）；版本发布归档后移入 `doc/history-version/implementation-guide/`。
+产出进行中的 `doc/vX.Y.Z-implementation-guide.md`（文件名英文、内容中文）；全面审查、系统部署阶段结束后，在版本归档阶段移入 `doc/history-version/implementation-guide/`。
 
 实现指南至少包含：
 
