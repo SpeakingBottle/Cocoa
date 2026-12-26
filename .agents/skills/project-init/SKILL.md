@@ -51,7 +51,7 @@ description: "Use when creating a new project from the Mousse admin template —
   - 是否已安装可用 Docker 与 Compose，采用哪种运行时（`docker-compose` / `docker-no-compose` / `none` / `unknown`），以及期望部署目录（如 `/opt/<slug>`）。
   - 是否已有 MySQL/Redis（当前四服务 Compose 自带独立实例，不自动复用宿主机中间件）、域名或公开访问 URL、计划使用的主机 HTTP/HTTPS 端口、TLS 由已有反代/宿主机代理/ACME/暂不启用中的哪种负责、维护窗口、备份目录与负责人。
 - **绝不询问或记录**：登录密码、私钥/证书正文、Token、云 AK/SK、数据库口令、`.env` 内容、真实客户或员工个人信息。不要把这些内容粘贴到对话、命令参数或目标档案；用户主动提供也拒绝落盘。目标档案只放本机、不入库、不进镜像，字段与操作以 `doc/system-develop/deployment.md` 为准。
-- 复述部署口径时说明：“记录的是非敏感目标清单，不代表已经部署或验证；固定工作流是人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，真实部署在全面审查通过后紧接的系统部署阶段，按部署手册另做只读核查与范围确认；没有目标时该阶段如实记录未部署。”当前不新增或调用独立部署技能，不执行 SSH。
+- 复述部署口径时说明：“记录的是非敏感目标清单，不代表已经部署或验证；真实部署在全面审查通过后紧接的系统部署阶段，按部署手册另做只读核查与范围确认；没有目标时该阶段如实记录未部署。完整阶段顺序与发布规则以生成的 `AGENTS.md` 为准。”当前不新增或调用独立部署技能，不执行 SSH。
 
 ### 第三批：保留范围与后续资产
 
@@ -71,7 +71,7 @@ description: "Use when creating a new project from the Mousse admin template —
 | 品牌文件/路径 | 同上 | 含 `Mousse*` 组件目录、`mousseLoading.ts`、`login-mousse.svg`、`mousse_v0.1.0.sql` 及全部引用 |
 | `CHANGELOG.md` | 同上重置，收尾时追加 | 新项目 `[未发布]` 初始条目，保留“基于慕斯模板初始化”的溯源；不继承慕斯自身版本日志 |
 | `.template-version`、`.template-manifest.json` | `init_project.py --apply` 移除，`.init-state.json` 供收尾 | 状态只含项目身份与模板版本，随 `project-init` 目录在收尾时删除 |
-| `README.md`、`AGENTS.md` | `finalize_project.py` 在原地派生共享初稿 | 填入定位、技术栈、启动命令、治理与人工复核；`AGENTS.md` 同时是唯一文档导航。明确从本项目 `main` 拉功能分支，固定顺序为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，归档后自动合回 `main`；系统部署在全面审查之后紧接执行，仅针对已确认目标，不随发布自动发生；不是只改品牌名 |
+| `README.md`、`AGENTS.md` | `finalize_project.py` 在原地派生共享初稿 | 填入定位、技术栈、启动命令、治理与人工复核；`AGENTS.md` 是唯一文档导航与工作流真源，项目自己的 `main` 分支、部署访谈口径与定位由 finalize 注入；README 只保留导航摘要，不复制八步流程、发布授权或分支清理命令；不是只改品牌名 |
 | 首页与 `package.json` description | `finalize_project.py` 复核并改写 | 首页保留：欢迎块标题随品牌名替换、快捷入口默认项按当前账号真实可见菜单过滤；`package.json` description 使用访谈定位 |
 | `frontend/src/config/releaseNotes.ts` | `finalize_project.py` 生成初稿 | 只描述初始化阶段已具备的能力，不声称已有原创品牌或正式业务 |
 | `.github/PULL_REQUEST_TEMPLATE.md`、Issue 表单、`config.yml` | 前两者随根模板品牌替换并沿用通用口径，`config.yml` 模板外链删除 | 不再指向模板作者或模板仓库 |
@@ -145,7 +145,7 @@ git diff --check
 ```
 
 - [ ] 收尾预检与 `--apply` 均成功；`.template-version`、模板清单、`project-init`、`check_template.py`、模板 Issue 配置与 `.init-state.json` 已移除；CI 主体任务仍在且不再引用模板入口；`doc/system-develop/tech-debt.md` 与额外索引文件不存在。
-- [ ] `LICENSE`、页脚、README、AGENTS ①、releaseNotes 与 package 描述符合新项目定位与版权；用户文案只描述真实已具备能力；`AGENTS.md` 与 README 写明项目从 `main` 拉分支、人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布的固定顺序、归档后自动发布合回 `main`，实际分支已切到 `main`。
+- [ ] `LICENSE`、页脚、README、AGENTS ①、releaseNotes 与 package 描述符合新项目定位与版权；用户文案只描述真实已具备能力；`AGENTS.md` 为唯一工作流真源并写明项目自己的 `main` 与人工复核硬门禁；README 只保留导航摘要；实际分支已切到 `main`。
 - [ ] `doc/system-design/` 为待团队填写的骨架，`doc/examples/demo-ticket/` 明确为已移除示例工单的历史参考；实现指南/测试报告明确“待实测/待用户确认”，没有把自动生成写成验收通过。
 - [ ] 部署访谈：README/AGENTS/实现指南/测试报告中的状态与回答一致；`deploy/target.local.env` 仅在本机且被忽略，仓库没有真实主机/密钥；未实际部署的项目明确写未部署，不新增部署技能或连接服务器。
 - [ ] README「初始化待办」列明原创品牌资产仍为占位及责任人安排；默认头像来源/替换说明保留；品牌美术替换前不宣称完成视觉设计。
@@ -155,8 +155,8 @@ git diff --check
 ## 阶段 5：交接
 
 1. 汇报新项目定位、两阶段脚本实际改动、部署访谈记录与未部署事实、验证结果、仍为占位的品牌美术与 README 待办。
-2. 中文提交：`初始化：<项目名> 项目骨架`。初始化提交先保留本地，不提前 push；是否纳入后续版本发布由项目维护者按生成的 `AGENTS.md` 执行，版本经人工确认、全面审查、系统部署阶段及归档后会自动发布并合回项目 `main`，不涉及源模板仓库。
-3. 下一步使用 `system-design` 为真实需求产出四件套与实现指南；后续按 `AGENTS.md` 的八步工作流执行：人工复核确认 → 全面审查 → 系统部署（仅针对已确认目标）→ 版本归档 → 自动发布，人工复核为硬门禁，部署与发布分别留证。
+2. 中文提交：`初始化：<项目名> 项目骨架`。初始化提交先保留本地，不提前 push；是否纳入后续版本发布由项目维护者按生成的 `AGENTS.md` 执行，具体流程、授权与分支清理以该文件为准，不涉及源模板仓库。
+3. 下一步使用 `system-design` 为真实需求产出四件套与实现指南；后续按生成的 `AGENTS.md` 八步工作流执行，人工复核为硬门禁，部署与发布分别留证；本技能不复制其细目。
 
 ## 红线
 

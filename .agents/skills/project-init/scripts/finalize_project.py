@@ -5,8 +5,8 @@
 在 init_project.py --apply 之后运行，把“换过名字的模板”收尾为可独立演进的真实项目：
 
 1. 读取 project-init/.init-state.json 中的项目身份，校验产品元数据一致；
-2. 生成项目专属的 README、AGENTS、用户更新说明、Issue/PR 模板、
-   初始化阶段的实现指南与测试报告，以及 doc/system-design 待办骨架；
+2. 从根活文档原地派生共享 README、AGENTS、开发/测试/部署等治理文档（仅替换项目定位、
+   部署目标、分支归属等少量显式区块），生成项目说明、设计待办骨架与初始化阶段报告；
 3. 将示例工单的原始设计移到 doc/examples/demo-ticket/ 作为参考，而不是冒充正式设计；
 4. 保留品牌阶段替换后的首页（欢迎块与快捷入口）并复核挂载点，按新项目身份改写 package description；
 5. 清理 system-develop 中只属于模板维护的说明、模板自测与旧入口引用；
@@ -506,7 +506,6 @@ INIT_MARKER_RE = re.compile(r"<!--\s*/?init:(?:drop|replace)")
 INIT_SNIPPETS: dict[str, str] = {
     "deploy-target-note": "{{DEPLOY_TARGET_NOTE}}",
     "project-dev-intro": "{{ZH_NAME}}（{{EN_NAME}}）当前处于初始化阶段：通用后台基座与治理资产可运行，正式业务尚未开工；先按 `system-design` 技能产出并确认设计，再另立 Task 实现。",
-    "project-dev-branch": "- **分支、部署与发布**：本项目集成分支是自己的 `main`，从它拉 `feature/vX.Y.Z` / `fix/vX.Y.Z`。固定阶段顺序为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布：人工复核确认后先全面审查，通过后紧接系统部署（仅针对已确认目标实际部署并验证，无目标时如实记录未部署），随后归档并自动推送版本分支、tag、GitHub Release、合回 `main`。系统部署与版本发布是不同阶段，发布脚本不连接服务器。",
     "readme-tagline": '''<p align="center">{{TAGLINE}}</p>''',
     "readme-intro": """> {{SUMMARY}}
 
@@ -516,14 +515,6 @@ INIT_SNIPPETS: dict[str, str] = {
 - **界面与外观**：居中单卡登录、可选注册、锁屏与可配置快捷入口的首页；五套皮肤均支持亮色、暗色与跟随系统，提供加载、空态、更新日志和响应式窄窗口。
 - **工程治理**：`AGENTS.md` 统一协作规则与文档导航，人工复核为交付硬门禁，配套设计技能、文档钩子、静态契约、质量规则与 CI。""",
     "readme-deploy-note": "{{DEPLOY_TARGET_NOTE}}",
-    "readme-workflow": """1. **需求与设计**：使用 `system-design` 技能，把范围、数据字典、页面设计、业务流程与权限矩阵写入 `doc/system-design/`，再形成 Task 化的实现指南。
-2. **版本准备**：上一版本发布并归档后，从 **`main`** 拉出 `feature/vX.Y.Z`（功能）或 `fix/vX.Y.Z`（修复），不使用单独的 `vX.Y.Z` 作为开发分支。同步产品版本号，并在 `CHANGELOG.md` 记录待发布变更。
-3. **开发实现**：按实现指南逐 Task 编码，每个 Task 完成即本地提交，提交信息形如 `vX.Y.Z: TaskN 摘要`。只跑受影响测试；修 bug 先补能复现问题的回归断言；开发期不提前推送功能分支。
-4. **人工复核**：在可运行实例上由真实使用者复核主流程、关键负向场景与界面观感。自动化不能替代这一步；反馈作为本版变更处理，修复后重跑受影响检查并请用户复验。
-5. **全面审查**：人工复核确认后冻结本次候选代码并自查全部变更；在最终代码上运行全量后端测试与打包、前端 lint/typecheck/生产构建、静态契约、Compose 配置，以及适用的真实数据库、E2E、浏览器验收与回归清单，核对设计文档、开发文档、用户更新说明与实际实现同口径。审查发现问题先修复并复跑；涉及用户可见行为的变化必须回到人工复核。
-6. **系统部署**：全面审查通过后紧接系统部署。由实施者按[部署手册](doc/system-develop/deployment.md)只读核查本机目标档案，说明目标主机、部署目录、端口/域名、数据卷与可能中断，并在已确认范围及授权内备份、构建或更新，完成健康检查、登录、数据持久化等部署验证。没有服务器信息、目标未确定或用户未要求部署时，在本阶段明确记录“未部署”及原因后结束。系统部署是独立阶段，不随版本发布脚本自动发生；口令、私钥正文与 Token 不进入对话、仓库或目标档案。
-7. **版本归档**：系统部署阶段结束后冻结版本、集中收口文档：同步设计、开发文档、用户更新说明与 `CHANGELOG.md`，在实现指南与测试报告中补齐最终计数、产物、人工复核结论及实际部署或未部署记录；将进行中的实现指南与测试报告移入 `doc/history-version/`。若发现必须改代码或测试，退回实现与全面审查，并重新确认部署状态。
-8. **版本发布**：人工复核已确认、全面审查通过、系统部署阶段已有结论且版本归档提交完成后，发布是已长期授权的自动收尾：推送版本分支，创建并推送 annotated tag，按 `CHANGELOG.md` 创建 GitHub Release，自动发布并合回 `main`，再核对远端与 CI，无需另行请示。不能以发布授权绕过人工复核、全面审查或系统部署；远端功能分支不自动删除。""",
     "readme-init-todo": """## 初始化待办（交付前处理）
 
 - [ ] **原创品牌资产**：当前 Logo、favicon、四枚装饰徽记、皮肤背景、登录背景、加载与空态图形仍沿用基座美术，仅完成文字与引用替换。请提供项目自己的原创 SVG，替换 `frontend/src/assets/logo/*`、`frontend/public/favicon.svg`、`frontend/src/assets/images/skins/*`、`frontend/src/assets/images/{{LOGIN_SVG}}` 及加载/空态图形，并同步更新 `doc/system-design/02-page-design.md`。
@@ -532,16 +523,15 @@ INIT_SNIPPETS: dict[str, str] = {
 - [ ] **首页与用户说明**：首页保留精简欢迎块与按当前工号可见菜单过滤的快捷入口，可在 `frontend/src/views/index.vue` 按业务调整；操作指南已清理，请按需另建帮助页面。`frontend/src/config/releaseNotes.ts` 与 `package.json` 描述目前是初始化初稿，随真实功能上线持续改写，只描述已交付能力。
 - [ ] **部署与验收**：首次部署替换所有占位密钥并改默认口令；部署前核对 `deploy/target.local.env`（仅本机，不入库）或补齐访谈确认的目标信息，按 `doc/system-develop/deployment.md` 执行。在真实数据库、浏览器与可用 Docker 环境完成人工复核，按 `doc/system-develop/regression-checklist.md` 留证并写入测试报告；未部署时不得写成已上线。""",
     "agents-positioning": "- **定位**：{{ZH_NAME}}（{{EN_NAME}}）是{{SUMMARY}}。当前处于初始化阶段：通用后台基座与治理资产可运行，正式业务尚未开工，品牌视觉按 README「初始化待办」逐步替换；新需求先按 `system-design` 技能产出并确认设计，再另立 Task 实现。",
-    "agents-release-flow": "- **提交、发布与仓库设置**：开发期仅本地提交，不提前 push 功能分支。人工复核确认后依次完成全面审查、系统部署（针对已确认目标实际部署并验证，或无目标时如实记录未部署）与版本归档；归档完成后，版本发布按④⑧自动执行：推送发布分支、打并推送 tag、从 `CHANGELOG.md` 创建 GitHub Release、合回本项目集成分支 `main` 并核对结果，无需另行授权。除此之外的推送、修改仓库可见性/保护规则、删除远端分支仍需单独确认。",
     "agents-branch-flow": "- **{{ZH_NAME}}的集成分支是自己的 `main`**：功能从 `main` 拉 `feature/vX.Y.Z`，修复从 `main` 拉 `fix/vX.Y.Z`；不在共享分支上直接堆叠未确认改动，也不沿用基座仓库的维护分支名。不得用单独的 `vX.Y.Z` 代替功能分支名。",
     "agents-deploy-note": "- **目标与结论**：初始化访谈记录：{{DEPLOY_TARGET_NOTE}} 部署依据只有 `doc/system-develop/deployment.md`。初始化访谈记录是否已有服务器及非敏感环境信息；已有服务器时目标保存在本机被忽略的 `deploy/target.local.env`，仓库只有占位示例。口令、私钥正文、Token 不进入对话记录、仓库或目标档案。没有服务器信息、目标未确定或用户未要求部署时，在实现指南、测试报告和交付记录中明确写“未部署”及原因后结束本阶段，不擅自连接、购买或修改服务器。",
-    "agents-release-target": "- **顺序**：确认版本元数据四处一致 → 推送当前版本分支 → 在归档提交上创建并推送 `vX.Y.Z` tag → 用 `CHANGELOG.md` 对应版本节创建 GitHub Release → **合回{{ZH_NAME}}的 `main` 并确认远端提交与 CI**。远端功能分支不自动删除；发布脚本不执行真实服务器部署。",
+    "agents-release-target": "**合回{{ZH_NAME}}的 `main`，不合并其他项目的集成分支。**",
 }
 # 每份共享文档必须出现的替换区块，防止根文档改动时悄悄丢掉派生口径。
 SHARED_DOC_BLOCKS: dict[str, frozenset[str]] = {
-    "AGENTS.md": frozenset({"agents-positioning", "agents-release-flow", "agents-branch-flow", "agents-deploy-note", "agents-release-target"}),
-    "README.md": frozenset({"readme-tagline", "readme-intro", "readme-deploy-note", "readme-workflow", "readme-init-todo"}),
-    "doc/system-develop/project-development.md": frozenset({"project-dev-intro", "deploy-target-note", "project-dev-branch"}),
+    "AGENTS.md": frozenset({"agents-positioning", "agents-branch-flow", "agents-deploy-note", "agents-release-target"}),
+    "README.md": frozenset({"readme-tagline", "readme-intro", "readme-deploy-note", "readme-init-todo"}),
+    "doc/system-develop/project-development.md": frozenset({"project-dev-intro", "deploy-target-note"}),
     "doc/system-develop/deployment.md": frozenset({"deploy-target-note"}),
 }
 SHARED_DOC_DROPS = {"README.md": 1, "doc/system-develop/project-development.md": 1}

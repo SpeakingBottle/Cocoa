@@ -126,14 +126,25 @@ def check_source(root: Path, c: Checker) -> str:
         and (root / "frontend/src/assets/logo/logo.svg").is_file(),
         "README 未展示可用的慕斯系统图标",
     )
-    c.require("## 开发工作流" in readme and "feature/vX.Y.Z" in readme and "人工复核" in readme and "版本发布" in readme and "部署" in readme, "README 缺少完整的开发工作流")
-    stage_labels = ("**人工复核**", "**全面审查**", "**系统部署**", "**版本归档**", "**版本发布**")
     c.require(
-        all(label in readme for label in stage_labels)
-        and [readme.index(label) for label in stage_labels] == sorted(readme.index(label) for label in stage_labels)
-        and "全面审查通过后紧接系统部署" in readme,
-        "README 工作流顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布",
+        "## 开发工作流" in readme
+        and "[AGENTS.md](AGENTS.md)" in readme
+        and "唯一真源" in readme
+        and "人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布" in readme
+        and "feature/vX.Y.Z" not in readme
+        and "git push origin --delete" not in readme,
+        "README 开发工作流应只作导航摘要并指向 AGENTS.md 唯一真源，不复制分支与发布步骤",
     )
+    for rel in (
+        "doc/system-develop/project-development.md",
+        "doc/system-develop/deployment.md",
+        "doc/system-develop/testing-strategy.md",
+        "doc/system-develop/regression-checklist.md",
+        "doc/system-develop/go-live-checklist.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+    ):
+        doc = text(root / rel)
+        c.require("AGENTS.md" in doc and "git push origin --delete" not in doc, f"{rel} 应引用 AGENTS.md 工作流真源，不复制分支清理命令")
     c.require("NOTICE" not in readme, "README 仍引用已移除的 NOTICE")
     agents = text(root / "AGENTS.md")
     stage_headings = (
@@ -147,6 +158,10 @@ def check_source(root: Path, c: Checker) -> str:
         all(heading in agents for heading in stage_headings)
         and [agents.index(heading) for heading in stage_headings] == sorted(agents.index(heading) for heading in stage_headings)
         and "全面审查通过后紧接系统部署" in agents
+        and "删除本次已合入的本地及远端版本分支" in agents
+        and "分支清理（发布最后一步）" in agents
+        and "git push origin --delete" in agents
+        and "远端功能分支不自动删除" not in agents
         and "### 任务完成定义（DoD）" not in agents
         and "## ⑥ 安全与发布红线" not in agents,
         "AGENTS.md 工作流顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，且不含任务完成定义与安全红线",
@@ -345,28 +360,31 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
         and [agents.index(heading) for heading in generated_stage_headings] == sorted(agents.index(heading) for heading in generated_stage_headings)
         and "全面审查通过后紧接系统部署" in agents
         and "系统部署不等于版本发布" in agents
-        and "发布脚本不执行真实服务器部署" in agents,
-        "生成项目 AGENTS.md 的阶段顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，并区分部署与发布",
+        and "发布脚本不执行真实服务器部署" in agents
+        and "删除本次已合入的本地及远端版本分支" in agents
+        and "分支清理（发布最后一步）" in agents
+        and "git push origin --delete" in agents
+        and "远端功能分支不自动删除" not in agents,
+        "生成项目 AGENTS.md 的阶段顺序应正确并区分部署与发布，且包含本地与远端版本分支清理规则",
     )
     c.require("初始化访谈记录：已有可用服务器" in agents and "deploy/target.local.env" in agents and "没有服务器信息、目标未确定或用户未要求部署时" in agents, "生成项目 AGENTS.md 未写入部署访谈状态或安全边界")
     c.require("自动化门禁" in agents and "testing-strategy.md" in agents and "tech-debt.md" not in agents and "技术债" not in agents, "生成项目 AGENTS.md 仍引用已删除的债务文档或缺少质量水位入口")
     c.require(not (work / "CONTRIBUTING.md").exists(), "收尾后不应再生成 CONTRIBUTING.md")
     c.require(not (work / "doc/README.md").exists(), "收尾后不应生成独立文档索引，导航统一放在 AGENTS.md")
     c.require(not (work / "doc/system-develop/tech-debt.md").exists() and not any("tech-debt" in p.name for p in (work / "doc/system-develop").iterdir()), "收尾后不应保留或继承独立债务台账")
-    stage_labels = ("**人工复核**", "**全面审查**", "**系统部署**", "**版本归档**", "**版本发布**")
     c.require(
-        "## 开发工作流" in readme and "## 质量门禁" in readme and "从 **`main`** 拉" in readme and "自动发布并合回 `main`" in readme
-        and all(label in readme for label in stage_labels)
-        and [readme.index(label) for label in stage_labels] == sorted(readme.index(label) for label in stage_labels)
-        and "全面审查通过后紧接系统部署" in readme,
-        "生成项目 README 缺少开发工作流、质量门禁或 main 发布口径，或阶段顺序不是人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布",
+        "## 开发工作流" in readme and "## 质量门禁" in readme
+        and "[AGENTS.md](AGENTS.md)" in readme and "唯一真源" in readme
+        and "人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布" in readme
+        and "feature/vX.Y.Z" not in readme and "git push origin --delete" not in readme,
+        "生成项目 README 应只保留工作流导航摘要并指向 AGENTS.md 唯一真源，不复制分支与发布步骤",
     )
     c.require("## 部署目标" in readme and "已有可用服务器" in readme and "当前尚未执行真实部署" in readme.split("## 部署目标", 1)[1].split("## 快速开始", 1)[0], "生成项目 README 未记录部署访谈状态或误称已部署")
     profile = text(work / "deploy/target.local.env")
     c.require(all(token in profile for token in ("DEPLOY_TARGET=server", "DEPLOY_HOST=203.0.113.10", "DEPLOY_SSH_PORT=2222", "DEPLOY_SSH_USER=deployer", "DEPLOY_SSH_KEY_REF=~/.ssh/apricot_deploy", "DEPLOY_DOMAIN=deploy.example.test", "DEPLOY_RUNTIME=docker-compose", "DEPLOY_DIR=/opt/apricot", "当前尚未执行真实部署")), "本机部署目标档案未按访谈写入非敏感字段或误称已部署")
     c.require("DEPLOY_TARGET=undecided" in text(work / "deploy/target.local.env.example") and "target.local.env" in text(work / "deploy/.gitignore") and "deploy/target.local.env" in text(work / ".dockerignore"), "受跟踪占位档案、git 忽略或 Docker 构建排除未同步")
     generated_deployment = text(work / "doc/system-develop/deployment.md")
-    c.require("apricot-mysql" in generated_deployment and "已有可用服务器" in generated_deployment and "合回本项目的目标集成分支" in generated_deployment and "init:" not in generated_deployment, "生成的部署手册未使用项目身份、未写入访谈状态或残留初始化标记")
+    c.require("apricot-mysql" in generated_deployment and "已有可用服务器" in generated_deployment and "AGENTS.md" in generated_deployment and generated_deployment.count("本手册不复制") >= 1 and "init:" not in generated_deployment, "生成的部署手册未使用项目身份、未写入访谈状态、未引用工作流真源或残留初始化标记")
     c.require("tech-debt" not in generated_deployment and "技术债" not in generated_deployment, "生成的部署手册仍引用债务台账")
     generated_testing = text(work / "doc/system-develop/testing-strategy.md")
     c.require("质量基线（以实测为准）" in generated_testing and "实测计数与证据只写入" in generated_testing and all(token not in generated_testing for token in ("40 项", "47 项", "247", "LOCAL_SUITE = []", "初始化生成")), "生成项目的测试策略未使用通用质量基线或仍抄用基座实例计数")
