@@ -44,7 +44,7 @@ mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/ry_20260417
 mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/quartz.sql
 ```
 
-- `ry_20260417.sql` 是清洗后的原生基线，已移除系统工具、代码生成表、冗余参数与上游内置资料，只保留内置角色与管理员；`quartz.sql` 创建定时任务表。业务模块的表、字典、角色、菜单与授权由项目自行编写幂等增量脚本。
+- `ry_20260417.sql` 是清洗后的原生基线，仅包含通用系统表与内置管理员数据，不包含系统工具、代码生成表、冗余参数或上游内置资料；`quartz.sql` 创建定时任务表。业务模块的表、字典、角色、菜单与授权由项目自行编写幂等增量脚本。
 - 内置管理员工号为 `B0001`（昵称「慕斯」），初始口令沿用上游公开占位值 `admin123`；新增用户时工号可留空，由系统从 `B0002` 起自动分配。**首次登录立即改密**；非本地环境上线前必须在数据库中替换公开口令散列，或由管理员完成初始化后禁用默认口令。
 - 重建开发库会清空数据，仅对确认可丢弃的本机库执行，详见[本地重建手册](doc/system-develop/local-rebuild.md)。
 
@@ -176,6 +176,6 @@ cd frontend && npm run lint && npm run typecheck && npm run build:prod
 
 ## 文档与许可
 
-- 文档职责与按任务选读统一见 [AGENTS.md](AGENTS.md)；需求与设计真源在 `doc/system-design/`，工程机制、测试规则、部署与上线在 `doc/system-develop/`，本版进度与证据在 `doc/v0.2.0-implementation-guide.md` 与 `doc/v0.2.0-test-report.md`。
+- 文档职责与按任务选读统一见 [AGENTS.md](AGENTS.md)；需求与设计真源在 `doc/system-design/`，工程机制、测试规则、部署与上线在 `doc/system-develop/`；已归档版本的实现指南与测试报告在 `doc/history-version/`，进行中版本记录在 `doc/vX.Y.Z-implementation-guide.md` 与 `doc/vX.Y.Z-test-report.md`。
 - 工程变更记录在中文 [CHANGELOG.md](CHANGELOG.md)，面向使用者的版本说明在 [releaseNotes.ts](frontend/src/config/releaseNotes.ts)。
 - 代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 SpeakingBottle。后端沿用 RuoYi / RuoYi-Vue（MIT）；Vue、Vite、Element Plus 等第三方依赖保留各自许可与版权。

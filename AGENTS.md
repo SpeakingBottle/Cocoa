@@ -24,7 +24,7 @@
 | `doc/system-develop/deployment.md` | 部署权威手册：目标访谈字段、本机私有目标档案、Compose 配置/启动/验证/排障与安全边界 |
 | `doc/system-develop/regression-checklist.md` / `go-live-checklist.md` / `local-rebuild.md` | 人工验收清单 / 上线放行清单 / 仅限可丢弃本机库的重建手册 |
 | `doc/history-version/` | **历史版本归档**：本项目已验收归档版本的实现指南与测试报告；归档不改写，新项目从空骨架开始积累 |
-| `doc/v0.2.0-implementation-guide.md` / `doc/v0.2.0-test-report.md` | **进行中版本**的实现指南与测试报告，位于 `doc/` 根；版本收尾时移入 `doc/history-version/` 对应子目录 |
+| `doc/vX.Y.Z-implementation-guide.md` / `doc/vX.Y.Z-test-report.md` | **进行中版本**的实现指南与测试报告，位于 `doc/` 根；版本收尾时移入 `doc/history-version/` 对应子目录 |
 | `e2e/` | 可复跑工程资产：统一入口 `run.py`、静态契约、本地场景脚本；不是临时脚本堆放处 |
 | `.agents/skills/` | 随仓库治理资产：`system-design` 需求与设计；`local-dev-runbook` 本地启停排障；`leader-code-review` 一次性验收评审。按需加载，不是版本归档 |
 | `.agents/hooks/` | 仓库卫生钩子与自测：版本演进标注、CSV 列一致性；说明见其 README |
@@ -120,7 +120,7 @@
 - **前端**：Vue 3 `<script setup lang="ts">`、组合式 API、Pinia；新代码不用 `any`；原生页面既有类型由 `typecheck-baseline.json` 棘轮管理，ESLint warning 上限在 `package.json`，两者只降不升，新增/重写文件为 0 error。
 - **设计系统**：令牌前缀 `--ms-`、类前缀 `ms-`；颜色优先 `--el-*` 与皮肤变量，装饰规则只命中 `html[data-skin]:not([data-skin='default'])`；功能图标沿用原生通用 SVG，原创品牌美术由项目提供；无障碍、内联错误、防重复提交、`prefers-reduced-motion` 是完成标准。
 - **列表排序（默认设计规则）**：所有数据表格的时间列、日期列与人员列默认支持排序，新功能与新增列自动遵守。前端用 Element Plus `sortable="custom"` 与 `useMousseTableSort` 同步查询参数、重载并清除排序状态；后端使用 `MousseSortUtils.startPage(白名单)`，只接受代码内常量映射，禁止把请求字段、表达式或排序方向拼进 SQL。人员列按姓名拼音排序：MySQL 使用 `utf8mb4_zh_0900_as_cs`（派生展示名字段同样适用），Redis 在线会话在内存用 `Collator(Locale.CHINA)`，本地全集（如角色授权弹窗）按同一语义排序后分页。新增或调整排序须同步单测、静态契约、回归清单并实测升序、降序与重置。
-- **人员口径（默认设计规则）**：登录凭据字段统一称「工号」，不再称作「账号」；业务页面展示人员统一为「昵称+工号」，中间不留空格（如「陈博文B0100」「慕斯B0001」）。后端 `PersonNameUtils`/SQL 派生字段与前端 `formatPersonName`、`personDisplayName` 同口径：缺昵称回退工号，缺工号回退昵称，二者相同不重复，缺失显示占位符。用户主数据、角色成员与公告读者等需同时管理两项资料的表可保留两列，但表头、表单与提示统一为「工号」「昵称」；日志、工单等引用型人员列直接返回合并展示名。新功能、导入导出与消息通知均遵守，不把展示名误当登录凭据回写。工号在数据库列与接口字段统一命名 `employee_id` / `employeeId`（MyBatis 映射与前端类型同名），`user_id` 仍是自增数字主键；`create_by`、`update_by`、`oper_name` 等历史审计列继续保存工号字符串。顶栏头像处只显示昵称（去除首尾空白后为空则显示「—」），不拼工号；首页问候、锁屏与其他人员引用仍按昵称+工号展示，新功能不要扩大到顶栏。
+- **人员口径（默认设计规则）**：登录凭据字段统一称「工号」，不得称作「账号」；业务页面展示人员统一为「昵称+工号」，中间不留空格（如「陈博文B0100」「慕斯B0001」）。后端 `PersonNameUtils`/SQL 派生字段与前端 `formatPersonName`、`personDisplayName` 同口径：缺昵称回退工号，缺工号回退昵称，二者相同不重复，缺失显示占位符。用户主数据、角色成员与公告读者等需同时管理两项资料的表可保留两列，但表头、表单与提示统一为「工号」「昵称」；日志、工单等引用型人员列直接返回合并展示名。新功能、导入导出与消息通知均遵守，不把展示名误当登录凭据回写。工号在数据库列与接口字段统一命名 `employee_id` / `employeeId`（MyBatis 映射与前端类型同名），`user_id` 仍是自增数字主键；`create_by`、`update_by`、`oper_name` 等历史审计列继续保存工号字符串。顶栏头像处只显示昵称（去除首尾空白后为空则显示「—」），不拼工号；首页问候、锁屏与其他人员引用仍按昵称+工号展示，新功能不要扩大到顶栏。
 - **默认工号（默认设计规则）**：新增用户未指定工号时由后端在新增事务内从 `sys_employee_sequence` 行锁分配，按 `B0001`、`B0002`……四位起顺序递增，超过 9999 自然扩展；基线只占用 `B0001`；示例或内置人员已占用的编号不复用，初始化后的项目后续默认从 `B0002` 起并按已分配的下一序号继续。格式与解析使用 `EmployeeIdUtils`，前端新增表单工号默认留空并提示自动生成；编辑不得清空已有工号。手工指定 `Bnnnn` 格式工号（导入等显式覆盖）须推进序列，历史逻辑删除工号不复用；并发新增必须依赖数据库序列行锁与 `uk_employee_id` 唯一约束，禁止用前端计数、随机数或仅 `MAX()+1` 分配。新模块需要同类业务编号时沿用“服务端事务分配、唯一约束、显式编号不回退”原则。
 - **自动化门禁**：CI 包含后端单测/打包与覆盖率汇总、仓库版本标注与 CSV/静态契约、前端 lint/typecheck/构建、部署配置与卫生扫描。重复出错的约定升级为脚本，基线只许调低；测试规则、棘轮口径和未自动化边界维护在 `doc/system-develop/testing-strategy.md`，各版本实测计数与证据写入测试报告；发现可复现缺陷直接补回归测试并修复，不设独立“债务”文件。
 - **测试分层**：单测（JUnit 5 + Mockito）→ 静态契约（`e2e/run.py static`，进 CI）→ 本地真实服务场景与数据库校验（`e2e/run.py local`）→ 浏览器与容器人工验收。禁止用单测冒充真库或浏览器证据。
