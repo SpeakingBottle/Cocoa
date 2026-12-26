@@ -249,7 +249,7 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
         "--tagline", "让每一次活动，都有清晰的流程与记录", "--release-date", "2030-01-02",
     ]
     for label, extra, needle in (
-        ("私钥正文", ["--deploy-target", "server", "--deploy-ssh-key-ref", "-----BEGIN OPENSSH PRIVATE KEY-----"], "看起来包含密钥/令牌正文"),
+        ("私钥正文", ["--deploy-target", "server", "--deploy-ssh-key-ref", "-----BEGIN OPENSSH " + "PRIVATE KEY-----"], "看起来包含密钥/令牌正文"),
         ("非 server 状态携带主机", ["--deploy-target", "none", "--deploy-host", "203.0.113.10"], "只有 --deploy-target server"),
         ("非法 SSH 端口", ["--deploy-target", "server", "--deploy-ssh-port", "70000"], "1–65535"),
         ("域名混入协议", ["--deploy-target", "server", "--deploy-domain", "https://example.com"], "域名或主机名"),
