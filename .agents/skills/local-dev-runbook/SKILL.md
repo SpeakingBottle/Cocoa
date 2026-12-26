@@ -22,7 +22,7 @@ description: "Use when starting, restarting, verifying or stopping the current p
 ## 1. 先准备数据库与 Redis
 
 - 数据库需按顺序执行 `backend/sql/ry_20260417.sql`、`quartz.sql`、`mousse_v0.1.0.sql`；可重复执行增量验证幂等，详见 `doc/system-develop/local-rebuild.md`。初始化会改库结构，先确认目标库，禁止对未确认的库执行删除。
-- 增量脚本不创建示例工号。需要验证示例工单时，用管理员在「系统管理 → 用户/角色」建工号并绑定 `demo_requester` / `demo_handler` / `demo_manager`；勿把个人口令写进文档或测试脚本。
+- 示例增量预置 `B0002` 示例申请人、`B0003` 示例处理人、`B0004` 示例主管并分别绑定 `demo_requester` / `demo_handler` / `demo_manager`，可直接登录跑通流程；`B0001` 慕斯为管理员；新增用户工号留空由服务端从 `B0005` 起顺序分配。勿把个人口令写进文档或测试脚本。
 - 若 MySQL/Redis 未运行：本地服务由开发者按自己的环境启动，或使用 `deploy/` 的 Compose 从源码起全套。不要擅自停止不是本次启动的进程。
 
 ## 2. 后端构建、启动与重启

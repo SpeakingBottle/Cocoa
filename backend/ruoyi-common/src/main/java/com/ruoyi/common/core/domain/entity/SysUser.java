@@ -155,8 +155,8 @@ public class SysUser extends BaseEntity
         this.nickName = nickName;
     }
 
+    /** 新增时可留空由服务端按 B0001 起分配；修改时由控制器校验非空，禁止抹掉已有工号。 */
     @Xss(message = "工号不能包含脚本字符")
-    @NotBlank(message = "工号不能为空")
     @Size(min = 0, max = 30, message = "工号长度不能超过30个字符")
     public String getEmployeeId()
     {

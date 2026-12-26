@@ -43,17 +43,16 @@ def main() -> int:
     missing_doc = EXPECTED - doc_perms
     if missing_doc:
         errors.append(f"权限矩阵缺少权限标识：{sorted(missing_doc)}")
-    for role in ("demo_manager", "demo_handler", "demo_requester", "common", "admin"):
+    for role in ("demo_manager", "demo_handler", "demo_requester", "admin"):
         if role not in matrix:
             errors.append(f"权限矩阵缺少角色列/说明：{role}")
-    # 示例菜单授权只允许三个示例角色；common 必须保持拒绝。
-    for line in matrix.splitlines():
-        if "demo:ticket:" in line and ",拒绝," in line and "common（普通用户）" in line:
-            pass
-        elif "demo:ticket:" in line and not line.startswith("示例工单-状态展示"):
-            cols = line.split(",")
-            if len(cols) >= 8 and cols[7] != "拒绝":
-                errors.append(f"common 不应获得示例权限：{cols[2] if len(cols) > 2 else line[:30]}")
+    if "common" in matrix or "普通角色" in matrix:
+        errors.append("权限矩阵仍包含已删除的 common/普通角色")
+    # 权限矩阵必须恰好为 admin + 三个示例角色四列授权（另加资源、操作、标识、范围、说明五列）。
+    header = matrix.splitlines()[0].split(",") if matrix else []
+    role_headers = ",".join(header[3:7]) if len(header) == 9 else ""
+    if len(header) != 9 or not all(role in role_headers for role in ("admin", "demo_manager", "demo_handler", "demo_requester")):
+        errors.append(f"权限矩阵角色列应为 admin + 三个示例角色，实际：{header}")
     # 前端：实际使用 v-hasPermi 的权限必须属于后端契约；动作弹窗/列表至少覆盖 list/query。
     frontend_files = list((ROOT / "frontend/src/views/demo/ticket").rglob("*.vue"))
     used: set[str] = set()

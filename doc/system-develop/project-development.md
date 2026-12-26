@@ -42,7 +42,7 @@
   - `demo_handler` 可见 `status='pending' OR handler_id=当前用户`；`demo_requester` 只见 `applicant_id=当前用户`；无匹配范围返回 `NONE`，SQL 使用 `1=0` fail-closed，绝不把空集合拼成跳过过滤。
   - 列表与详情共用同一 `dataScope` SQL 片段；动作先查详情做范围校验，再校验状态与归属。范围外与不存在分别返回 403、404；无角色/空部门等无范围工号得到空列表。
 - **动作规则**：编辑仅申请人本人且状态 `pending`（管理员也不放宽）；取消申请人本人或管理员且 `pending`；受理、驳回需相应权限且 `pending`；完成需 `processing` 且是受理人本人或管理员代办。状态与归属以数据库为准，不信任请求体里的状态、申请人、受理人或编号。
-- 权限标识固定 8 个：`demo:ticket:list`、`query`、`add`、`edit`、`cancel`、`accept`、`reject`、`complete`；对应菜单 2000–2008，角色只按 `role_key` 授权，原生 `common` 不自动获得示例权限。
+- 权限标识固定 8 个：`demo:ticket:list`、`query`、`add`、`edit`、`cancel`、`accept`、`reject`、`complete`；对应菜单 2000–2008，角色只按 `role_key` 授权，仅三个 `demo_*` 角色获得示例权限；基线已删除 `common` 普通角色。
 
 ### 3. 状态机、并发与事务
 
@@ -74,6 +74,7 @@
 - **皮肤与明暗单一来源**：`src/config/skins.ts` 定义五键 `default/amber/pine/rose/indigo`，含主色、徽记、亮/暗背景、缩略图、玻璃侧栏与窄屏渐变。`utils/theme.ts` 的 `handleThemeStyle` 由主色算亮暗色阶与文本/填充令牌；`store/modules/settings.ts` 管理跟随系统/浅/深三态与皮肤持久化，皮肤优先于自动底色。风格规则只写 `html[data-skin]:not([data-skin='default'])`，经典保留原生外观。
 - **原创品牌资产**：`src/assets/logo/{logo,amber,pine,rose,indigo}.svg`、`public/favicon.svg`、`src/assets/images/skins/*-{light,dark}.svg`、`login-mousse.svg` 均手写矢量、亮暗成对、无外链；装饰背景只用低对比柔光抽象母题与大面积留白（琥珀/绯霞丝缎褶皱、青岚柔焦色场与极淡轮廓、靛蓝斜向冷光束），默认登录底为中性雾光，不画具象物件；功能图标仍在 `src/assets/icons/svg` 沿用原生通用图标。`MousseEmpty` 为中性叠放表格卡片空态，全站页面空态统一复用它（仅封装内部出现 `el-empty`）；`MousseChangelog` 在版权区弹出用户更新说明，`MoussePageHeader` 读取路由标题与说明。
 - **人员展示统一口径**：前端 `utils/person.ts` 的 `formatPersonName(nickName,employeeId,fallback)` 与 `personDisplayName(person,fallback)` 是昵称+工号的唯一入口；后端 `PersonNameUtils.display` 与 SQL 派生表达式同语义，trim 后直接拼接、无空格，缺一项回退另一项，相等不重复，双空返回空串由页面显示占位。引用型人员字段（申请人、受理人、创建者、更新者、操作人员、登录人员、时间线操作者等）由后端返回合并展示名，前端不拿展示名回写登录凭据；需要同时维护两项资料的主数据表保留独立「工号」「昵称」列。登录、注册、个人中心、用户选择器、角色成员与读者明细的字段、提示和校验统一使用“工号”。数据库工号列与接口/实体属性统一命名 `employee_id` / `employeeId`：`sys_user.employee_id` 为字符串登录工号，`user_id` 为自增数字主键；`sys_logininfor.employee_id` 记录登录工号；`SysUserOnline.employeeId` 随会话返回。MyBatis resultMap、动态条件占位符、Controller 查询对象与前端类型/表单必须同步，旧 `user_name/userName` 不再作为接口字段。Spring Security 的标准 `getUsername()` 与登录请求 DTO 的 `username` 名称保留，其值取员工工号。
+- **默认工号生成**：`EmployeeIdUtils.format/parseSequence` 维护 `B0001` 起至少四位、超 9999 自然扩展的格式与解析；`SysUserServiceImpl.insertUser` 在 `@Transactional` 事务中调用 `SysUserMapper` 的序列表行锁：`selectEmployeeIdNextValue`（`FOR UPDATE`）→`incrementEmployeeIdSequence`→查重并返回下一个 `Bnnnn`，随后插入用户、岗位与角色关联；失败回滚连同序号。显式 `Bnnnn` 工号调用 `raiseEmployeeIdSequence` 将下一序号推进到其后，非 B 格式视为自定义不推进；`uk_employee_id` 唯一约束禁止复用工号（含已逻辑删除）。新增接口允许 `employeeId` 为空由服务端生成，修改接口拒绝清空。并发验证不能只靠单线程 UI 实测，应观察数据库序列行锁与唯一约束；`EmployeeIdUtilsTest` 覆盖格式边界与解析。
 - **用户管理科室口径**：沿用原生 `sys_dept` 树与 `sys_user.dept_id`，不新增字段。`SysUserMapper.xml#selectUserList` 在 `deptId` 之后、`${params.dataScope}` 之前增加 `params.roleKeys` 角色过滤：以 `EXISTS` 关联 `sys_user_role → sys_role`，只认 `del_flag='0' AND status='0'` 且 `find_in_set(role_key, …)` 的角色，避免一人多角色被放大成重复行，也不绕过数据范围。前端 `buildListParams()` 同时服务列表与导出；`getDeptTree()` 把根部门子节点提升为可选项（只有根时兜底），`getUser()` 返回的非管理员角色用于角色下拉，停用项禁用。列表与详情展示的部门/科室是派生标签，不改变“归属部门”保存的直接节点语义。原生用户页新增查询字段后须通过类型棘轮（选项过滤为具备非空 `roleKey/roleName` 的收窄类型）。
 - **加载与动效**：`config/loading.ts` 定义 `MOUSSE_LOADING_SVG/VIEW_BOX`；`directive/mousseLoading.ts` 必须在 Element Plus 注册后覆盖 `v-loading`，并供 `plugins/download.ts`、`plugins/modal.ts`、登录按钮使用；首屏 `index.html` 预挂载同源 SVG。`assets/styles/loading.scss` 旋转/呼吸动画在 `prefers-reduced-motion` 下退化为静态或轻微呼吸；主题切换圆形 View Transition 同样尊重减少动效。
 - **通用组件**：`components/UserSelect.vue` 由宿主 `fetchUsers` 注入候选、`seed` 回显，不内置业务角色过滤；`ExcelImportDialog` 只负责通用上传/模板/更新选项；`Breadcrumb`、`Pagination`、`DictTag`、`RightToolbar` 等原生通用组件保持中性。原生页面不得再向已移除的业务页头插槽 teleport。
@@ -82,7 +83,7 @@
 ## 四、SQL 与版本脚本规范
 
 - `backend/sql/ry_20260417.sql` 是若依原生基线，`quartz.sql` 是 Quartz 原生表，`mousse_v0.1.0.sql` 是示例模块幂等增量。初始化项目后增量文件名随 slug 改为 `<slug>_v0.1.0.sql`，Compose 挂载与 README 引用一起更新。
-- 基线包含原生 `admin/common` 角色、原生菜单及授权，不包含演示用户、部门树、岗位业务数据、公告或客户数据。通知已读表 `sys_notice_read` 以 `(notice_id, user_id)` 唯一，重复已读幂等。
+- 基线只包含原生 `admin` 角色、原生菜单（admin 由框架通配放行）及工号序列表 `sys_employee_sequence`，不再包含 `common` 普通角色或其菜单授权，也不含演示人员、部门树、岗位业务数据、公告或客户数据。示例增量幂等预置内置人员 B0002–B0004 并绑定三个演示角色，写入的仅是合成资料与基线公开占位散列。通知已读表 `sys_notice_read` 以 `(notice_id, user_id)` 唯一，重复已读幂等。
 - 版本增量只写结构、字典、角色、菜单与授权等内置配置。建表 `IF NOT EXISTS`，字典按 `dict_type + dict_value` 判存在，角色按 `role_key`，菜单固定区间 2000–2008 且 `INSERT ... ON DUPLICATE KEY UPDATE` 保持可重跑；授权按 `role_key + menu_id` 联表且 `NOT EXISTS` 去重。禁止对 `sys_user`、`sys_user_role`、`sys_dept`、`sys_post` 写入示例数据，禁止明文/bcrypt 口令，禁止 `DROP/TRUNCATE` 清理脚本。
 - 已发布版本脚本不原地改写；新版本新增 `backend/sql/<slug>_vX.Y.Z.sql` 并同步部署挂载（`deploy/docker-compose.yml` 的 init 挂载为只读）与数据字典。菜单新号段先规划再写，不占用测试随机 ID 抬高自增。
 - 重跑验证：同一干净库顺序执行三份脚本应成功；再执行增量一次应无重复行、无错误。静态守门由 `e2e/sql_contract.py` 检查幂等关键字、无示例工号/弱口令写入、菜单权限数量与文档一致；真库实跑仍是冻结验收必做项。

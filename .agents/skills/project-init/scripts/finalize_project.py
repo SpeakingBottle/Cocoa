@@ -356,7 +356,7 @@ def skeleton_docs(ctx: dict[str, str]) -> dict[str, str]:
     version = ctx["VERSION"]
     return {
         "doc/system-design/01-data-dictionary.csv": "对象,字段,中文名,类型,长度/约束,必填,默认值,说明\n",
-        "doc/system-design/04-permission-matrix.csv": "资源/页面,操作,权限标识,admin（超级管理员）,业务角色,common（普通用户）,数据范围,说明\n",
+        "doc/system-design/04-permission-matrix.csv": "资源/页面,操作,权限标识,admin（超级管理员）,业务角色,数据范围,说明\n",
         "doc/v" + version + "-implementation-guide.md": asset("implementation-guide.md.tmpl", ctx),
         "doc/v" + version + "-test-report.md": asset("test-report.md.tmpl", ctx),
     }
@@ -456,7 +456,7 @@ def tx_go_live(text: str, ctx: dict[str, str], rel: str) -> str:
     text = replace_once(text, old_brand, new_brand, rel)
     text = replace_once(text, "（模板不自动提供）", "（仓库不自动提供）", rel)
     text = replace_pattern(text, r"(?m)^- \[ \] 模板自身保留示例工单与操作指南.*$", "- [ ] 示例模块与操作指南已清理且无死引用；首页保留并在项目品牌下可正常渲染；正式业务模块范围与设计真源一致。", rel)
-    text = replace_pattern(text, r"(?m)^- \[ \] 专用 MySQL 8 空库顺序执行三份 SQL.*$", "- [ ] 专用 MySQL 8 空库顺序执行两份基线 SQL 成功，基线表数量、内置管理员工号 `admin` 与角色符合数据字典；业务增量由项目自行补测幂等。".replace("{{SLUG}}", ctx["SLUG"]), rel)
+    text = replace_pattern(text, r"(?m)^- \[ \] 专用 MySQL 8 空库顺序执行三份 SQL.*$", "- [ ] 专用 MySQL 8 空库顺序执行两份基线 SQL 成功，基线表数量、内置管理员工号 `B0001` 与角色符合数据字典；业务增量由项目自行补测幂等。".replace("{{SLUG}}", ctx["SLUG"]), rel)
     text = replace_pattern(text, r"(?m)^- \[ \] 对实际运行实例跑通登录/退出/验证码.*$", "- [ ] 对实际运行实例跑通登录/退出/验证码、通用系统管理各页读取与按钮权限、公告已读、锁屏、主题皮肤切换（含标签页图标同步）、首页快捷入口配置与更新日志。", rel)
     text = replace_once(text, "管理员首次登录改密方式、示例角色绑定步骤、已知限制与问题反馈渠道", "管理员首次登录改密方式、工号角色绑定步骤、已知限制与问题反馈渠道", rel)
     sync = "- [ ] 若调整了项目名/服务名/DB 或增量 SQL 文件名，Compose 项目名、服务名、卷名、Nginx 上游、外置配置、SQL 挂载与 README 已同步，配置可正常渲染。"

@@ -287,8 +287,30 @@ def main() -> int:
         for stale in ("慕斯管理员", "香草奶油", "抹茶", "莓果", "海盐", "原味皮肤", "同花纹", "默认管理员账号为 mousse"):
             if stale in body:
                 errors.append(f"{rel}仍残留旧口径：{stale}")
-    if "昵称+工号" not in releases or "排序" not in releases or "admin" not in releases:
-        errors.append("用户发布说明需写明工号 admin、昵称+工号展示与统一排序")
+    if "昵称+工号" not in releases or "排序" not in releases or "B0001" not in releases or "自动分配" not in releases:
+        errors.append("用户发布说明需写明内置管理员工号 B0001、后续工号自动分配、昵称+工号展示与统一排序")
+    if (FE / "src/views/guide/content.ts").is_file() and ("B0005" not in releases or "B0002" not in releases or "B0004" not in releases):
+        errors.append("模板发布说明需写明 B0001–B0004 内置人员及后续从 B0005 自动分配")
+    # 新增用户默认工号：界面留空自动生成；后端在事务内用序列表行锁分配 B 系列顺序号，编辑不可清空。
+    if 'placeholder="留空自动生成（B0001 起顺序递增）"' not in user_tpl2 or 'employeeId: [{ required: true' in user_tpl2:
+        errors.append("新增用户表单应允许工号留空并提示 B 系列自动生成，不再强制手输")
+    emp_utils = ROOT / "backend/ruoyi-common/src/main/java/com/ruoyi/common/utils/EmployeeIdUtils.java"
+    emp_utils_src = emp_utils.read_text(encoding="utf-8") if emp_utils.is_file() else ""
+    for token in ('public static final String PREFIX = "B"', "MIN_DIGITS = 4", 'Pattern.compile("^B([0-9]{4,})$")', "sequence <= 0"):
+        if token not in emp_utils_src:
+            errors.append(f"默认工号工具缺少 B 系列四位/递增格式契约：{token}")
+    if not (ROOT / "backend/ruoyi-common/src/test/java/com/ruoyi/common/utils/EmployeeIdUtilsTest.java").is_file():
+        errors.append("默认工号格式/解析工具缺少单元测试")
+    user_mapper_src = (ROOT / "backend/ruoyi-system/src/main/java/com/ruoyi/system/mapper/SysUserMapper.java").read_text(encoding="utf-8")
+    user_service_src = (ROOT / "backend/ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysUserServiceImpl.java").read_text(encoding="utf-8")
+    for token in ("sys_employee_sequence", "for update", "incrementEmployeeIdSequence", "raiseEmployeeIdSequence", "countEmployeeId"):
+        if token not in user_mapper_src:
+            errors.append(f"工号序列 Mapper 缺少事务分配/推进语义：{token}")
+    for token in ("userMapper.selectEmployeeIdNextValue()", "userMapper.incrementEmployeeIdSequence()", "userMapper.countEmployeeId(candidate)", "userMapper.raiseEmployeeIdSequence(sequence + 1)", "if (StringUtils.isEmpty(providedEmployeeId))"):
+        if token not in user_service_src:
+            errors.append(f"新增用户服务缺少默认工号事务分配/显式推进逻辑：{token}")
+    if "if (StringUtils.isEmpty(user.getEmployeeId()))" not in (ROOT / "backend/ruoyi-admin/src/main/java/com/ruoyi/web/controller/system/SysUserController.java").read_text(encoding="utf-8"):
+        errors.append("修改用户接口应拒绝清空已有工号")
 
     for item in errors:
         print(f"[frontend] {item}", file=sys.stderr)

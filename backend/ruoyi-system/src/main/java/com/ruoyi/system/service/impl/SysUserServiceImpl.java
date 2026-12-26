@@ -18,6 +18,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.EmployeeIdUtils;
 import com.ruoyi.common.utils.bean.BeanValidators;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.system.domain.SysPost;
@@ -261,13 +262,66 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public int insertUser(SysUser user)
     {
+        // 未指定工号时在事务内从序列表分配 B0001、B0002……；手工指定默认格式工号时推进序列避免后续撞号。
+        String providedEmployeeId = StringUtils.trim(user.getEmployeeId());
+        if (StringUtils.isEmpty(providedEmployeeId))
+        {
+            user.setEmployeeId(nextEmployeeId());
+        }
+        else
+        {
+            user.setEmployeeId(providedEmployeeId);
+            advanceEmployeeIdSequence(providedEmployeeId);
+        }
         // 新增用户信息
         int rows = userMapper.insertUser(user);
+        if (rows <= 0)
+        {
+            throw new ServiceException("新增用户失败");
+        }
         // 新增用户岗位关联
         insertUserPost(user);
         // 新增用户与角色管理
         insertUserRole(user);
         return rows;
+    }
+
+    /**
+     * 分配下一个默认工号。序列行在当前新增事务内加行锁，事务提交后下一请求才读取新值；已存在的工号跳过。
+     */
+    private String nextEmployeeId()
+    {
+        Long next = userMapper.selectEmployeeIdNextValue();
+        if (next == null || next < 1)
+        {
+            throw new ServiceException("默认工号序列未初始化，请联系管理员");
+        }
+        for (int attempts = 0; attempts < 10000; attempts++)
+        {
+            if (userMapper.incrementEmployeeIdSequence() != 1)
+            {
+                throw new ServiceException("默认工号序列推进失败，请联系管理员");
+            }
+            String candidate = EmployeeIdUtils.format(next);
+            if (userMapper.countEmployeeId(candidate) == 0)
+            {
+                return candidate;
+            }
+            next++;
+        }
+        throw new ServiceException("无法分配唯一工号，请检查工号序列");
+    }
+
+    /**
+     * 手工指定 Bnnnn 格式工号时，把序列推进到该序号之后；非默认格式按显式自定义工号保留。
+     */
+    private void advanceEmployeeIdSequence(String employeeId)
+    {
+        Long sequence = EmployeeIdUtils.parseSequence(employeeId);
+        if (sequence != null && sequence < Long.MAX_VALUE)
+        {
+            userMapper.raiseEmployeeIdSequence(sequence + 1);
+        }
     }
 
     /**

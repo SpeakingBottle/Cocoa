@@ -3,6 +3,8 @@ package com.ruoyi.system.mapper;
 import java.util.Date;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import com.ruoyi.common.core.domain.entity.SysUser;
 
 /**
@@ -144,4 +146,38 @@ public interface SysUserMapper
      * @return 结果
      */
     public SysUser checkEmailUnique(String email);
+
+    /**
+     * 锁住默认工号序列当前行并读取下一个序号（须在新增用户事务内调用）。
+     *
+     * @return 下一个序号；序列表未初始化时为 null
+     */
+    @Select("select next_value from sys_employee_sequence where seq_name = 'employee_id' for update")
+    public Long selectEmployeeIdNextValue();
+
+    /**
+     * 将默认工号序列推进一位。
+     *
+     * @return 影响行数，正常为 1
+     */
+    @Update("update sys_employee_sequence set next_value = next_value + 1, update_time = sysdate() where seq_name = 'employee_id'")
+    public int incrementEmployeeIdSequence();
+
+    /**
+     * 手工指定 Bnnnn 格式工号时，将序列推进到该工号之后，保证后续默认值不撞号。
+     *
+     * @param nextValue 至少应到达的下一个序号
+     * @return 影响行数
+     */
+    @Update("update sys_employee_sequence set next_value = #{nextValue}, update_time = sysdate() where seq_name = 'employee_id' and next_value < #{nextValue}")
+    public int raiseEmployeeIdSequence(@Param("nextValue") long nextValue);
+
+    /**
+     * 判断工号是否已被占用（包含逻辑删除的历史人员，不复用工号）。
+     *
+     * @param employeeId 工号
+     * @return 命中行数
+     */
+    @Select("select count(1) from sys_user where employee_id = #{employeeId}")
+    public int countEmployeeId(@Param("employeeId") String employeeId);
 }

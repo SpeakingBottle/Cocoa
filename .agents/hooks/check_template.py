@@ -262,7 +262,7 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     skeleton = text(work / "doc/system-design/01-data-dictionary.csv").splitlines()
     matrix = text(work / "doc/system-design/04-permission-matrix.csv").splitlines()
     c.require(len(skeleton) == 1 and skeleton[0].startswith("对象,字段,") , "数据字典未生成仅有表头的待办骨架")
-    c.require(len(matrix) == 1 and "admin（超级管理员）" in matrix[0] and "common（普通用户）" in matrix[0], "权限矩阵未生成仅有表头的待办骨架")
+    c.require(len(matrix) == 1 and "admin（超级管理员）" in matrix[0] and "common" not in matrix[0] and "普通角色" not in matrix[0], "权限矩阵未生成仅含 admin/业务角色的待办表头，或仍残留普通角色")
     c.require("待团队" in text(work / "doc/system-design/README.md") and "demo-ticket" in text(work / "doc/system-design/README.md"), "系统设计说明未标明待办状态与参考目录")
     c.require("待办骨架" in text(work / "doc/system-design/02-page-design.md") and "待办骨架" in text(work / "doc/system-design/03-business-flow.md"), "页面或流程设计未生成待办骨架")
     for name in ("01-data-dictionary.csv", "02-page-design.md", "03-business-flow.md", "04-permission-matrix.csv"):

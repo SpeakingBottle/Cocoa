@@ -542,7 +542,7 @@ class DemoTicketServiceImplTest
     @Test
     void listRejectsReversedDateRangeAndUnknownRoleGetsEmptyScope()
     {
-        loginAs(50L, "common", false, "common");
+        loginAs(50L, "legacy_role", false, "legacy_role");
         DemoTicketQuery reversed = new DemoTicketQuery();
         reversed.setBeginDate(LocalDate.of(2026, 2, 1));
         reversed.setEndDate(LocalDate.of(2026, 1, 31));

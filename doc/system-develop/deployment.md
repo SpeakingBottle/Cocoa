@@ -61,6 +61,6 @@ curl -i http://localhost:${HTTP_PORT:-8088}/prod-api/captchaImage   # 经 Nginx 
 
 ## 5. 安全边界
 
-- `.env`、带真实口令的环境文件、备份、日志、上传内容不入库；`deploy/.env.example` 只保留空值或 `__REPLACE__` 占位。不要将示例默认管理员 `admin` 公开暴露而不改密。
+- `.env`、带真实口令的环境文件、备份、日志、上传内容不入库；`deploy/.env.example` 只保留空值或 `__REPLACE__` 占位。不要将内置管理员 `B0001` 或示例人员 `B0002`–`B0004` 的公开初始口令原样暴露到公网，部署前必须改密或替换散列。
 - 后端以非 root 运行；Dockerfile 使用固定基础镜像版本，依赖锁定 `npm ci`；Nginx 添加基础安全头与只读头像限制。上线公网需额外 TLS、WAF/限流、主机防火墙与密钥轮换策略。
 - 仓库和 CI 不执行真实部署、不连接任何服务器；`doc/system-develop/go-live-checklist.md` 为维护者人工上线检查表。

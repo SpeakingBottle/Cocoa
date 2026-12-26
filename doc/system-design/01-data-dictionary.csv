@@ -48,6 +48,9 @@ demo_ticket_action,reject,驳回,dict_value,varchar(100),是,无,dict_sort=3；�
 demo_ticket_action,complete,完成,dict_value,varchar(100),是,无,dict_sort=4；前态 processing；目标状态 completed；仅受理人本人可执行；写入 demo_ticket_log
 demo_ticket_action,cancel,取消,dict_value,varchar(100),是,无,dict_sort=5；前态 pending；目标状态 cancelled；仅申请人本人可执行；写入 demo_ticket_log
 sys_user,user_id,用户ID,bigint,20；主键自增,是,自增,系统内部数字主键；外键关联依据；不是工号
-sys_user,employee_id,工号,varchar,30；非空；登录唯一标识,是,无,字符串登录凭据；模板内置管理员为 admin；接口属性 employeeId；引用型展示与昵称拼接
+sys_user,employee_id,工号,varchar,30；非空；唯一索引 uk_employee_id；登录唯一标识,是,未指定时服务端生成 B0001 起顺序号,字符串登录凭据；内置管理员 B0001、示例人员 B0002–B0004；新增留空自动分配；逻辑删除后不复用；接口属性 employeeId；引用型展示与昵称拼接
 sys_user,nick_name,昵称,varchar,30；非空,是,无,展示优先项；与 employee_id 直接拼接为昵称+工号
 sys_logininfor,employee_id,登录工号,varchar,50；默认空字符串,是,'',登录成功或失败时记录的工号；接口属性 employeeId；展示时关联昵称
+sys_employee_sequence,seq_name,序列名称,varchar,64；主键,是,固定 employee_id,工号分配序列的唯一名称；内部表不参与业务外键
+sys_employee_sequence,next_value,下一个默认工号序号,bigint,20；非空且为正整数,是,基线 2；示例增量初始化后 5,新用户新增事务内 FOR UPDATE 行锁读取并加一；显式 Bnnnn 工号推进到其后；不回退已分配序号
+sys_employee_sequence,update_time,最后分配时间,datetime,可为空,否,NULL,序列分配或显式推进时更新为服务器当前时间

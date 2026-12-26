@@ -6,10 +6,10 @@
 
 | 层级 | 前置 | 入口 | 运行时机 | 负责的风险 |
 |---|---|---|---|---|
-| 后端单元测试 | JDK 17+、Maven | `cd backend && mvn -B -ntp -pl ruoyi-common,ruoyi-demo -am test`（全量 `mvn -B -ntp test`） | 改后端即跑；CI 全量 | 排序白名单/方向/拼音 collation、人员展示回退、策略归属、状态机分支、Service 校验/异常/事务边界、CAS mock 路径、编号重试 |
+| 后端单元测试 | JDK 17+、Maven | `cd backend && mvn -B -ntp -pl ruoyi-common,ruoyi-demo -am test`（全量 `mvn -B -ntp test`） | 改后端即跑；CI 全量 | 排序白名单/方向/拼音 collation、人员展示回退、默认 B 系列工号格式/解析、策略归属、状态机分支、Service 校验/异常/事务边界、CAS mock 路径、编号重试 |
 | 前端静态门禁 | Node 22、`npm ci` | `cd frontend && npm run lint && npm run typecheck` | 改前端即跑；CI | ESLint 告警棘轮、vue-tsc 错误棘轮、新增/重写文件零错误 |
 | Vue SFC 结构点检 | 前端依赖已安装 | `node e2e/vue_sfc_check.cjs [file...]` | 改 `.vue` 后；CI `static` | 缺结束标签、裸 `<template>`、HTML 注释提前闭合等构建期/渲染期错误 |
-| 仓库静态契约 | Python 3、Node 仅 SFC 需要 | `python e2e/run.py static` | 提交前自检；CI `repo-gate` | 版本四源、模板状态、SQL 幂等/数据边界/内置 admin 种子、Controller/SQL/矩阵/前端权限对账、皮肤与挂载点、全站时间/人员列排序接入与白名单、工号口径 |
+| 仓库静态契约 | Python 3、Node 仅 SFC 需要 | `python e2e/run.py static` | 提交前自检；CI `repo-gate` | 版本四源、模板状态、SQL 幂等/数据边界/内置 B0001 与 B0002–B0004 人员种子/序列推进、Controller/SQL/矩阵/前端权限对账、皮肤与挂载点、全站时间/人员列排序接入与白名单、工号口径 |
 | 真实 HTTP 本地 E2E | 专用测试库 + Redis + 已启动后端 + 测试工号 + 临时关闭验证码 | `python e2e/run.py local --only demo_ticket_lifecycle -v` | 版本冻结、涉及权限/状态机/SQL 改动的验收；人工触发 | 真实 Mapper SQL 范围、CAS 影响行数、时间线事务、字符串 ID、并发败者行为、HTTP 业务码 |
 | 数据库初始化实跑 | MySQL 8 客户端、专用空库 | 顺序执行三份 SQL，增量再执行一次并查询行数 | 改 SQL/基线后、冻结验收 | 基线可导入、增量首次/重跑幂等、字典/角色/授权数量无重复、无示例工号 |
 | Compose 配置 | Docker CLI/Compose 插件 | `docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet` | 改部署即跑；CI | 插值、服务依赖、卷、网络、挂载路径有效 |
@@ -20,7 +20,7 @@
 
 ## 2. 后端单测口径
 
-- `backend/ruoyi-common/src/test/java/com/ruoyi/common/utils`：`MousseSortUtilsTest`（3）覆盖时间/人员白名单升降序、默认方向、拼音 collation 与恶意列/方向被拒；`PersonNameUtilsTest`（3）覆盖昵称+工号直接拼接、trim、缺项回退、相同去重与空值。
+- `backend/ruoyi-common/src/test/java/com/ruoyi/common/utils`：`EmployeeIdUtilsTest`（3）覆盖 `B0001`/`B0002`/`B0005`、四位补零与超过 9999 扩展、仅解析规范 `Bnnnn` 推进行与非法序号；`MousseSortUtilsTest`（3）覆盖时间/人员白名单升降序、默认方向、拼音 collation 与恶意列/方向被拒；`PersonNameUtilsTest`（3）覆盖昵称+工号直接拼接、trim、缺项回退、相同去重与空值。`ruoyi-common` 共 9 项，加 `ruoyi-demo` 25 项，全模块 34 项。
 - 位置 `backend/ruoyi-demo/src/test/java/com/ruoyi/demo`：`DemoTicketPolicyTest`（5）覆盖范围优先级、查看、编辑、取消、完成与终态；`DemoTicketServiceImplTest`（20）覆盖提交编号/重试/TTL、字典、归属、状态冲突无日志、受理写受理人、完成权限、管理员代办、详情正文/时间线、列表归一化与空范围。
 - Mockito mock mapper、字典、Redis；`mockStatic(SecurityUtils.class)` 注入登录身份。断言业务异常 `code` 与消息，不只断言抛异常；验证冲突时 `update` 不执行或影响 0 行时不 insert 日志。
 - 纯规则留 Policy；Controller 薄、Service 事务边界清晰。新写 SQL 分支（数据范围、CAS、筛选）若不能由单测真实覆盖，必须在测试报告列“待真库验证”并配 E2E/人工证据，不宣称 mock 已证明 SQL 正确。

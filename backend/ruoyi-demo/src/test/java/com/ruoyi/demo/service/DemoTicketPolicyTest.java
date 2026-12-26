@@ -33,7 +33,7 @@ class DemoTicketPolicyTest
                 Arrays.asList("demo_requester", "demo_handler"), false));
         assertEquals(DemoTicketScope.REQUESTER, DemoTicketPolicy.resolveScope(
                 Arrays.asList("demo_requester"), false));
-        assertEquals(DemoTicketScope.NONE, DemoTicketPolicy.resolveScope(Arrays.asList("common"), false));
+        assertEquals(DemoTicketScope.NONE, DemoTicketPolicy.resolveScope(Arrays.asList("legacy_role"), false));
         assertEquals(DemoTicketScope.NONE, DemoTicketPolicy.resolveScope(Collections.emptyList(), false));
         assertEquals(DemoTicketScope.NONE, DemoTicketPolicy.resolveScope(null, false));
     }

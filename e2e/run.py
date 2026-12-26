@@ -23,9 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STATIC_SUITE = [
     ("version_contract.py", [], "版本四源一致与中文 CHANGELOG 口径"),
-    ("sql_contract.py", [], "示例增量 SQL 幂等、禁止写账号弱口令、菜单与字典集合"),
+    ("sql_contract.py", [], "SQL 基线唯一约束与工号序列、示例增量幂等、B0001–B0004 内置人员与角色绑定、菜单与字典集合"),
     ("permission_contract.py", [], "Controller @PreAuthorize、SQL 权限、权限矩阵、前端引用四方对账"),
-    ("frontend_contract.py", [], "五皮肤/令牌/加载/品牌资产、用户说明挂载点与登录页安全配置"),
+    ("frontend_contract.py", [], "五皮肤/令牌/加载/品牌资产、用户说明、排序与工号口径、自动工号分配与人员展示接入"),
     ("vue_sfc_check.cjs", [], "用前端本地 Vue 编译器点检 .vue 模板结构与注释配对"),
 ]
 LOCAL_SUITE = [

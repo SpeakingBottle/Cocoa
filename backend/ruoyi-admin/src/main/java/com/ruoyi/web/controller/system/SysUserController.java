@@ -131,7 +131,9 @@ public class SysUserController extends BaseController
     {
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
-        if (!userService.checkUserNameUnique(user))
+        String providedEmployeeId = StringUtils.trim(user.getEmployeeId());
+        user.setEmployeeId(providedEmployeeId);
+        if (StringUtils.isNotEmpty(providedEmployeeId) && !userService.checkUserNameUnique(user))
         {
             return error("新增用户'" + user.getEmployeeId() + "'失败，工号已存在");
         }
@@ -160,6 +162,11 @@ public class SysUserController extends BaseController
         userService.checkUserDataScope(user.getUserId());
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
+        user.setEmployeeId(StringUtils.trim(user.getEmployeeId()));
+        if (StringUtils.isEmpty(user.getEmployeeId()))
+        {
+            return error("修改用户失败，工号不能为空");
+        }
         if (!userService.checkUserNameUnique(user))
         {
             return error("修改用户'" + user.getEmployeeId() + "'失败，工号已存在");

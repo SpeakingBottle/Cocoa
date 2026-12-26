@@ -129,7 +129,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item v-if="form.userId == undefined" label="工号" prop="employeeId">
-              <el-input v-model="form.employeeId" placeholder="请输入工号" maxlength="30" />
+              <el-input v-model="form.employeeId" placeholder="留空自动生成（B0001 起顺序递增）" maxlength="30" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -242,7 +242,7 @@ const data = reactive({
     deptId: undefined
   } as UserQueryParams,
   rules: {
-    employeeId: [{ required: true, message: "工号不能为空", trigger: "blur" }, { min: 2, max: 20, message: "工号长度必须介于 2 和 20 之间", trigger: "blur" }],
+    employeeId: [{ max: 30, message: "工号长度不能超过 30 个字符", trigger: "blur" }],
     nickName: [{ required: true, message: "昵称不能为空", trigger: "blur" }],
     email: [{ type: "email", message: "请输入正确的邮箱地址", trigger: ["blur", "change"] }],
     phonenumber: [{ pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: "请输入正确的手机号码", trigger: "blur" }]
