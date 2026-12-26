@@ -14,7 +14,7 @@ description: "Use when creating a new project from the Mousse admin template —
 
 ## 边界
 
-- **做**：访谈项目身份与保留范围；替换默认品牌和用户可见文案；生成 README/AGENTS/CONTRIBUTING/用户更新说明/Issue 与 PR 模板/实现与测试骨架；归档示例设计、建立正式设计待办；验证并清理模板入口。
+- **做**：访谈项目身份与保留范围；替换默认品牌和用户可见文案；生成 README/AGENTS/用户更新说明/Issue 与 PR 模板/实现与测试骨架；归档示例设计、建立正式设计待办；验证并清理模板入口。
 - **不做**：改技术栈、生成真实业务需求与数据字典内容、重写业务模块、修改若依原生包名或模板自身；不伪造原创品牌美术。示例模块固定清理，不提供保留选项。
 - **不替用户决定**：新项目名称、定位、版权人；不编造需求、测试结果或用户确认。
 
@@ -58,7 +58,7 @@ description: "Use when creating a new project from the Mousse admin template —
 | 品牌文件/路径 | 同上 | 含 `Mousse*` 组件目录、`mousseLoading.ts`、`login-mousse.svg`、`mousse_v0.1.0.sql` 及全部引用 |
 | `CHANGELOG.md` | 同上重置，收尾时追加 | 新项目 `[未发布]` 初始条目，保留“基于慕斯模板初始化”的溯源；不继承慕斯自身版本日志 |
 | `.template-version`、`.template-manifest.json` | `init_project.py --apply` 移除，`.init-state.json` 供收尾 | 状态只含项目身份与模板版本，随 `project-init` 目录在收尾时删除 |
-| `README.md`、`AGENTS.md`、`CONTRIBUTING.md` | `finalize_project.py` 生成项目专属初稿 | 填入定位、技术栈、启动命令、治理与人工复核；不是只改品牌名 |
+| `README.md`、`AGENTS.md` | `finalize_project.py` 生成项目专属初稿 | 填入定位、技术栈、启动命令、治理与人工复核；不是只改品牌名 |
 | 首页与 `package.json` description | `finalize_project.py` 复核并改写 | 首页保留：欢迎块标题随品牌名替换、快捷入口默认项按当前账号真实可见菜单过滤；`package.json` description 使用访谈定位 |
 | `frontend/src/config/releaseNotes.ts` | `finalize_project.py` 生成初稿 | 只描述初始化阶段已具备的能力，不声称已有原创品牌或正式业务 |
 | `.github/PULL_REQUEST_TEMPLATE.md`、Issue 表单、`config.yml` | 前两者生成项目版，`config.yml` 模板外链删除 | 不再指向模板作者或模板仓库 |
@@ -118,7 +118,7 @@ git diff --check
 ```
 
 - [ ] 收尾预检与 `--apply` 均成功；`.template-version`、模板清单、`project-init`、`check_template.py`、模板 Issue 配置与 `.init-state.json` 已移除；CI 四项主体任务仍在且不再引用模板入口。
-- [ ] `LICENSE`、页脚、README、AGENTS ①、CONTRIBUTING、releaseNotes 与 package 描述符合新项目定位与版权；用户文案只描述真实已具备能力。
+- [ ] `LICENSE`、页脚、README、AGENTS ①、releaseNotes 与 package 描述符合新项目定位与版权；用户文案只描述真实已具备能力。
 - [ ] `doc/system-design/` 为待团队填写的骨架，`doc/examples/demo-ticket/` 明确为已移除示例工单的历史参考；实现指南/测试报告明确“待实测/待用户确认”，没有把自动生成写成验收通过。
 - [ ] README「初始化待办」列明原创品牌资产仍为占位及责任人安排；品牌美术替换前不宣称完成视觉设计。
 - [ ] 后端单测与打包、前端 lint/typecheck/build、`e2e/run.py static` 5 项、Python 静态契约与文档钩子通过；真库/浏览器/容器按回归清单实测后写入报告。示例模块与操作指南已清理、首页保留并在新品牌下可渲染。

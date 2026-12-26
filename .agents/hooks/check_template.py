@@ -6,7 +6,7 @@
 1. 校验模板源状态：版本一致、初始化技能/收尾器/模板资产/钩子齐全、默认品牌仍属于慕斯；
 2. 把仓库复制到临时目录，运行 project-init 的品牌初始化器，模拟新项目「杏子 / Apricot」，
    断言品牌与路径改名、CHANGELOG 重置、旧品牌不残留、钩子检查通过；
-3. 再运行初始化收尾器：先断言预检不写入，再断言生成项目专属 README/AGENTS/CONTRIBUTING/
+3. 再运行初始化收尾器：先断言预检不写入，再断言生成项目专属 README/AGENTS/
    更新说明/Issue 与 PR 模板/实现指南与测试骨架、界面文案替换、示例设计归档、待办骨架、
    模板入口与 CI 任务清理、残留为零、钩子与静态契约通过、重复收尾被拒绝。
 已初始化项目（缺少 .template-version 且无模板清单）直接跳过。
@@ -25,14 +25,14 @@ from pathlib import Path
 
 IGNORE = shutil.ignore_patterns(".git", "node_modules", "target", "dist", "__pycache__", ".pytest_cache", ".playwright-mcp")
 ASSETS = [
-    "README.md.tmpl", "AGENTS.md.tmpl", "CONTRIBUTING.md.tmpl", "releaseNotes.ts.tmpl",
+    "README.md.tmpl", "AGENTS.md.tmpl", "releaseNotes.ts.tmpl",
     "PULL_REQUEST_TEMPLATE.md.tmpl", "bug_report.yml.tmpl", "feature_request.yml.tmpl",
     "e2e_README.md.tmpl", "implementation-guide.md.tmpl", "test-report.md.tmpl",
     "system-design_README.md.tmpl", "system-design_02-page-design.md.tmpl", "system-design_03-business-flow.md.tmpl",
     "examples_demo-ticket_README.md.tmpl",
 ]
 REQUIRED = [
-    ".template-version", ".template-manifest.json", "AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE", "CONTRIBUTING.md",
+    ".template-version", ".template-manifest.json", "AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE",
     ".agents/skills/project-init/SKILL.md", ".agents/skills/project-init/scripts/init_project.py",
     ".agents/skills/project-init/scripts/finalize_project.py",
     ".agents/skills/system-design/SKILL.md", ".agents/skills/local-dev-runbook/SKILL.md", ".agents/skills/leader-code-review/SKILL.md",
@@ -158,7 +158,7 @@ def scan_final_residue(root: Path) -> list[str]:
             if token in content:
                 hits.append(f"{rel}: 收尾后仍含模板品牌 {token!r}")
                 break
-        governance = rel in {"README.md", "AGENTS.md", "CONTRIBUTING.md"} or rel.startswith((".agents/", ".github/", "doc/", "e2e/"))
+        governance = rel in {"README.md", "AGENTS.md"} or rel.startswith((".agents/", ".github/", "doc/", "e2e/"))
         if governance:
             for pattern in MECHANISM_PATTERNS:
                 if re.search(pattern, content):
@@ -237,11 +237,13 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     c.require("### 4. 人工复核（硬性门禁）" in agents and "用户人工复核已完成并获明确确认" in agents, "AGENTS.md 缺少人工复核门禁或 DoD")
     c.require("doc/examples/demo-ticket/" in agents and "doc/system-design/" in agents and "不是杏子的正式需求" in agents, "AGENTS.md 未区分正式设计与示例参考")
     c.require("project-init" not in agents and "模板自身" not in agents, "AGENTS.md 仍残留模板入口说明")
-    contributing = text(work / "CONTRIBUTING.md")
-    c.require("杏子（Apricot）是面向社区运营团队的活动筹备与协作后台" in contributing and "人工复核" in contributing and "检查模板源" not in contributing and "模板" not in contributing, "CONTRIBUTING.md 未改写为项目贡献指南")
+    c.require(not (work / "CONTRIBUTING.md").exists(), "收尾后不应再生成 CONTRIBUTING.md")
     notes = text(work / "frontend/src/config/releaseNotes.ts")
     c.require("version: '0.1.0'" in notes and "date: '2030-01-02'" in notes, "releaseNotes 版本或发布日期不正确")
     c.require("杏子初始化版本：面向社区运营团队的活动筹备与协作后台" in notes and "原创" not in notes.split("export const releaseNotes", 1)[-1], "releaseNotes 未使用项目定位或仍冒称原创品牌")
+    notes_body = notes.split("export const releaseNotes", 1)[-1]
+    c.require(notes_body.count("version: '") == 1, "系统更新日志未清理为仅保留新项目初始化条目")
+    c.require(all(token not in notes_body for token in ("慕斯", "Mousse", "mousse", "香草奶油", "抹茶", "莓果", "海盐", "原味", "Task2")), "系统更新日志仍残留模板品牌、历史或旧皮肤名称")
     pkg = json.loads(text(work / "frontend/package.json"))
     c.require(pkg.get("description") == "杏子 · 面向社区运营团队的活动筹备与协作后台", "package.json description 未按定位更新")
     for rel, marker in ((".github/PULL_REQUEST_TEMPLATE.md", "杏子（Apricot）"), (".github/ISSUE_TEMPLATE/bug_report.yml", "杏子可复现的问题"), (".github/ISSUE_TEMPLATE/feature_request.yml", "为杏子提交")):

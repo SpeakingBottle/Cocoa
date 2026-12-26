@@ -43,7 +43,7 @@ jobs:
       - name: Check required governance assets
         run: |
           set -e
-          for f in AGENTS.md README.md CHANGELOG.md LICENSE CONTRIBUTING.md .editorconfig .gitignore .agents/hooks/README.md .agents/skills/system-design/SKILL.md .agents/skills/local-dev-runbook/SKILL.md .agents/skills/leader-code-review/SKILL.md; do test -f "$f"; done
+          for f in AGENTS.md README.md CHANGELOG.md LICENSE .editorconfig .gitignore .agents/hooks/README.md .agents/skills/system-design/SKILL.md .agents/skills/local-dev-runbook/SKILL.md .agents/skills/leader-code-review/SKILL.md; do test -f "$f"; done
           test -d doc/history-version/implementation-guide
           test -d doc/history-version/test-report
           for f in project-development testing-strategy tech-debt regression-checklist local-rebuild deployment go-live-checklist; do test -f "doc/system-develop/$f.md"; done

@@ -5,7 +5,7 @@
 在 init_project.py --apply 之后运行，把“换过名字的模板”收尾为可独立演进的真实项目：
 
 1. 读取 project-init/.init-state.json 中的项目身份，校验产品元数据一致；
-2. 生成项目专属的 README、AGENTS、CONTRIBUTING、用户更新说明、Issue/PR 模板、
+2. 生成项目专属的 README、AGENTS、用户更新说明、Issue/PR 模板、
    初始化阶段的实现指南与测试报告，以及 doc/system-design 待办骨架；
 3. 将示例工单的原始设计移到 doc/examples/demo-ticket/ 作为参考，而不是冒充正式设计；
 4. 保留品牌阶段替换后的首页（欢迎块与快捷入口）并复核挂载点，按新项目身份改写 package description；
@@ -52,7 +52,6 @@ ISSUE_DIR = ".github/ISSUE_TEMPLATE"
 GENERATED_ASSETS = {
     "README.md": "README.md.tmpl",
     "AGENTS.md": "AGENTS.md.tmpl",
-    "CONTRIBUTING.md": "CONTRIBUTING.md.tmpl",
     "frontend/src/config/releaseNotes.ts": "releaseNotes.ts.tmpl",
     ".github/PULL_REQUEST_TEMPLATE.md": "PULL_REQUEST_TEMPLATE.md.tmpl",
     f"{ISSUE_DIR}/bug_report.yml": "bug_report.yml.tmpl",
@@ -391,7 +390,7 @@ def tx_project_development(text: str, ctx: dict[str, str], rel: str) -> str:
 | `doc/system-design/*` | 本项目系统设计真源；初始化阶段为待办骨架，参考示例见 `doc/examples/demo-ticket/` |
 | `doc/system-develop/*` | 本指南、测试策略、回归清单、技术债、本地重建、部署、上线检查 |
 | `doc/history-version/*` | 已归档版本的指南与报告；进行中版本放 `doc/` 根 |
-| `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` | 项目说明、中文工程日志、团队贡献约定 |
+| `README.md` / `CHANGELOG.md` | 项目说明、中文工程日志 |
 
 重复出现的人为疏漏优先升级为静态契约或钩子；技术债台账记录存量类型/lint 债、真库自动化与容器/浏览器验收边界，门禁基线只许收紧。"""
     return replace_pattern(text, r"\n## 五、工程治理资产地图\n.*\Z", "\n" + section_five + "\n", rel, re.S)
@@ -436,7 +435,7 @@ def tx_regression_checklist(text: str, ctx: dict[str, str], rel: str) -> str:
     text = replace_once(text, "- [ ] 系统管理 / 系统监控页统一显示页面报头、右侧操作区、筛选带与卡片式表格；顶栏右侧不再出现「系统工具」菜单，参数设置只列 7 项生效参数。\n", "", rel)
     section_eight = """## 八、初始化基线与项目待办
 
-- [ ] 仓库资产与当前项目身份一致：README、AGENTS.md、CONTRIBUTING.md、releaseNotes、版权与部署名均已定制；CHANGELOG 保留初始化来源说明。
+- [ ] 仓库资产与当前项目身份一致：README、AGENTS.md、releaseNotes、版权与部署名均已定制；CHANGELOG 保留初始化来源说明。
 - [ ] `doc/system-design/` 已由团队按真实需求重写；`doc/examples/demo-ticket/` 仅作为已移除示例工单的历史参考，未被误称为正式业务设计。
 - [ ] 示例模块与操作指南已清理，首页保留为项目品牌下的精简欢迎块与可配置快捷入口；README「初始化待办」中的事项已分派：原创品牌资产替换、真实需求设计、首页文案与业务页面调整、更新说明随业务迭代。
 - [ ] 初始质量门禁通过：`python e2e/run.py static` 5 项、文档钩子、前端 lint/typecheck/build、后端单测与打包；真库/浏览器/容器证据另按本清单补验。
@@ -560,6 +559,7 @@ def build_plan(root: Path, ctx: dict[str, str]) -> Plan:
             raise FinalizeError(f"示例参考目录已存在，拒绝覆盖：{dst}")
         plan.moves.append((src, dst))
     plan.deletes.append(".agents/hooks/check_template.py")
+    plan.deletes.append("CONTRIBUTING.md")
     plan.deletes.append(f"{ISSUE_DIR}/config.yml")
     plan.deletes.append(STATE_REL)
     plan.delete_dirs.append(".agents/skills/project-init")
@@ -596,7 +596,7 @@ def scan_final_state(root: Path, plan: Plan) -> list[str]:
                 hits.append(f"{final_rel}: 仍含模板品牌 {token!r}")
                 break
         # 机制引用只检查治理文档、脚本与模板产出，避免把业务源码里“模板”一词的正常用法误报。
-        governance = final_rel in {"README.md", "AGENTS.md", "CONTRIBUTING.md"} or final_rel.startswith((".agents/", ".github/", "doc/", "e2e/"))
+        governance = final_rel in {"README.md", "AGENTS.md"} or final_rel.startswith((".agents/", ".github/", "doc/", "e2e/"))
         if not governance:
             return
         for label, pattern in patterns:

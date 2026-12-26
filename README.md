@@ -42,7 +42,7 @@
      --summary "面向某类团队的核心业务后台" --tagline "一句面向用户的品牌语" --release-date 2026-12-25 --apply
    ```
 
-   收尾器在写入前完成全部锚点校验与残留预检，然后一次性：生成项目专属 `README.md`、`AGENTS.md`、`CONTRIBUTING.md`、`releaseNotes.ts`、Issue/PR 模板、进行中的实现指南与测试报告骨架；把 `package.json` 描述改成项目初稿；**保留首页**（精简欢迎块与可配置快捷入口，标题随新品牌替换）；**清理示例模块**（`ruoyi-demo` 前后端、父 POM 登记、示例增量 SQL、`e2e/demo_ticket_lifecycle.py` 与 `run.py` 场景登记、类型出口、镜像与 Compose 引用）和**操作指南**（独立页面、顶栏入口与 `/guide` 路由）；把示例原始设计移到 `doc/examples/demo-ticket/` 并在 `doc/system-design/` 建立空表头与待办提纲；改写 `doc/system-develop/` 中的模板条件说明；移除一次性初始化技能、`check_template.py`、CI 模板任务与 Issue 外链配置。默认不传 `--release-date` 时取当天日期。
+   收尾器在写入前完成全部锚点校验与残留预检，然后一次性：生成项目专属 `README.md`、`AGENTS.md`、`releaseNotes.ts`、Issue/PR 模板、进行中的实现指南与测试报告骨架；把 `package.json` 描述改成项目初稿；**保留首页**（精简欢迎块与可配置快捷入口，标题随新品牌替换）；**清理示例模块**（`ruoyi-demo` 前后端、父 POM 登记、示例增量 SQL、`e2e/demo_ticket_lifecycle.py` 与 `run.py` 场景登记、类型出口、镜像与 Compose 引用）和**操作指南**（独立页面、顶栏入口与 `/guide` 路由）；把示例原始设计移到 `doc/examples/demo-ticket/` 并在 `doc/system-design/` 建立空表头与待办提纲；改写 `doc/system-develop/` 中的模板条件说明；移除一次性初始化技能、`check_template.py`、CI 模板任务与 Issue 外链配置。默认不传 `--release-date` 时取当天日期。
 5. 审阅生成的文档与界面文案，按 README「初始化待办」安排原创 Logo/背景/加载与空态资产（需项目提供或后续设计，机械改名不等于品牌换新）、真实需求设计、首页与帮助页面按需调整、部署验收；检查通过后提交 `初始化：<项目名> 项目骨架`。
 
 模板初始化自测由 `python .agents/hooks/check_template.py .` 实际把仓库复制到临时目录完成两阶段模拟：先初始化为“杏子 / Apricot”，再生成“面向社区运营团队的活动筹备与协作后台”的项目文档并收尾；断言预检不写入、身份/文案/骨架正确、模板入口与 CI 任务清零、旧品牌与模板机制残留为零、钩子与静态契约仍通过、重复初始化/收尾被拒绝。
@@ -104,7 +104,7 @@
 │   └── hooks/                       # 版本标注、CSV、模板两阶段自测与钩子自测
 ├── .template-version                # 模板源状态（新项目初始化后移除）
 ├── .template-manifest.json          # 默认可替换品牌值、初始化器与收尾器入口
-├── AGENTS.md / CONTRIBUTING.md
+├── AGENTS.md
 ├── CHANGELOG.md                     # 中文工程变更日志
 └── .github/workflows/ci.yml         # 后端、前端、仓库门禁、模板自测、卫生扫描与发布一致性
 ```
@@ -256,6 +256,6 @@ cd deploy && docker compose --env-file .env.example config
 
 ## 贡献与许可
 
-- 开发约定、交互协议、DoD 与红线见 [AGENTS.md](AGENTS.md)；开发机制、技能/钩子/E2E/文档职责见[开发指引](doc/system-develop/project-development.md)；贡献与模板修改约束见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 开发约定、交互协议、DoD 与红线见 [AGENTS.md](AGENTS.md)；开发机制、技能/钩子/E2E/文档职责见[开发指引](doc/system-develop/project-development.md)；模板修改约束见 [AGENTS.md](AGENTS.md)。
 - 变更记录见中文 [CHANGELOG.md](CHANGELOG.md)；版本号在 `frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`、`frontend/package.json` 与 `backend/pom.xml` 保持一致，模板源 `.template-version` 同步。用户向更新说明由 `releaseNotes.ts` 提供。
 - 代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 SpeakingBottle。派生新项目由 `project-init` 两阶段替换版权人、默认品牌与模板说明，原创品牌美术仍需项目提供；上游若依 RuoYi / RuoYi-Vue 采用 MIT License，Element Plus、Vue、Vite 等依赖保留各自许可与版权归属。
