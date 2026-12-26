@@ -41,7 +41,7 @@ Cocoa 是面向 AI 协作开发的项目模板。它不绑定技术栈，也不�
 ├── assets/                    仓库图标（SVG / PNG）
 ├── doc/
 │   ├── system-design/         设计文档（需求与设计权威来源）
-│   ├── system-develop/        开发文档（机制、测试、回归、技术债）
+│   ├── system-develop/        开发文档（机制、测试、回归等）
 │   └── history-version/       历史版本归档
 ├── .editorconfig              编辑器统一配置
 ├── AGENTS.md                  智能体工作指引
@@ -54,7 +54,7 @@ Cocoa 是面向 AI 协作开发的项目模板。它不绑定技术栈，也不�
 | 文档 | 用途 |
 |---|---|
 | `doc/system-design/` | 设计文档：数据字典、页面/交互设计、业务流程/功能设计、权限矩阵/接口清单 |
-| `doc/system-develop/` | 开发文档：项目机制、测试策略、回归清单、技术债 |
+| `doc/system-develop/` | 开发文档：项目机制、测试策略、回归清单等 |
 | `doc/history-version/` | 历史版本归档：实现指南与测试报告 |
 | `AGENTS.md` | 智能体工作指引 |
 | `CHANGELOG.md` | 版本变更记录（模板自身的版本见 [Releases](https://github.com/SpeakingBottle/Cocoa/releases)） |

@@ -41,7 +41,7 @@ Suitable for any software project — web, API, CLI, desktop, data pipeline, gam
 ├── assets/                    Repository icon (SVG / PNG)
 ├── doc/
 │   ├── system-design/         Design documents (authoritative source)
-│   ├── system-develop/        Engineering docs (mechanisms, testing, regression, tech debt)
+│   ├── system-develop/        Engineering docs (mechanisms, testing, regression, etc.)
 │   └── history-version/       Archived version documents
 ├── .editorconfig              Shared editor settings
 ├── AGENTS.md                  Agent working guide
@@ -54,7 +54,7 @@ Suitable for any software project — web, API, CLI, desktop, data pipeline, gam
 | Document | Purpose |
 |---|---|
 | `doc/system-design/` | Design documents: data dictionary, page/interaction design, business flow/functional design, permission matrix/interface list |
-| `doc/system-develop/` | Engineering docs: project mechanisms, testing strategy, regression checklist, tech debt |
+| `doc/system-develop/` | Engineering docs: project mechanisms, testing strategy, regression checklist, and related guides |
 | `doc/history-version/` | Archived implementation guides and test reports |
 | `AGENTS.md` | Agent working guide |
 | `CHANGELOG.md` | Version history (the template's own versions are in [Releases](https://github.com/SpeakingBottle/Cocoa/releases)) |
