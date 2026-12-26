@@ -13,7 +13,7 @@
 
 ### 项目初始化：起始版本由用户确认
 
-- `init_project.py` 新增必填参数 `--version X.Y.Z`，只接受三段式数字版本并拒绝 `v` 前缀等非法输入；访谈阶段明确询问新项目从哪个版本号开始，不再静默沿用模板版本。
+- `init_project.py` 新增必填参数 `--version`；访谈阶段明确询问新项目从哪个版本号开始，不再静默沿用模板版本。输入采用宽容规范化：`1.0`、`1.0.0`、`v1.0.0`、`V1.0.0` 均可，自动去掉前导 `v/V`、将缺省的小版本/修订号补为 0、去掉数值段前导零；`v1.0-beta` 这样的写法规范化为 `1.0.0-beta`，预发布后缀保留。只有无法识别为版本的输入（如 `abc`、`1.0.0.0`）才提示重新输入；缺少 `--version` 时由参数解析拒绝且不写入任何文件。
 - 起始版本同步写入 Maven 父工程与全部子模块父版本、`ruoyi.version`、`frontend/package.json` 与 `package-lock.json` 根版本、`frontend/src/settings.ts`、当前 `releaseNotes.ts` 条目、后端与部署 `application.yml`、Compose 头部版本与前后端镜像标签；示例增量 SQL、用户更新说明、实现指南与测试报告文件名均按项目起始版本生成，第三方依赖版本保持不变。
 - 初始化状态升级为 schema 2，分别记录模板真实版本与项目起始版本；`finalize_project.py` 校验产品元数据与项目起始版本一致后继续，CHANGELOG 同时保留模板溯源与项目起点。`project-init/SKILL.md`、README 与模板自测同步更新。
 
@@ -30,7 +30,7 @@
 
 ### 自测与验证
 
-- 模板自测：`python -B .agents/hooks/check_template.py .` **通过 223 项检查**；`python -B .agents/hooks/check_template.py . --with-build` **通过 230 项检查**。测试以访谈起始版本 `1.4.0`（刻意不同于模板 `0.2.1`）在临时副本完成两阶段初始化与收尾，并验证缺少/非法 `--version` 不写入、项目元数据显示 1.4.0、指南保留且示例章节移除；随后在收尾后的临时项目上真实执行 `mvn -B -ntp package`、`npm ci`、`npm run lint`、`npm run typecheck`、`npm run build:prod` 全部成功并产出可运行 jar 与 `dist/index.html`。
+- 模板自测：输入规范化修改后按受影响范围复跑 `python -B .agents/hooks/check_template.py .`，**通过 237 项检查**。测试以访谈输入 `--version v1.4` 规范化为 `1.4.0`（刻意不同于模板 `0.2.1`）在临时副本完成两阶段初始化与收尾，并验证 `1.0`、`v1.0.0` 等常见写法正确规范化、缺少或无法识别的 `--version` 不写入、项目元数据显示 1.4.0、指南保留且示例章节移除。带 `--with-build` 的生成物完整构建（Maven 打包与 `npm ci`/lint/typecheck/build）已在本次输入规范化调整之前通过，调整后未重复运行该耗时构建；后端、前端与静态契约的全量结果同样来自规范化之前的本轮修复验证，此后只改版本输入解析与相关文档。
 - 模板源后端：`mvn -B -ntp test` **BUILD SUCCESS**，common 9 + system 6 + demo 25 = **40 个测试**通过，0 失败/错误/跳过；`mvn -B -ntp -DskipTests package` 成功，`ruoyi-admin.jar` 87,802,200 字节。
 - 模板源前端：`npm run lint` 退出码 0，**0 error / 247 warning**（模板棘轮上限 252，未新增）；`npx vue-tsc --noEmit` 为既有 **169** 条基线，本次改动的指南文件无新增诊断；`npm run build:prod` 成功，`dist` 约 6.0 MB。
 - 静态门禁：`python e2e/run.py static -v` **5/5 通过**（版本四处一致 0.2.1、SQL 默认不改密提醒与幂等、权限对账、前端指南/皮肤/排序契约、Vue SFC 87 个文件）；版本标注钩子、CSV 列一致性检查与文档钩子自测（18 项）通过；`git diff --check` 通过。

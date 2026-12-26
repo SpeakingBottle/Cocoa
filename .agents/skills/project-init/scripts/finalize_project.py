@@ -153,7 +153,7 @@ def load_identity(root: Path, summary: str, tagline: str, release_date: str) -> 
         raise FinalizeError("初始化状态中的模板身份无效。")
     template_version = str(template["version"])
     version = str(project.get("version", ""))
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+    if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?", version):
         raise FinalizeError("初始化状态缺少有效的项目起始版本；请重新运行新版 init_project.py --version X.Y.Z 初始化。")
     zh = str(project.get("zhName", "")).strip()
     en = str(project.get("enName", ""))

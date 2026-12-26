@@ -4,9 +4,10 @@
 
 未初始化（`.template-version` 存在）时：
 1. 校验模板源状态：版本一致、初始化技能/收尾器/模板资产/钩子齐全、默认品牌仍属于慕斯；
-2. 把仓库复制到临时目录，校验缺少/非法起始版本会被拒绝且不写入，再带用户确认的起始版本
-   运行 project-init 的品牌初始化器，模拟新项目「杏子 / Apricot」，断言品牌与路径改名、
-   项目起始版本写入产品元数据但不改动模板版本、CHANGELOG 重置、旧品牌不残留、钩子检查通过；
+2. 把仓库复制到临时目录，校验缺少起始版本或无法识别的输入会被拒绝且不写入；验证 1.0、
+   v1.0.0 等常见版本写法会被规范化，再以用户确认的起始版本运行 project-init 的品牌初始化器，
+   模拟新项目「杏子 / Apricot」，断言品牌与路径改名、项目起始版本写入产品元数据但不改动
+   模板版本、CHANGELOG 重置、旧品牌不残留、钩子检查通过；
 3. 再运行初始化收尾器：先断言预检不写入，再断言生成项目专属 README/AGENTS/
    更新说明/Issue 与 PR 模板/实现指南与测试骨架、界面文案替换、示例设计归档、待办骨架、
    模板入口与 CI 任务清理、操作指南功能保留且仅示例工单章节移除、模板自身历史归档不继承、
@@ -19,6 +20,7 @@
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -505,13 +507,26 @@ def simulate(root: Path, version: str, c: Checker, with_build: bool = False) -> 
         script = work / ".agents/skills/project-init/scripts/init_project.py"
         common = [sys.executable, "-B", str(script), "--root", str(work), "--zh-name", "杏子", "--en-name", "Apricot", "--slug", "apricot", "--author", "Example Maintainer", "--year", "2030"]
         before_init = text(work / "frontend/package.json")
+        spec = importlib.util.spec_from_file_location("apricot_init_project", script)
+        init_module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(init_module)
+        for raw, expected in (
+            ("1.0.0", "1.0.0"), ("v1.0.0", "1.0.0"), ("V1.0.0", "1.0.0"), ("1.0", "1.0.0"),
+            ("1", "1.0.0"), ("  v1.4  ", "1.4.0"), ("v0.1.0-beta.1", "0.1.0-beta.1"),
+            ("01.02.003", "1.2.3"), ("v1.0-beta", "1.0.0-beta"),
+        ):
+            c.require(init_module.normalize_project_version(raw) == expected, f"常见起始版本写法未被正确规范化：{raw!r} -> {init_module.normalize_project_version(raw)!r}，期望 {expected!r}")
+        for bad in ("", "abc", "1.0.0.0", "1.0.0-", "版本1", "1.0.0+"):
+            c.require(init_module.normalize_project_version(bad) is None, f"无法识别为版本号的输入不应被接受：{bad!r}")
         missing = subprocess.run(common + ["--apply"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         c.require(missing.returncode == 2 and "--version" in missing.stderr, "init_project.py 未要求显式传入 --version，可能静默沿用模板版本")
-        for bad in ("v1.0.0", "1.0", "1.0.0-beta", "abc"):
+        for bad in ("abc", "1.0.0.0", "版本1"):
             rejected = subprocess.run(common + ["--version", bad, "--apply"], capture_output=True, text=True, encoding="utf-8", errors="replace")
-            c.require(rejected.returncode == 1 and "起始版本号" in rejected.stderr, f"非法项目起始版本未被拒绝：{bad}")
-        c.require(text(work / "frontend/package.json") == before_init and (work / ".agents/skills/project-init/.init-state.json").exists() is False and (work / ".template-version").exists(), "缺少或非法 --version 时不应写入任何初始化改动")
-        cmd = common + ["--version", project_version, "--apply"]
+            c.require(rejected.returncode == 1 and "无法识别起始版本号" in rejected.stderr, f"无法识别的起始版本输入未被拒绝：{bad}")
+        c.require(text(work / "frontend/package.json") == before_init and (work / ".agents/skills/project-init/.init-state.json").exists() is False and (work / ".template-version").exists(), "缺少 --version 或输入无法识别时不应写入任何初始化改动")
+        # 故意用带 v 前缀且省略修订号的写法走完整流程，验证规范化后的版本贯穿所有产物。
+        cmd = common + ["--version", "v1.4", "--apply"]
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         c.require(proc.returncode == 0, f"参考初始化执行失败：{proc.stderr.strip() or proc.stdout.strip()}")
         if proc.returncode != 0:

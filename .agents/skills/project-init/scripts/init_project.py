@@ -4,6 +4,8 @@
 
 本脚本负责第一步：机械、可复核地替换品牌、版权、年份与路径，把产品版本号改为访谈确认的项目起始版本，
 重置 CHANGELOG，并写入一次性收尾状态。项目起始版本必须显式传入，不再沿用模板自身版本。
+起始版本接受常见写法：1.0、1.0.0、v1.0.0、V1.0.0（可带 -beta.1 形式的预发布后缀）；
+前导 v/V 与缺省的小版本/修订号会被规范化，最终统一保存为 1.0.0、1.0.0-beta.1 这样的三段式版本。
 访谈后的项目说明、界面文案、文档收尾与模板入口清理由同目录 finalize_project.py 完成。
 
 替换口径（文本文件）：
@@ -50,6 +52,27 @@ TEXT_NAMES = {"Dockerfile", "LICENSE", ".env.example", ".env.development", ".env
 def fail(message: str, code: int = 1) -> int:
     print(f"初始化失败：{message}", file=sys.stderr)
     return code
+
+
+PROJECT_VERSION_RE = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?")
+_VERSION_INPUT_RE = re.compile(r"(\d+)(?:\.(\d+))?(?:\.(\d+))?(-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?")
+
+
+def normalize_project_version(raw: str) -> str | None:
+    """把用户常见的版本写法规范为三段式；无法理解为版本号时返回 None。
+
+    接受可选的 v/V 前缀、省略修订号或小版本号的写法以及 -beta.1 形式的预发布后缀；
+    数值段去掉无意义的前导零。这里只做输入宽容化，不把 v1.0.0、1.0 等正常写法当成错误。
+    """
+    value = raw.strip() if isinstance(raw, str) else ""
+    if value[:1] in {"v", "V"}:
+        value = value[1:]
+    match = _VERSION_INPUT_RE.fullmatch(value)
+    if not match:
+        return None
+    major, minor, patch, suffix = match.groups()
+    normalized = f"{int(major)}.{int(minor or 0)}.{int(patch or 0)}{suffix or ''}"
+    return normalized if PROJECT_VERSION_RE.fullmatch(normalized) else None
 
 
 def build_replacements(zh: str, en: str, slug: str, author: str, year: int, project_version: str) -> list[tuple[str, str]]:
@@ -204,7 +227,7 @@ def reset_changelog(root: Path, template_version: str, project_version: str, app
         (root / "CHANGELOG.md").write_text(content, encoding="utf-8", newline="")
 
 
-def write_state(root: Path, template_version: str, args: argparse.Namespace) -> None:
+def write_state(root: Path, template_version: str, project_version: str, args: argparse.Namespace) -> None:
     """记录仅供 finalize_project.py 读取的最小身份信息；收尾时随技能目录删除。"""
     state = {
         "schema": 2,
@@ -215,7 +238,7 @@ def write_state(root: Path, template_version: str, args: argparse.Namespace) -> 
             "slug": args.slug,
             "author": args.author.strip(),
             "year": args.year,
-            "version": args.version,
+            "version": project_version,
         },
     }
     state_path = root / STATE_FILE
@@ -240,7 +263,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--slug", required=True)
     parser.add_argument("--author", required=True)
     parser.add_argument("--year", type=int, default=date.today().year)
-    parser.add_argument("--version", required=True, help="新项目的起始产品版本号（如 0.1.0）；由访谈确认，不沿用模板版本")
+    parser.add_argument("--version", required=True, help="新项目的起始产品版本号（如 1.0、1.0.0、v1.0.0）；由访谈确认，不沿用模板版本")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv[1:])
     root = Path(args.root).resolve()
@@ -256,9 +279,9 @@ def main(argv: list[str]) -> int:
         return fail("中文名、版权人不能为空，年份应为 2000–2100。")
     if args.en_name in {"Mousse", "Mocha"} and args.slug == "mousse":
         return fail("新项目仍使用模板默认名称，无需初始化。")
-    project_version = args.version.strip()
-    if not re.fullmatch(r"\d+\.\d+\.\d+", project_version):
-        return fail("--version 应为三段式起始版本号（如 0.1.0、1.0.0），不使用 v 前缀；不会沿用模板版本。")
+    project_version = normalize_project_version(args.version)
+    if project_version is None:
+        return fail(f"无法识别起始版本号 {args.version!r}：请输入数字版本，如 1.0、1.0.0 或 v1.0.0，可带 -beta.1 形式的预发布后缀。")
     template_version = version_file.read_text(encoding="utf-8").strip()
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     if manifest.get("template") != "Mousse":
@@ -288,7 +311,7 @@ def main(argv: list[str]) -> int:
     reset_changelog(root, template_version, project_version, apply=True)
     version_file.unlink()
     manifest_file.unlink()
-    write_state(root, template_version, args)
+    write_state(root, template_version, project_version, args)
     print("品牌初始化完成：品牌文案、路径与产品起始版本已替换，CHANGELOG 已重置，模板版本文件已移除。")
     print("下一步：补充项目定位后运行 finalize_project.py 完成文案、文档与模板入口的收尾。")
     return 0
