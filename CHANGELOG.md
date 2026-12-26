@@ -23,6 +23,6 @@
 
 ### 验证与已知边界
 
-- 最终实测：后端 40 单测与 `clean package` 通过；前端 lint 0 error / 247 warning（上限 252）、typecheck 169/169、生产构建 295 个产物；五项静态契约、文档钩子与钩子自测通过；模板自测 158 项（含生成物完整构建）通过；隔离 MySQL/Redis 上本地 E2E 2/2 场景、47 项断言通过；Compose 配置渲染通过。
+- 最终实测：后端 40 单测与 `clean package` 通过；前端 lint 0 error / 247 warning（上限 252）、typecheck 169/169、生产构建 295 个产物；五项静态契约、文档钩子与钩子自测通过；模板自测 158 项（含生成物完整构建）通过；隔离 MySQL/Redis 上本地 E2E 2/2 场景、47 项断言通过；Compose 配置渲染通过；修正工作流触发器后 GitHub Actions run `51912564219` 六个 job 全部通过（含模板生成物真实构建与真库 HTTP 回归）。
 - 人工复核：用户于 2026-12-26 完成并确认。未以自动化替代人工视觉、键盘或真实部署验收。
 - 保留边界：原生页面与组件的类型/告警存量债务继续按棘轮收敛；JUnit Testcontainers 形式的 Mapper 集成尚未引入，真库行为由 CI HTTP 场景覆盖；浏览器自动化与四容器实跑仍待补齐。详见 `doc/history-version/implementation-guide/v0.1.0-implementation-guide.md` 与 `doc/history-version/test-report/v0.1.0-test-report.md`。
