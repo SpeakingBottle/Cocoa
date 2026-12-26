@@ -4,8 +4,10 @@ name: CI
 # repo-gate（文档/钩子/静态契约）、backend（单测/打包/覆盖率汇总）、frontend（lint/typecheck/build/Compose 配置）、
 # hygiene（卫生扫描与版本一致）。template-selftest 只在模板源存在 .template-version 时实际校验，
 # 含收尾后生成物的 Maven/npm 构建冒烟；初始化后的新项目跳过。
-on: [push, pull_request]
-workflow_dispatch:
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
