@@ -21,7 +21,7 @@
 
 - **模板源状态**由 `.template-version`（`0.1.0`）、`.template-manifest.json`、README 的领域模板说明、`project-init` 技能和 `check_template.py` 共同标识。LICENSE 默认署名为模板作者 SpeakingBottle。
 - **新项目初始化（两阶段）**：复制或派生仓库后使用 `.agents/skills/project-init`。`init_project.py --apply` 机械替换品牌（中文名、英文帕斯卡名、大写常量、slug）、版权与年份，对含 `Mousse`/`mousse` 的组件目录、加载指令、登录背景、SQL 文件与文本引用同步改名（含保留的技能/钩子说明，工具自身与待删模板自测除外），重置 `CHANGELOG.md`，移除 `.template-version` 与模板清单，并写入一次性 `.init-state.json`。`finalize_project.py --summary --tagline --release-date --apply` 读取身份，先完整预检（不写入）再生成项目专属 README、AGENTS、releaseNotes、Issue/PR 模板、实现指南与测试报告骨架，改写登录/首页/package 文案，移示例原始设计到 `doc/examples/demo-ticket/` 并建立正式设计待办，清理 `project-init`、`check_template.py`、模板 Issue 外链配置与 CI 模板任务；写入前残留扫描不通过则不落盘。两阶段都拒绝覆盖已初始化/已收尾项目。
-- **自动化边界**：定位由访谈给出的 `--summary/--tagline` 驱动，生成的是诚实标注“初始化阶段/待实测/待确认”的项目初稿，不编造需求；原创 Logo/背景/加载与空态美术、真实设计四件套、示例工单去留与部署验收仍由团队负责并在 README「初始化待办」登记。机械改名与文档生成不等于原创品牌设计。
+- **自动化边界**：定位由访谈给出的 `--summary/--tagline` 驱动，生成的是诚实标注“初始化阶段/待实测/待确认”的项目初稿，不编造需求；原创 Logo/背景/加载与空态美术、真实设计四件套、示例工单去留与部署验收仍由团队负责并在 README「初始化待办」登记。机械改名与文档生成不等于原创品牌设计。收尾阶段 `sanitize_baseline_sql` 还会过滤生成的 `backend/sql/ry_20260417.sql`：仅保留超级管理员用户 `B0001`、`admin` 角色、根部门及管理员绑定，删除普通/示例角色、示例用户、额外部门与其授权，并将默认工号序列归位到 `B0002`；不连接已有数据库，已使用模板旧库需另行迁移。
 - **内部技术命名不随品牌强制改**：`--ms-` 令牌、`ms-` 类前缀、`com.ruoyi` 基础包、Maven 子模块名 `ruoyi-*` 是模板技术标识。新项目可沿用，不与默认文案混淆。
 - **模板自测**：`python .agents/hooks/check_template.py .` 校验源状态与模板资产，并在临时副本实际跑完 init → finalize；断言预检不写入、生成的项目文档/界面文案/待办骨架/参考归档正确、入口与 CI 模板任务清零、旧品牌与模板机制残留为零、钩子与静态契约通过、重复执行被拒绝。CI 的 `template-selftest` 与 `repo-gate` 都依赖受跟踪的 `.agents/`；不要忽略整个目录。
 

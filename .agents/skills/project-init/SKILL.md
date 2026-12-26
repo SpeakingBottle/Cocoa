@@ -8,7 +8,7 @@ description: "Use when creating a new project from the Mousse admin template —
 慕斯是可直接运行的后台管理领域模板。派生新项目时，本技能用两个受版本控制的脚本完成初始化：
 
 1. `init_project.py`：机械、可复核地更换品牌、版权、年份、路径并重置 CHANGELOG；写入一次性收尾状态。
-2. `finalize_project.py`：按访谈得到的项目定位生成项目专属说明、用户更新说明与设计待办；清理示例模块（前后端、SQL、本地场景与类型出口）、操作指南（独立页、顶栏入口与路由）与一切模板入口/模板专用 CI；首页保留并随品牌改名；写入前做完整残留预检。
+2. `finalize_project.py`：按访谈得到的项目定位生成项目专属说明、用户更新说明与设计待办；清理示例模块（前后端、SQL、本地场景与类型出口，含示例角色与示例人员）、操作指南（独立页、顶栏入口与路由）与一切模板入口/模板专用 CI；过滤生成基线，只保留超级管理员 `B0001`、`admin` 角色与根部门并把默认工号序列归位到 `B0002`；首页保留并随品牌改名；写入前做完整残留预检。
 
 两个脚本都支持预检，只有 `--apply` 才写入。模板自身继续以慕斯迭代，不在自身运行本技能。
 
@@ -42,7 +42,7 @@ description: "Use when creating a new project from the Mousse admin template —
 
 ### 第二批：保留范围与后续资产
 
-- 示例模块与操作指南固定由收尾器清理：`ruoyi-demo` 前后端、父 POM 登记、示例增量 SQL、`e2e/demo_ticket_lifecycle.py` 本地场景全部移除，原四份设计归档到 `doc/examples/demo-ticket/` 仅作历史参考；操作指南页面、顶栏入口与 `/guide` 路由一并移除。**首页保留**（精简欢迎块与可配置快捷入口），品牌名与标题随初始化自动替换。
+- 示例模块与操作指南固定由收尾器清理：`ruoyi-demo` 前后端、父 POM 登记、示例增量 SQL、`e2e/demo_ticket_lifecycle.py` 本地场景全部移除，原四份设计归档到 `doc/examples/demo-ticket/` 仅作历史参考；`finalize_project.py` 的 `sanitize_baseline_sql` 还会过滤 `backend/sql/ry_20260417.sql` 的种子：删除除 `user_id=1/B0001` 外的示例用户、除 `role_id=1/admin` 外的普通及示例角色、除 `dept_id=100` 外的示例部门及非管理员绑定/授权；基线没有额外种子时保持原文，注入示例行时会被清除，序列归位到 `next_value=2`。这是对生成项目脚本的清理，不连接或修改任何已存在的数据库实例；操作指南页面、顶栏入口与 `/guide` 路由一并移除。**首页保留**（精简欢迎块与可配置快捷入口），品牌名与标题随初始化自动替换。
 - 新项目是否保留中文单语？模板现有文档为中文；如需英文 README 另行新增，不机械翻译归档。
 - 原创品牌资产的安排：由团队提供 Logo、favicon、装饰徽记、皮肤/登录背景、加载与空态素材的时间与责任人；收尾前没有原创素材时如实登记为占位待办。
 

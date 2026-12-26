@@ -214,6 +214,20 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
         "frontend/src/views/guide", "backend/sql/apricot_v0.1.0.sql", "e2e/demo_ticket_lifecycle.py",
     ):
         c.require(not (work / gone).exists(), f"收尾后仍保留示例模块或操作指南资产：{gone}")
+    baseline_path = work / "backend/sql/ry_20260417.sql"
+    baseline = text(baseline_path)
+    seed_lines = lambda table: [line.strip() for line in baseline.splitlines() if line.strip().lower().startswith(f"insert into {table} values")]
+    users = seed_lines("sys_user")
+    depts = seed_lines("sys_dept")
+    roles = seed_lines("sys_role")
+    require = c.require
+    require(len(users) == 1 and "'B0001'" in users[0] and "'杏子'" in users[0], "初始化收尾后基线应只保留超级管理员 B0001（杏子），清除全部示例用户")
+    require(len(roles) == 1 and "'admin'" in roles[0], "初始化收尾后基线应只保留超级管理员角色，清除普通/示例角色")
+    require(len(depts) == 1 and depts[0].startswith("insert into sys_dept values(100,") and "'杏子科技'" in depts[0], "初始化收尾后基线应只保留根部门（杏子科技）")
+    require(seed_lines("sys_user_role") == ["insert into sys_user_role values ('1', '1');"], "初始化收尾后只保留管理员角色绑定")
+    require(not seed_lines("sys_role_menu"), "初始化收尾后基线不应保留普通/示例角色的菜单授权")
+    require("insert into sys_employee_sequence values ('employee_id', 2, sysdate());" in baseline, "初始化收尾后默认工号序列应归位到 B0002")
+    require(all(token not in baseline for token in ("'B0002'", "'B0003'", "'B0004'", "'张三'", "'李四'", "'王五'", "'demo_manager'", "'demo_handler'", "'demo_requester'")), "初始化收尾后基线仍残留注入的示例用户、角色或部门数据")
     c.require("ruoyi-demo" not in text(work / "backend/pom.xml"), "父 POM 仍登记 ruoyi-demo")
     c.require("demo/ticket" not in text(work / "frontend/src/types/api/index.ts"), "类型出口仍导出示例工单")
     c.require("ruoyi-demo" not in text(work / "deploy/backend/Dockerfile"), "后端镜像仍复制示例模块")
@@ -322,6 +336,9 @@ def simulate(root: Path, version: str, c: Checker) -> None:
             c.require(p.returncode == 0, f"初始化后 {hook} 失败：{p.stdout.strip()} {p.stderr.strip()}")
         again = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         c.require(again.returncode == 1, "初始化器应拒绝覆盖已初始化项目")
+        # 向待收尾副本的基线注入示例用户/角色/部门/授权，验证 finalize 会真正清理而非仅依赖模板原本干净。
+        baseline_path = work / "backend/sql/ry_20260417.sql"
+        baseline_path.write_text(text(baseline_path) + "\ninsert into sys_dept values(101, 100, '0,0,101', '示例部门', 0, '', '', '', '0', '0', 'B0001', sysdate(), '', null);\ninsert into sys_user values(100, 100, 'B0002', '张三', '00', '', '', '2', '', '', '0', '0', '', null, null, 'B0001', sysdate(), '', null, '示例人员');\ninsert into sys_role values('100', '示例主管', 'demo_manager', 3, 1, 1, 1, '0', '0', 'B0001', sysdate(), '', null, '示例角色');\ninsert into sys_user_role values ('100', '100');\ninsert into sys_role_menu values ('100', '2000');\n", encoding="utf-8")
         simulate_finalize(work, version, c)
 
 

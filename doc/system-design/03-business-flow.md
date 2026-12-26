@@ -198,13 +198,13 @@ flowchart TD
 - 适用范围：所有表格的时间列、日期列、人员列，含原生系统管理、监控日志、在线会话、示例工单、部门树表及弹窗/抽屉内表格；新增模块、字段与导出复用同一口径。耗时等既有数值排序保留。
 - 前端：列声明 `sortable="custom"` 并绑定 `@sort-change`，通过 `useMousseTableSort` 维护 `orderByColumn/isAsc`；重置筛选调用 `resetSort()` 清除参数、本地排序与表头箭头。本地全集先排序再分页，不把当前页序号当全量顺序。
 - 后端：Controller 用 `MousseSortUtils.startPage(Map<String,String>)`，白名单值仅为代码常量列或受控表达式；请求列不在白名单时按默认顺序返回，方向只归一为 `asc/desc`。人员姓名列使用 `COLLATE utf8mb4_zh_0900_as_cs` 按拼音排列，派生合并名、日志登录工号与在线显示名同样按此顺序；Redis 会话在内存用 `Collator(Locale.CHINA)`。
-- 人员展示：字段统一称「工号」；引用型人员列返回并展示「昵称+工号」（无空格，例如「陈博文B0002」「慕斯B0001」）。`PersonNameUtils` 与 SQL 派生、前端 `formatPersonName/personDisplayName` 保持同一回退规则：缺昵称用工号、缺工号用昵称、二者相同不重复、皆空返回空串或占位符。需要同时管理两项资料的主数据表保留「工号」「昵称」两列。工号持久化列为 `employee_id`（`sys_user` 与登录历史 `sys_logininfor` 同名），Java/JSON 属性为 `employeeId`；用户自增主键仍是 `user_id`，`create_by/update_by/oper_name` 等审计字段保存工号值，不随列名改名。顶栏头像处仅显示昵称（trim 后为空显示「—」），不拼工号；首页问候、锁屏等其余引用仍为昵称+工号。
+- 人员展示：字段统一称「工号」；引用型人员列返回并展示「昵称+工号」（无空格，例如「张三B0002」「慕斯B0001」）。`PersonNameUtils` 与 SQL 派生、前端 `formatPersonName/personDisplayName` 保持同一回退规则：缺昵称用工号、缺工号用昵称、二者相同不重复、皆空返回空串或占位符。需要同时管理两项资料的主数据表保留「工号」「昵称」两列。工号持久化列为 `employee_id`（`sys_user` 与登录历史 `sys_logininfor` 同名），Java/JSON 属性为 `employeeId`；用户自增主键仍是 `user_id`，`create_by/update_by/oper_name` 等审计字段保存工号值，不随列名改名。顶栏头像处仅显示昵称（trim 后为空显示「—」），不拼工号；首页问候、锁屏等其余引用仍为昵称+工号。
 
 ### 8.5 初始化与部署
 
 - 数据库初始化：清洗后的原生基线（`sys_*`、定时任务表、工号序列表 `sys_employee_sequence`，不含 `common` 普通角色、代码生成表与系统工具菜单）+ 慕斯示例模块增量（`demo_ticket`、`demo_ticket_log`、四组字典、示例角色及内置人员、示例菜单与按钮权限、角色菜单授权）。
 - 种子 SQL 幂等：按 `role_key`、菜单 `perms`/固定 `menu_id` 区间定位，不写死 `sys_role_menu` 自增；重复执行不产生重复菜单、授权、内置人员或角色绑定；只写入合成的内置示例人员，不包含真实个人资料、组织或口令明文。
-- 内置数据：基线根部门「慕斯科技」、唯一内置角色 `admin`、管理员工号 `B0001`（昵称「慕斯」）；示例增量预置 `B0002` 示例申请人→`demo_requester`、`B0003` 示例处理人→`demo_handler`、`B0004` 示例主管→`demo_manager`。模板不再内置 `common` 普通角色；全部种子作者使用 `B0001`。内置人员初始口令散列沿用上游公开占位值并要求首次登录改密，模板标识 `mousse` 不再是登录工号；`sys_config` 仍只保留 7 项参数。
+- 内置数据：基线根部门「慕斯科技」、唯一内置角色 `admin`、管理员工号 `B0001`（昵称「慕斯」）；示例增量预置 `B0002` 张三→`demo_requester`、`B0003` 李四→`demo_handler`、`B0004` 王五→`demo_manager`。模板不再内置 `common` 普通角色；全部种子作者使用 `B0001`。内置人员初始口令散列沿用上游公开占位值并要求首次登录改密，模板标识 `mousse` 不再是登录工号；`sys_config` 仍只保留 7 项参数。
 - 默认工号：新增用户未提供工号时，服务端在同一事务内锁定 `sys_employee_sequence` 的 `employee_id` 行并分配 `B0001`、`B0002`……下一个四位序号，超过 9999 自然扩展；内置人员占用至 `B0004`，所以新库的首个默认值为 `B0005`。`uk_employee_id` 唯一约束覆盖逻辑删除行，历史工号不复用；显式指定 `Bnnnn` 工号时序列推进到其后，非 B 格式按显式自定义保留，修改不可清空已有工号。
 - 项目初始化：品牌阶段替换名称/版权/路径；收尾阶段固定清理示例模块（前后端、POM、示例增量 SQL、本地 E2E 场景、类型出口、镜像与 Compose 引用）与操作指南（页面、顶栏入口、`/guide` 路由），**首页随新项目保留**并随品牌改名；系统更新日志 `releaseNotes.ts` 收尾为仅一个新的项目初始化条目，不保留模板历史、旧皮肤名称或模板入口；示例原始设计归档到 `doc/examples/demo-ticket/` 仅作历史参考。
 - 部署：仅通用最小 Docker Compose（MySQL 8、Redis 7、后端、前端 Nginx 从源码构建），配置走环境变量，首启加载两份基线 SQL；不含离线包、升级、回滚、企业组织初始化、业务冒烟。

@@ -51,8 +51,8 @@ html[data-skin]:not([data-skin='default']) {
     background: var(--ms-skin-sidebar-surface) !important;
     backdrop-filter: blur(26px) saturate(145%);
     -webkit-backdrop-filter: blur(26px) saturate(145%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset -1px 0 0 var(--ms-skin-hairline),
-      2px 0 18px rgba(0, 0, 0, 0.22);
+    /* 只保留右侧细分隔与外侧柔和投影；顶部不加 inset 高光，避免皮肤侧栏最上沿出现浅色横线。 */
+    box-shadow: inset -1px 0 0 var(--ms-skin-hairline), 2px 0 18px rgba(0, 0, 0, 0.22);
   }
 
   #app .sidebar-container .el-menu,

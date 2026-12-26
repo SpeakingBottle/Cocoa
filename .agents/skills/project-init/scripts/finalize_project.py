@@ -334,6 +334,57 @@ def cleanup_demo(root: Path, ctx: dict[str, str], plan: Plan) -> None:
             raise FinalizeError(f"{rel}: 清理后仍含示例模块引用 {token!r}。")
 
 
+
+BASELINE_SEED_TABLES = ("sys_dept", "sys_user", "sys_role", "sys_user_role", "sys_role_menu")
+
+
+def sanitize_baseline_sql(source: str) -> tuple[str, list[str]]:
+    """清除生成项目基线中除超级管理员以外的示例用户/角色/部门及其绑定，并把默认工号序列归位到 B0002。
+
+    生成项目的运行库只需原生管理员与根部门；示例模块及其人员 SQL 已被清理。本函数仍在写入前过滤
+    基线种子，防止上游更新或后续误改把示例人员/角色/部门带回初始化产物。只处理单行 INSERT 种子。
+    """
+    kept: list[str] = []
+    removed: list[str] = []
+    for line in source.splitlines(keepends=True):
+        match = re.match(r"(?i)^insert into (sys_dept|sys_user|sys_role|sys_user_role|sys_role_menu) values\s*\(\s*'?([^,'\s]+)", line)
+        if not match:
+            kept.append(line)
+            continue
+        table, first = match.group(1).lower(), match.group(2)
+        if table == "sys_dept":
+            keep = first == "100"
+        elif table == "sys_user":
+            keep = first == "1"
+        elif table == "sys_role":
+            keep = first == "1"
+        elif table == "sys_user_role":
+            keep = re.match(r"(?i)^insert into sys_user_role values\s*\(\s*'1'\s*,\s*'1'\s*\)", line) is not None
+        else:
+            keep = first == "1"
+        if keep:
+            kept.append(line)
+        else:
+            removed.append(f"{table}:{first}")
+    updated = "".join(kept).rstrip() + "\n"
+    updated, hits = re.subn(r"(?m)^(insert into sys_employee_sequence values \('employee_id', )\d+(, sysdate\(\)\);)$", r"\g<1>2\g<2>", updated)
+    if hits != 1:
+        raise FinalizeError("基线工号序列种子缺失或格式变化，无法归位到下一个 B0002。")
+    def single(pattern: str, label: str) -> None:
+        if len(re.findall(pattern, updated, re.M)) != 1:
+            raise FinalizeError(f"收尾后的基线必须恰好保留一个{label}。")
+    single(r"^insert into sys_dept values\s*\(\s*100,", "根部门")
+    single(r"^insert into sys_user values\s*\(\s*1,\s*100,\s*'B0001',", "超级管理员 B0001")
+    single(r"^insert into sys_role values\s*\(\s*'1',[^\n]*'admin'", "超级管理员角色")
+    single(r"^insert into sys_user_role values\s*\(\s*'1'\s*,\s*'1'\s*\)", "管理员角色绑定")
+    return updated, removed
+
+
+def sanitize_baseline_seed(root: Path, ctx: dict[str, str], plan: Plan) -> None:
+    rel = "backend/sql/ry_20260417.sql"
+    updated, _ = sanitize_baseline_sql(read(root, rel))
+    plan.writes[rel] = updated
+
 def incremental_sql_rel(ctx: dict[str, str]) -> str:
     return f"backend/sql/{ctx['SQL_FILE']}"
 
@@ -543,6 +594,7 @@ def build_plan(root: Path, ctx: dict[str, str]) -> Plan:
     rewrite_home(root, ctx, plan)
     cleanup_guide(root, plan)
     cleanup_demo(root, ctx, plan)
+    sanitize_baseline_seed(root, ctx, plan)
     rewrite_package(root, ctx, plan)
     for rel, transform in DOC_TRANSFORMS.items():
         text = read(root, rel)
@@ -664,7 +716,7 @@ def main(argv: list[str]) -> int:
     print(f"定位：{ctx['SUMMARY']}")
     print(f"生成/更新文件：{len(plan.writes)} 个（项目文档、界面文案与用户说明、待办骨架、CI 与钩子说明）")
     print(f"示例参考归档：{len(plan.moves)} 项 -> doc/examples/demo-ticket/")
-    print("清理模板内容：示例模块（前后端、SQL、本地场景）、操作指南页面与顶栏入口；首页随项目保留")
+    print("清理模板内容：示例模块（前后端、SQL、本地场景）、操作指南页面与顶栏入口；基线仅保留管理员/根部门；首页随项目保留")
     print(f"删除模板入口：{len(plan.deletes)} 个文件 + {len(plan.delete_dirs)} 个目录（project-init / check_template / 模板 Issue 配置 / 状态 / 示例模块 / 操作指南）")
     print("残留预检：除 CHANGELOG 溯源外无模板品牌或机制引用")
     if not args.apply:

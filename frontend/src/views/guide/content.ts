@@ -320,7 +320,7 @@ export const guideChapters: GuideChapter[] = [
         blocks: [
           {
             type: 'text',
-            text: '示例模块预置三个角色，并各配一名内置示例人员：B0002 示例申请人（demo_requester）、B0003 示例处理人（demo_handler）、B0004 示例主管（demo_manager）。可直接用对应工号和初始口令登录跑通工单流程，初始口令沿用公开默认值，首次登录后请立即修改。'
+            text: '示例模块预置三个角色，并各配一名内置示例人员：B0002 张三（demo_requester）、B0003 李四（demo_handler）、B0004 王五（demo_manager）。可直接用对应工号和初始口令登录跑通工单流程，初始口令沿用公开默认值，首次登录后请立即修改。'
           },
           {
             type: 'notes',

@@ -223,21 +223,21 @@ WHERE r.role_key = 'demo_requester' AND r.del_flag = '0'
 
 -- ----------------------------------------------------------------------------
 -- 7. 示例角色内置人员（幂等：按工号定位；不写入演示工单，不创建部门）
---    B0002 示例申请人 → demo_requester
---    B0003 示例处理人 → demo_handler
---    B0004 示例主管   → demo_manager
+--    B0002 张三 → demo_requester（示例申请人）
+--    B0003 李四 → demo_handler（示例处理人）
+--    B0004 王五 → demo_manager（示例主管）
 --    初始口令散列沿用基线内置管理员的公开占位值；首次登录后请立即修改。
 -- ----------------------------------------------------------------------------
 INSERT INTO sys_user (employee_id, dept_id, nick_name, user_type, email, phonenumber, sex, avatar, password, status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, update_by, update_time, remark)
-SELECT 'B0002', 100, '示例申请人', '00', 'requester@mousse.local', '', '2', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '', NULL, NULL, 'B0001', sysdate(), '', NULL, '内置示例申请人：提交并管理仅属于自己的工单'
+SELECT 'B0002', 100, '张三', '00', 'zhangsan@mousse.local', '', '2', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '', NULL, NULL, 'B0001', sysdate(), '', NULL, '内置示例申请人：提交并管理仅属于自己的工单'
 WHERE NOT EXISTS (SELECT 1 FROM sys_user u WHERE u.employee_id = 'B0002');
 
 INSERT INTO sys_user (employee_id, dept_id, nick_name, user_type, email, phonenumber, sex, avatar, password, status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, update_by, update_time, remark)
-SELECT 'B0003', 100, '示例处理人', '00', 'handler@mousse.local', '', '2', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '', NULL, NULL, 'B0001', sysdate(), '', NULL, '内置示例处理人：受理待受理池工单并完成本人处理中的工单'
+SELECT 'B0003', 100, '李四', '00', 'lisi@mousse.local', '', '2', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '', NULL, NULL, 'B0001', sysdate(), '', NULL, '内置示例处理人：受理待受理池工单并完成本人处理中的工单'
 WHERE NOT EXISTS (SELECT 1 FROM sys_user u WHERE u.employee_id = 'B0003');
 
 INSERT INTO sys_user (employee_id, dept_id, nick_name, user_type, email, phonenumber, sex, avatar, password, status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, update_by, update_time, remark)
-SELECT 'B0004', 100, '示例主管', '00', 'manager@mousse.local', '', '2', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '', NULL, NULL, 'B0001', sysdate(), '', NULL, '内置示例主管：查看全部工单并驳回待受理工单'
+SELECT 'B0004', 100, '王五', '00', 'wangwu@mousse.local', '', '2', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '', NULL, NULL, 'B0001', sysdate(), '', NULL, '内置示例主管：查看全部工单并驳回待受理工单'
 WHERE NOT EXISTS (SELECT 1 FROM sys_user u WHERE u.employee_id = 'B0004');
 
 -- 绑定角色：按演示工号与 role_key 关联，重复执行不新增。

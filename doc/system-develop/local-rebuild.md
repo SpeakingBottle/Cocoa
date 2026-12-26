@@ -28,7 +28,7 @@
 
    - `ry_20260417.sql`：若依原生基线，含原生系统表、`sys_notice_read`、工号序列表 `sys_employee_sequence` 与唯一约束 `uk_employee_id`；只内置 `admin` 角色及管理员工号 `B0001`（昵称「慕斯」），不再包含 `common` 普通角色、额外菜单授权、演示人员、部门树、岗位、公告或业务数据。
    - `quartz.sql`：Quartz 原生表。
-   - 示例增量：`demo_ticket`、`demo_ticket_log`、四组字典、三角色、各角色一名内置人员（`B0002` 示例申请人、`B0003` 示例处理人、`B0004` 示例主管）、固定菜单 2000–2008 与授权；按工号幂等插入并绑定角色，初始口令仅复用基线公开占位散列，不写口令明文或真实资料。
+   - 示例增量：`demo_ticket`、`demo_ticket_log`、四组字典、三角色、各角色一名内置人员（`B0002` 张三、`B0003` 李四、`B0004` 王五）、固定菜单 2000–2008 与授权；按工号幂等插入并绑定角色，初始口令仅复用基线公开占位散列，不写口令明文或真实资料。
 
 4. 再执行一次示例增量，验证幂等：
 
@@ -47,7 +47,7 @@
    SELECT seq_name, next_value FROM sys_employee_sequence;
    ```
 
-   模板 0.1.0 当前参考：含工号序列表共 32 张（基线已移除代码生成表）；字典数量 `demo_ticket_action=5`、`demo_ticket_priority=4`、`demo_ticket_status=5`、`demo_ticket_type=4`；授权 `demo_handler=5`、`demo_manager=4`、`demo_requester=6`；重复授权、重复人员或重复角色绑定均应为 0 行；`sys_role` 只有 `admin/demo_manager/demo_handler/demo_requester` 四种角色，无 `common`；`sys_user` 恰为 `B0001` 慕斯（admin）、`B0002` 示例申请人（demo_requester）、`B0003` 示例处理人（demo_handler）、`B0004` 示例主管（demo_manager），序列表 `next_value=5`。若修改了 SQL，以数据字典和脚本实际断言为准并更新测试报告。
+   模板 0.1.0 当前参考：含工号序列表共 32 张（基线已移除代码生成表）；字典数量 `demo_ticket_action=5`、`demo_ticket_priority=4`、`demo_ticket_status=5`、`demo_ticket_type=4`；授权 `demo_handler=5`、`demo_manager=4`、`demo_requester=6`；重复授权、重复人员或重复角色绑定均应为 0 行；`sys_role` 只有 `admin/demo_manager/demo_handler/demo_requester` 四种角色，无 `common`；`sys_user` 恰为 `B0001` 慕斯（admin）、`B0002` 张三（demo_requester）、`B0003` 李四（demo_handler）、`B0004` 王五（demo_manager），序列表 `next_value=5`。若修改了 SQL，以数据字典和脚本实际断言为准并更新测试报告。
 
 6. 启动后端与 Redis 后，可直接用内置 `B0001`–`B0004` 体验管理员与三个示例角色，初始口令沿用上游公开默认值，首次登录后立即修改，只用于本地/演示环境并应替换。新增用户时工号留空，由服务端从 `B0005` 起顺序分配；也可在「系统管理 → 用户管理」绑定角色或维护昵称。
 7. 如前端缓存了旧字典，重新登录或按原生方式刷新缓存；检查实际接口返回后再判断脚本是否生效。

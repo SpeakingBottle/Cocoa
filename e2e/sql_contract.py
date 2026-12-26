@@ -14,9 +14,9 @@ EXPECTED_PERMS = {
 }
 EXPECTED_MENU_IDS = set(range(2000, 2009))
 BUILTIN_DEMO_USERS = (
-    ("B0002", "示例申请人", "demo_requester"),
-    ("B0003", "示例处理人", "demo_handler"),
-    ("B0004", "示例主管", "demo_manager"),
+    ("B0002", "张三", "demo_requester"),
+    ("B0003", "李四", "demo_handler"),
+    ("B0004", "王五", "demo_manager"),
 )
 KNOWN_INITIAL_HASH = "$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2"
 

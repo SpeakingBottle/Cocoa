@@ -40,6 +40,12 @@ def main() -> int:
         skin_css = read("src/assets/styles/skin.scss")
         if "html[data-skin]:not([data-skin='default'])" not in skin_css:
             errors.append("skin.scss 未使用非默认皮肤限定选择器")
+        sidebar_rule = re.search(r"#app \.sidebar-container \{([^}]*)\}", skin_css)
+        sidebar_css = sidebar_rule.group(1) if sidebar_rule else ""
+        if "inset -1px 0 0 var(--ms-skin-hairline)" not in sidebar_css:
+            errors.append("装饰皮肤侧栏缺少仅右侧的细分隔线")
+        if "inset 0 1px" in sidebar_css or "0 1px 0 rgba(255, 255, 255" in sidebar_css:
+            errors.append("装饰皮肤侧栏不应再叠加顶部 inset 高光，否则顶部会出现浅色细线")
     except OSError:
         errors.append("缺少 skin.scss")
     loading = read("src/config/loading.ts")
