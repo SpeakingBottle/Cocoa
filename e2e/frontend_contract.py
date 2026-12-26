@@ -146,11 +146,130 @@ def main() -> int:
         if not ("params.roleKeys" in body and "${params.dataScope}" in body[body.find("params.roleKeys"):]):
             errors.append("角色筛选必须放在数据范围过滤之前，保持原有数据范围约束")
 
+
+    # —— 默认设计规则：全站时间列/人员列可排序、人员按拼音、展示为昵称+工号 ——
+    sort_target_terms = ("时间", "日期", "人员", "创建者", "创建人", "申请人", "受理人", "操作人", "登录人", "昵称", "工号")
+    sortable_files: list[str] = []
+    for vue in sorted((FE / "src/views").rglob("*.vue")):
+        source = vue.read_text(encoding="utf-8")
+        rel = vue.relative_to(FE).as_posix()
+        for tag in re.findall(r"<el-table-column\b([^>]*)>", source, re.S):
+            label = re.search(r'(?<!:)\blabel="([^"]*)"', tag)
+            prop = re.search(r'(?<!:)\bprop="([^"]*)"', tag)
+            label_text = label.group(1) if label else ""
+            if not any(term in label_text for term in sort_target_terms):
+                continue
+            if not re.search(r'\bsortable="custom"', tag) and 'sortable="custom"' not in tag:
+                errors.append(f"时间/人员列缺少自定义排序：{rel} · {label_text}（prop={prop.group(1) if prop else '?'}）")
+        custom_sort = re.findall(r"<el-table\b([^>]*)>", source, re.S)
+        if any('sortable="custom"' in tag for tag in re.findall(r"<el-table-column\b([^>]*)>", source, re.S)):
+            sortable_files.append(rel)
+            if not any('@sort-change="handleSortChange"' in tag for tag in custom_sort):
+                errors.append(f"存在可排序列但 el-table 未绑定 @sort-change=\"handleSortChange\"：{rel}")
+            uses_shared = re.search(r"""from\s+['"]@/utils/tableSort['"]""", source) is not None and "useMousseTableSort(" in source
+            # 纯本地数据集（角色授权弹窗）先对全集排序再分页，不走后端查询。
+            uses_local_full_set = rel == "src/views/system/user/authRoleDialog.vue" and all(token in source for token in ("sortedRoles", "pagedRoles", "sortOrder.value", "clearSort?.()"))
+            if not uses_shared and not uses_local_full_set:
+                errors.append(f"排序页未复用 useMousseTableSort 或本地全集排序：{rel}")
+            if uses_shared and "resetSort(" not in source:
+                errors.append(f"排序页重置操作未调用 resetSort()：{rel}")
+    for required in ("src/views/system/user/index.vue", "src/views/system/dept/index.vue", "src/views/system/role/authUser.vue",
+                     "src/views/system/user/authRoleDialog.vue", "src/views/system/notice/ReadUsers.vue", "src/views/monitor/online/index.vue",
+                     "src/views/monitor/logininfor/index.vue", "src/views/monitor/operlog/index.vue", "src/views/monitor/job/log.vue"):
+        if required not in sortable_files:
+            errors.append(f"关键列表遗漏时间/人员排序接入：{required}")
+    if (FE / "src/views/demo/ticket/index.vue").is_file() and "src/views/demo/ticket/index.vue" not in sortable_files:
+        errors.append("示例工单列表遗漏时间/人员排序接入")
+    table_sort = read("src/utils/tableSort.ts")
+    for token in ("query.orderByColumn = prop", "query.isAsc = order === 'ascending' ? 'asc' : 'desc'", "delete query.orderByColumn", "delete query.isAsc", "tableRef.value?.clearSort?.()", "if (clearing) return"):
+        if token not in table_sort:
+            errors.append(f"useMousseTableSort 缺少排序/清空箭头语义：{token}")
+    user_tpl2 = read("src/views/system/user/index.vue")
+    for label, prop in (("工号", "userName"), ("昵称", "nickName"), ("创建时间", "createTime")):
+        if not re.search(rf'<el-table-column\s+label="{label}"[^>]*prop="{prop}"[^>]*sortable="custom"', user_tpl2, re.S):
+            errors.append(f"用户主数据应按“{label}”独立成列且可排序（prop={prop}）")
+    if 'label="用户账号"' in user_tpl2 or 'label="用户昵称"' in user_tpl2 or 'label="用户名称"' in user_tpl2:
+        errors.append("用户主数据表头仍使用旧“账号/用户名称”口径")
+    person_ts = read("src/utils/person.ts")
+    for token in ("export function formatPersonName", "export function personDisplayName", "if (!nick || nick === workNo)", "return nick + workNo"):
+        if token not in person_ts:
+            errors.append(f"前端人员展示单一入口缺少约定语义：{token}")
+    for rel, tokens in (("src/views/login.vue", ("请输入您的工号",)), ("src/components/UserSelect/index.vue", ("formatPersonName", "昵称或工号")),
+                        ("src/layout/components/Navbar.vue", ("formatPersonName", "userDisplayName"))):
+        target = FE / rel
+        if target.is_file() and not all(token in target.read_text(encoding="utf-8") for token in tokens):
+            errors.append(f"人员口径未接入：{rel}")
+
+    # 后端排序契约：白名单键必须与各列表前端列 prop 对齐，人员姓名必须走拼音排序。
+    common_utils = ROOT / "backend/ruoyi-common/src/main/java/com/ruoyi/common/utils"
+    sort_utils_path = common_utils / "MousseSortUtils.java"
+    sort_utils = sort_utils_path.read_text(encoding="utf-8") if sort_utils_path.is_file() else ""
+    for token in ("utf8mb4_zh_0900_as_cs", "PageHelper.startPage(", "page.setUnsafeOrderBy(orderBy)", "whitelist.get(column)", '"desc".equalsIgnoreCase(direction)'):
+        if token not in sort_utils:
+            errors.append(f"MousseSortUtils 缺少白名单/中文排序关键语义：{token}")
+    person_utils_path = common_utils / "PersonNameUtils.java"
+    person_utils = person_utils_path.read_text(encoding="utf-8") if person_utils_path.is_file() else ""
+    for token in ("public static String display(String nickname, String workNo)", "nick.equals(account)", "return nick + account"):
+        if token not in person_utils:
+            errors.append(f"PersonNameUtils 缺少昵称+工号约定语义：{token}")
+    if not all((ROOT / f).is_file() for f in ("backend/ruoyi-common/src/test/java/com/ruoyi/common/utils/MousseSortUtilsTest.java", "backend/ruoyi-common/src/test/java/com/ruoyi/common/utils/PersonNameUtilsTest.java")):
+        errors.append("公共排序/人员展示工具缺少单元测试")
+    backend_roots = ("backend/ruoyi-admin/src/main/java/com/ruoyi/web/controller", "backend/ruoyi-demo/src/main/java/com/ruoyi/demo/controller", "backend/ruoyi-quartz/src/main/java/com/ruoyi/quartz/controller")
+    def controller_source(suffix: str) -> str:
+        for base in backend_roots:
+            for candidate in (ROOT / base).rglob(suffix):
+                return candidate.read_text(encoding="utf-8")
+        return ""
+    whitelist_contract = {
+        "SysUserController.java": ('"userName", "u.user_name"', '"nickName", MousseSortUtils.pinyin("u.nick_name")', '"createTime", "u.create_time"'),
+        "SysRoleController.java": ('"createTime", "r.create_time"', '"userName", "u.user_name"', '"nickName", MousseSortUtils.pinyin("u.nick_name")', '"createTime", "u.create_time"'),
+        "SysNoticeController.java": ('"createByName", MousseSortUtils.pinyin("create_by_name")', '"createTime", "create_time"', '"userName", "u.user_name"', '"readTime", "r.read_time"'),
+        "SysOperlogController.java": ('"operByName", MousseSortUtils.pinyin("oper_by_name")', '"operTime", "oper_time"', '"costTime", "cost_time"'),
+        "SysLogininforController.java": ('"userDisplayName", MousseSortUtils.pinyin("user_display_name")', '"loginTime", "login_time"'),
+        "DemoTicketController.java": ('"expectedDate", "t.expected_date"', '"createTime", "t.create_time"', '"applicantName", MousseSortUtils.pinyin(', '"handlerName", MousseSortUtils.pinyin('),
+        "SysConfigController.java": ('"createTime", "create_time"',), "SysDictTypeController.java": ('"createTime", "create_time"',),
+        "SysDictDataController.java": ('"createTime", "create_time"',), "SysPostController.java": ('"createTime", "create_time"',), "SysJobLogController.java": ('"createTime", "create_time"',),
+    }
+    for controller, tokens in whitelist_contract.items():
+        source = controller_source(controller)
+        if controller == "DemoTicketController.java" and not source:
+            # 初始化收尾后的新项目已移除示例模块；原生列表排序仍须全部通过。
+            continue
+        norm = re.sub(r"\s+", " ", source)
+        if "MousseSortUtils.startPage(" not in norm:
+            errors.append(f"{controller} 未经 MousseSortUtils 白名单分页排序")
+        for token in tokens:
+            if token not in norm:
+                errors.append(f"{controller} 排序白名单缺少/错配：{token}")
+        if "PageHelper.startPage(" in norm and "PageHelper.startPage(pageDomain" not in norm:
+            errors.append(f"{controller} 仍直接调用 PageHelper.startPage，应改用 MousseSortUtils")
+    role_ctrl = re.sub(r"\s+", " ", controller_source("SysRoleController.java"))
+    if role_ctrl.count('"nickName", MousseSortUtils.pinyin("u.nick_name")') < 2:
+        errors.append("角色成员已分配/未分配两个列表都应支持昵称拼音排序")
+    dept_ctrl = controller_source("SysDeptController.java")
+    for token in ('"createTime".equals(pageDomain.getOrderByColumn())', "Comparator.nullsLast(dateOrder)", "thenComparing(SysDept::getDeptId"):
+        if token not in dept_ctrl:
+            errors.append(f"部门树未按 createTime 对平铺结果稳定排序：{token}")
+    online_ctrl = controller_source("SysUserOnlineController.java")
+    for token in ('"displayName".equals(column)', "Collator.getInstance(Locale.CHINA)", '"loginTime".equals(column)', "Comparator.nullsLast(Comparator.naturalOrder())"):
+        if token not in online_ctrl:
+            errors.append(f"在线会话排序缺少中文 Collator/时间白名单语义：{token}")
+    # 用户可见更新说明与操作指南不再残留旧口味名、旧管理员称呼或已撤回的“花纹”描述。
+    visible_docs = [("发布说明", releases)]
+    if (FE / "src/views/guide/content.ts").is_file():
+        visible_docs.append(("操作指南", read("src/views/guide/content.ts")))
+    for rel, body in visible_docs:
+        for stale in ("慕斯管理员", "香草奶油", "抹茶", "莓果", "海盐", "原味皮肤", "同花纹", "默认管理员账号为 mousse"):
+            if stale in body:
+                errors.append(f"{rel}仍残留旧口径：{stale}")
+    if "昵称+工号" not in releases or "排序" not in releases or "admin" not in releases:
+        errors.append("用户发布说明需写明工号 admin、昵称+工号展示与统一排序")
+
     for item in errors:
         print(f"[frontend] {item}", file=sys.stderr)
     if errors:
         return 1
-    print(f"[frontend] 皮肤 {len(found)} 套、主色 {len(primaries)} 个、加载/空态、列表布局与用户科室能力静态契约通过")
+    print(f"[frontend] 皮肤 {len(found)} 套、主色 {len(primaries)} 个、加载/空态、列表布局、用户科室、{len(sortable_files)} 个页面的时间/人员排序与工号口径静态契约通过")
     return 0
 
 

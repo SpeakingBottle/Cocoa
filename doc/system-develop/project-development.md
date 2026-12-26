@@ -31,7 +31,7 @@
 
 - `backend/pom.xml` 是 Maven 聚合父工程；`ruoyi-admin` 启动与 Web 入口、`ruoyi-framework` 安全/数据源/AOP、`ruoyi-system` 原生系统管理、`ruoyi-quartz` 定时任务、`ruoyi-common` 通用工具，`ruoyi-demo` 是独立示例业务。
 - 新业务新建 `backend/ruoyi-<模块>` 与 `com.ruoyi.<模块>`，只依赖基础模块，不反向依赖启动模块，不把业务类塞回 `ruoyi-system`。启动类位于 `com.ruoyi` 根包，Spring 扫描 `com.ruoyi.**`；MyBatis 扫 `com.ruoyi.**.mapper` 与 `classpath*:mapper/**/*Mapper.xml`，示例 XML 在 `backend/ruoyi-demo/src/main/resources/mapper/demo/`。
-- 原生能力保持通用：账号注册/登录、验证码、用户/角色/菜单/部门/岗位/字典/参数/公告公告已读、操作与登录日志、在线用户、定时任务、缓存/服务监控。上传不再写业务归属；操作日志只使用原生业务类型；无第三方登录和工作台回调。
+- 原生能力保持通用：工号与密码登录、注册开关、验证码、用户/角色/菜单/部门/岗位/字典/参数/公告公告已读、操作与登录日志、在线用户、定时任务、缓存/服务监控。上传不再写业务归属；操作日志只使用原生业务类型；无第三方登录和工作台回调。
 - `backend/ruoyi-admin/src/main/resources/application*.yml` 的库名、路径、JWT 等由环境变量占位，真实值不落仓库。测试 profile 只服务自动化，不复制为生产配置。
 
 ### 2. 权限与数据范围
@@ -40,7 +40,7 @@
 - **数据范围在 Service，且每个入口都校验**：`DemoTicketServiceImpl.currentUser()` 从 `SecurityUtils` 取登录用户与角色键；管理员为 `user_id=1` 或角色含 `admin`。`DemoTicketPolicy` 纯静态给出 `ALL` / `HANDLER` / `REQUESTER` / `NONE`。
   - `admin`、`demo_manager` 全部可见，但仍受动作规则约束，管理员不默认放宽编辑。
   - `demo_handler` 可见 `status='pending' OR handler_id=当前用户`；`demo_requester` 只见 `applicant_id=当前用户`；无匹配范围返回 `NONE`，SQL 使用 `1=0` fail-closed，绝不把空集合拼成跳过过滤。
-  - 列表与详情共用同一 `dataScope` SQL 片段；动作先查详情做范围校验，再校验状态与归属。范围外与不存在分别返回 403、404；无角色/空部门等无范围账号得到空列表。
+  - 列表与详情共用同一 `dataScope` SQL 片段；动作先查详情做范围校验，再校验状态与归属。范围外与不存在分别返回 403、404；无角色/空部门等无范围工号得到空列表。
 - **动作规则**：编辑仅申请人本人且状态 `pending`（管理员也不放宽）；取消申请人本人或管理员且 `pending`；受理、驳回需相应权限且 `pending`；完成需 `processing` 且是受理人本人或管理员代办。状态与归属以数据库为准，不信任请求体里的状态、申请人、受理人或编号。
 - 权限标识固定 8 个：`demo:ticket:list`、`query`、`add`、`edit`、`cancel`、`accept`、`reject`、`complete`；对应菜单 2000–2008，角色只按 `role_key` 授权，原生 `common` 不自动获得示例权限。
 
@@ -60,7 +60,8 @@
 
 ### 5. 分页时序与动态 SQL
 
-- **PageHelper 只作用于其后第一条查询**。若 Service 在列表查询前先校验或查询权限，分页会被前置查询吃掉，表现为每页返回全部行、total 等于本页条数。修法：进入分页入口先留存分页参数并 `PageHelper.clearPage()`，等校验收口，查询列表前用 `startPage` 重起一个**新页**；不要把旧 `Page` 重挂回去，也不要将重映射后的普通集合直接当分页结果返回而丢 total。慕斯列表入口用 `startPage()` 的 `try/finally clearPage()`，Service 先完成参数归一化再查列表。
+- **PageHelper 只作用于其后第一条查询**。若 Service 在列表查询前先校验或查询权限，分页会被前置查询吃掉，表现为每页返回全部行、total 等于本页条数。修法：进入分页入口先留存分页参数并 `PageHelper.clearPage()`，等校验收口，查询列表前用 `startPage` 重起一个**新页**；不要把旧 `Page` 重挂回去，也不要将重映射后的普通集合直接当分页结果返回而丢 total。慕斯列表入口统一用 `MousseSortUtils.startPage(白名单)` 进入分页；有前置查询或需要回收分页上下文的入口配合 `try/finally clearPage()`，Service 先完成参数归一化再查列表。
+- **列表排序白名单与拼音**：`MousseSortUtils.startPage(Map<String,String>)` 从 `TableSupport` 取 `orderByColumn/isAsc`，只按代码常量白名单解析为 `列名 asc|desc` 后用 `setUnsafeOrderBy` 交给 PageHelper；请求列不在白名单时返回默认顺序，方向只认 `desc/descending`，其余按升序，绝不把请求值直接拼进 SQL。人员姓名用 `MousseSortUtils.pinyin(expression)`（MySQL `COLLATE utf8mb4_zh_0900_as_cs`），派生展示名、日志登录工号同样适用。Redis 在线会话不分页，`SysUserOnlineController` 对 `displayName/loginTime` 在内存排序，其中姓名用 `Collator.getInstance(Locale.CHINA)`；部门树由 Controller 对平铺结果按 `createTime` 稳定排序后交前端建树；角色授权弹窗等在本地全集排序再分页。新增时间/日期/人员列必须同时登记后端白名单、前端列 `prop`、单测与静态契约。
 - 演示列表 Mapper：动态条件用绑定参数 `#{}` 防注入；标题/编号模糊查询；类型/优先级/状态等值；日期半开区间 `create_time >= beginDate` 且 `< date_add(endDate, interval 1 day)`；`pageSize` 默认 10、上限 100；`beginDate > endDate` 参数错误 400。列表只回展示 VO，不下发 `description` 全文，详情按权限单独取。
 - Mapper XML 的 `#{name}`、`${name}` 与 `<foreach collection>` 名称必须与方法参数 `@Param` 或合法 POJO 属性对应；改映射先看接口与测试。数据库显式 `utf8mb4`，新表排序规则与联查列的 collation 保持一致，避免跨表 `Illegal mix of collations`。
 - 编号由 Redis `opsForValue().increment` 按日生成，首次设置 48 小时过期；超过 9999 返回 500；插入遇唯一键冲突只重取号重试一次且不重复续期 TTL；编号服务端生成，编辑不可改类型与编号。
@@ -68,10 +69,11 @@
 ## 三、前端机制
 
 - 路由由后端菜单驱动：`src/router/index.ts` 只保留登录、注册、锁屏、401/404、个人中心、首页与原生动态页；业务页面经 `sys_menu.component` 映射到 `src/views/<模块>/<页面>/index.vue`，静态路由不写死示例工单。按钮权限用 `v-hasPermi`，菜单可见性与接口授权仍以后端为准。
-- 列表页参考 `views/demo/ticket/index.vue`：`MoussePageHeader` 说明并把页面级主操作（如带权限的新建）放进 `#actions` 右上角；筛选带用 `ms-filter-form`，动作区 `ms-filter-actions`；列表直接使用原生 `el-table` 与 `Pagination`，不另写工具栏、刷新列表、列设置或私有表格外观，而由 `assets/styles/ms.scss` 公共层统一承载卡片面、吸顶表头、状态 `DictTag` 与 `ms-operation-btn`；请求失败才显示错误重试条，超过三项动作收进"更多"菜单；空数据用 `MousseEmpty`，加载完成后才渲染，有筛选时在空态区给"重置筛选"入口。进入页面、搜索、重置、翻页与动作成功会自动重取列表。打开编辑时若行数据不含正文，先调详情取全量，不猜测缺失字段。
+- 列表页参考 `views/demo/ticket/index.vue`：`MoussePageHeader` 说明并把页面级主操作（如带权限的新建）放进 `#actions` 右上角；筛选带用 `ms-filter-form`，动作区 `ms-filter-actions`；列表直接使用原生 `el-table` 与 `Pagination`，不另写工具栏、刷新列表、列设置或私有表格外观，而由 `assets/styles/ms.scss` 公共层统一承载卡片面、吸顶表头、状态 `DictTag` 与 `ms-operation-btn`；请求失败才显示错误重试条，超过三项动作收进"更多"菜单；空数据用 `MousseEmpty`，加载完成后才渲染，有筛选时在空态区给"重置筛选"入口。进入页面、搜索、重置、翻页与动作成功会自动重取列表。列表的时间、日期与人员列写 `sortable="custom"`，`<el-table>` 绑定 `ref="tableRef"` 与 `@sort-change="handleSortChange"`，通过 `utils/tableSort.ts` 的 `useMousseTableSort(params, reload)` 写回 `orderByColumn/isAsc` 并重载；`resetSort()` 清除查询参数、本地排序与表头箭头，重置筛选必须调用。打开编辑时若行数据不含正文，先调详情取全量，不猜测缺失字段。
 - 弹窗与抽屉：`TicketFormDialog` 新建/编辑复用，编辑时编号与类型只读并提示不可改；过去日期禁用但保留未改的历史期望日期；提交手动校验并用 loading 防重。`TicketDetailDrawer` 窄屏 100% 宽，展示基本信息、正文与时间线并暴露 `reload`。`TicketActionDialog` 对备注 trim 与长度校验，失败保留输入；按钮显示条件与 Policy 一致但不替代后端校验。
 - **皮肤与明暗单一来源**：`src/config/skins.ts` 定义五键 `default/amber/pine/rose/indigo`，含主色、徽记、亮/暗背景、缩略图、玻璃侧栏与窄屏渐变。`utils/theme.ts` 的 `handleThemeStyle` 由主色算亮暗色阶与文本/填充令牌；`store/modules/settings.ts` 管理跟随系统/浅/深三态与皮肤持久化，皮肤优先于自动底色。风格规则只写 `html[data-skin]:not([data-skin='default'])`，经典保留原生外观。
 - **原创品牌资产**：`src/assets/logo/{logo,amber,pine,rose,indigo}.svg`、`public/favicon.svg`、`src/assets/images/skins/*-{light,dark}.svg`、`login-mousse.svg` 均手写矢量、亮暗成对、无外链；装饰背景只用低对比柔光抽象母题与大面积留白（琥珀/绯霞丝缎褶皱、青岚柔焦色场与极淡轮廓、靛蓝斜向冷光束），默认登录底为中性雾光，不画具象物件；功能图标仍在 `src/assets/icons/svg` 沿用原生通用图标。`MousseEmpty` 为中性叠放表格卡片空态，全站页面空态统一复用它（仅封装内部出现 `el-empty`）；`MousseChangelog` 在版权区弹出用户更新说明，`MoussePageHeader` 读取路由标题与说明。
+- **人员展示统一口径**：前端 `utils/person.ts` 的 `formatPersonName(nickName,userName,fallback)` 与 `personDisplayName(person,fallback)` 是昵称+工号的唯一入口；后端 `PersonNameUtils.display` 与 SQL 派生表达式同语义，trim 后直接拼接、无空格，缺一项回退另一项，相等不重复，双空返回空串由页面显示占位。引用型人员字段（申请人、受理人、创建者、更新者、操作人员、登录人员、时间线操作者等）由后端返回合并展示名，前端不拿展示名回写登录凭据；需要同时维护两项资料的主数据表保留独立「工号」「昵称」列。登录、注册、个人中心、用户选择器、角色成员与读者明细的字段、提示和校验统一使用“工号”。
 - **用户管理科室口径**：沿用原生 `sys_dept` 树与 `sys_user.dept_id`，不新增字段。`SysUserMapper.xml#selectUserList` 在 `deptId` 之后、`${params.dataScope}` 之前增加 `params.roleKeys` 角色过滤：以 `EXISTS` 关联 `sys_user_role → sys_role`，只认 `del_flag='0' AND status='0'` 且 `find_in_set(role_key, …)` 的角色，避免一人多角色被放大成重复行，也不绕过数据范围。前端 `buildListParams()` 同时服务列表与导出；`getDeptTree()` 把根部门子节点提升为可选项（只有根时兜底），`getUser()` 返回的非管理员角色用于角色下拉，停用项禁用。列表与详情展示的部门/科室是派生标签，不改变“归属部门”保存的直接节点语义。原生用户页新增查询字段后须通过类型棘轮（选项过滤为具备非空 `roleKey/roleName` 的收窄类型）。
 - **加载与动效**：`config/loading.ts` 定义 `MOUSSE_LOADING_SVG/VIEW_BOX`；`directive/mousseLoading.ts` 必须在 Element Plus 注册后覆盖 `v-loading`，并供 `plugins/download.ts`、`plugins/modal.ts`、登录按钮使用；首屏 `index.html` 预挂载同源 SVG。`assets/styles/loading.scss` 旋转/呼吸动画在 `prefers-reduced-motion` 下退化为静态或轻微呼吸；主题切换圆形 View Transition 同样尊重减少动效。
 - **通用组件**：`components/UserSelect.vue` 由宿主 `fetchUsers` 注入候选、`seed` 回显，不内置业务角色过滤；`ExcelImportDialog` 只负责通用上传/模板/更新选项；`Breadcrumb`、`Pagination`、`DictTag`、`RightToolbar` 等原生通用组件保持中性。原生页面不得再向已移除的业务页头插槽 teleport。
@@ -83,7 +85,7 @@
 - 基线包含原生 `admin/common` 角色、原生菜单及授权，不包含演示用户、部门树、岗位业务数据、公告或客户数据。通知已读表 `sys_notice_read` 以 `(notice_id, user_id)` 唯一，重复已读幂等。
 - 版本增量只写结构、字典、角色、菜单与授权等内置配置。建表 `IF NOT EXISTS`，字典按 `dict_type + dict_value` 判存在，角色按 `role_key`，菜单固定区间 2000–2008 且 `INSERT ... ON DUPLICATE KEY UPDATE` 保持可重跑；授权按 `role_key + menu_id` 联表且 `NOT EXISTS` 去重。禁止对 `sys_user`、`sys_user_role`、`sys_dept`、`sys_post` 写入示例数据，禁止明文/bcrypt 口令，禁止 `DROP/TRUNCATE` 清理脚本。
 - 已发布版本脚本不原地改写；新版本新增 `backend/sql/<slug>_vX.Y.Z.sql` 并同步部署挂载（`deploy/docker-compose.yml` 的 init 挂载为只读）与数据字典。菜单新号段先规划再写，不占用测试随机 ID 抬高自增。
-- 重跑验证：同一干净库顺序执行三份脚本应成功；再执行增量一次应无重复行、无错误。静态守门由 `e2e/sql_contract.py` 检查幂等关键字、无账号/弱口令写入、菜单权限数量与文档一致；真库实跑仍是冻结验收必做项。
+- 重跑验证：同一干净库顺序执行三份脚本应成功；再执行增量一次应无重复行、无错误。静态守门由 `e2e/sql_contract.py` 检查幂等关键字、无示例工号/弱口令写入、菜单权限数量与文档一致；真库实跑仍是冻结验收必做项。
 
 ## 五、工程治理资产地图
 

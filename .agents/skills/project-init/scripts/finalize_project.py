@@ -428,7 +428,7 @@ def tx_regression_checklist(text: str, ctx: dict[str, str], rel: str) -> str:
         raise FinalizeError(f"{rel}: 未找到列表加载验收条目。")
     new_visual = "- [ ] 登录、注册、锁屏、首页、公告、更新日志、页脚显示当前品牌与版本；登录与注册为居中单卡且无项目介绍，侧栏页脚只写「系统版本 vX.Y.Z」；五皮肤切换时侧栏标识、登录卡标识与浏览器标签页图标同步；默认皮肤使用项目名称后的占位美术，并在 README「初始化待办」登记待替换，替换为原创资产后复验。"
     text = replace_pattern(text, r"(?m)^- \[ \] 登录、注册、锁屏、首页、公告、更新日志、.*$", new_visual, rel)
-    new_home = "- [ ] 首页欢迎块精简展示问候、当前皮肤标识、版本与主题按钮；快捷入口为白色胶囊，候选来自当前账号真实可见菜单，配置弹窗可点选、拖动排序、改名、上限 12、全部移除保存后保持为空、恢复默认清除本机记录；不调用未授权业务接口，不显示当前版本范围外的看板或通知轮询角标。"
+    new_home = "- [ ] 首页欢迎块精简展示问候、当前皮肤标识、版本与主题按钮；快捷入口为白色胶囊，候选来自当前工号真实可见菜单，配置弹窗可点选、拖动排序、改名、上限 12、全部移除保存后保持为空、恢复默认清除本机记录；不调用未授权业务接口，不显示当前版本范围外的看板或通知轮询角标。"
     text = replace_pattern(text, r"(?m)^- \[ \] 首页欢迎块精简展示.*$", new_home, rel)
     new_admin = "- [ ] 顶栏不再提供操作指南入口，示例模块已清理；系统管理与监控页统一显示页面报头、右侧操作区、筛选带与卡片式表格；参数设置只列 7 项生效参数。"
     text = replace_pattern(text, r"(?m)^- \[ \] 顶栏右侧「操作指南」.*$", new_admin, rel)
@@ -440,7 +440,7 @@ def tx_regression_checklist(text: str, ctx: dict[str, str], rel: str) -> str:
 - [ ] 示例模块与操作指南已清理，首页保留为项目品牌下的精简欢迎块与可配置快捷入口；README「初始化待办」中的事项已分派：原创品牌资产替换、真实需求设计、首页文案与业务页面调整、更新说明随业务迭代。
 - [ ] 初始质量门禁通过：`python e2e/run.py static` 5 项、文档钩子、前端 lint/typecheck/build、后端单测与打包；真库/浏览器/容器证据另按本清单补验。
 - [ ] 团队业务模块按 `system-design` 另立 Task 交付，并同步补充自己的增量 SQL、权限矩阵与静态契约，不留空门禁。"""
-    return replace_pattern(text, r"## 八、新项目初始化专项（仅派生项目）\n.*?(?=\n## 九、新场景登记)", section_eight, rel, re.S)
+    return replace_pattern(text, r"## 八、新项目初始化专项（仅派生项目）\n.*?(?=\n## 十、新场景登记)", section_eight, rel, re.S)
 
 
 def tx_go_live(text: str, ctx: dict[str, str], rel: str) -> str:
@@ -456,9 +456,9 @@ def tx_go_live(text: str, ctx: dict[str, str], rel: str) -> str:
     text = replace_once(text, old_brand, new_brand, rel)
     text = replace_once(text, "（模板不自动提供）", "（仓库不自动提供）", rel)
     text = replace_pattern(text, r"(?m)^- \[ \] 模板自身保留示例工单与操作指南.*$", "- [ ] 示例模块与操作指南已清理且无死引用；首页保留并在项目品牌下可正常渲染；正式业务模块范围与设计真源一致。", rel)
-    text = replace_pattern(text, r"(?m)^- \[ \] 专用 MySQL 8 空库顺序执行三份 SQL.*$", "- [ ] 专用 MySQL 8 空库顺序执行两份基线 SQL 成功，基线表数量、内置管理员 `{{SLUG}}` 与角色符合数据字典；业务增量由项目自行补测幂等。".replace("{{SLUG}}", ctx["SLUG"]), rel)
+    text = replace_pattern(text, r"(?m)^- \[ \] 专用 MySQL 8 空库顺序执行三份 SQL.*$", "- [ ] 专用 MySQL 8 空库顺序执行两份基线 SQL 成功，基线表数量、内置管理员工号 `admin` 与角色符合数据字典；业务增量由项目自行补测幂等。".replace("{{SLUG}}", ctx["SLUG"]), rel)
     text = replace_pattern(text, r"(?m)^- \[ \] 对实际运行实例跑通登录/退出/验证码.*$", "- [ ] 对实际运行实例跑通登录/退出/验证码、通用系统管理各页读取与按钮权限、公告已读、锁屏、主题皮肤切换（含标签页图标同步）、首页快捷入口配置与更新日志。", rel)
-    text = replace_once(text, "管理员首次登录改密方式、示例角色绑定步骤、已知限制与问题反馈渠道", "管理员首次登录改密方式、账号角色绑定步骤、已知限制与问题反馈渠道", rel)
+    text = replace_once(text, "管理员首次登录改密方式、示例角色绑定步骤、已知限制与问题反馈渠道", "管理员首次登录改密方式、工号角色绑定步骤、已知限制与问题反馈渠道", rel)
     sync = "- [ ] 若调整了项目名/服务名/DB 或增量 SQL 文件名，Compose 项目名、服务名、卷名、Nginx 上游、外置配置、SQL 挂载与 README 已同步，配置可正常渲染。"
     text = replace_pattern(text, r"(?m)^- \[ \] 若新项目改了 slug/服务名/DB.*$", sync, rel)
     return text

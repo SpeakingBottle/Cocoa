@@ -27,7 +27,7 @@ def main() -> int:
         for key in ("sys.index.skinName", "sys.index.sideTheme"):
             if key in base:
                 errors.append(f"基线 SQL 仍含未使用的残留参数 {key}")
-        for token in ("若依科技", "ry@qq.com", "ry@163.com", "'admin', sysdate()"):
+        for token in ("若依科技", "ry@qq.com", "ry@163.com", "'mousse', sysdate()"):
             if token in base:
                 errors.append(f"基线 SQL 仍含若依内置数据残留：{token}")
         for item in errors:
@@ -37,6 +37,13 @@ def main() -> int:
         return 1 if errors else 0
     if len(demo_scripts) != 1 or len(scripts) != 1:
         errors.append(f"应恰有一份示例增量 SQL，实际：{[p.name for p in scripts]}")
+    if not errors:
+        base = (SQL_DIR / "ry_20260417.sql").read_text(encoding="utf-8-sig")
+        if not re.search(r"insert into sys_user values\(1,\s+100,\s+'admin',\s+'慕斯',", base):
+            errors.append("基线内置管理员应为工号 admin、昵称 慕斯")
+        if "'mousse', sysdate()" in base or "'mousse', sysdate()" in demo_scripts[0].read_text(encoding="utf-8-sig"):
+            errors.append("种子数据的创建者/更新者仍残留旧工号 mousse")
+
     if not errors:
         scripts = demo_scripts
         sql = scripts[0].read_text(encoding="utf-8-sig")
