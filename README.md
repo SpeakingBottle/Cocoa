@@ -9,7 +9,7 @@
 ## 项目简介
 
 <!-- init:replace id="readme-intro" -->
-慕斯是 Cocoa 面向后台管理场景的领域项目模板，也是可直接运行的通用后台与派生新项目的起点。当前版本 `0.2.0`。
+慕斯是 Cocoa 面向后台管理场景的领域项目模板，也是可直接运行的通用后台与派生新项目的起点。当前版本 `0.2.1`。
 
 - **通用后台**：内置用户、角色、菜单、部门、岗位、字典、参数、通知公告、操作与登录日志、在线用户、定时任务与服务监控等原生系统管理能力。
 - **界面与外观**：登录、注册、锁屏、首页与个人中心体验一致；五套皮肤均支持亮色、暗色与跟随系统，提供加载、空态、更新日志与响应式窄窗口。
@@ -45,7 +45,7 @@ mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/quartz.sql
 ```
 
 - `ry_20260417.sql` 是清洗后的原生基线，仅包含通用系统表与内置管理员数据，不包含系统工具、代码生成表、冗余参数或上游内置资料；`quartz.sql` 创建定时任务表。业务模块的表、字典、角色、菜单与授权由项目自行编写幂等增量脚本。
-- 内置管理员工号为 `B0001`（昵称「慕斯」），初始口令沿用上游公开占位值 `admin123`；新增用户时工号可留空，由系统从 `B0002` 起自动分配。**首次登录立即改密**；非本地环境上线前必须在数据库中替换公开口令散列，或由管理员完成初始化后禁用默认口令。
+- 内置管理员工号为 `B0001`（昵称「慕斯」），初始口令沿用上游公开占位值 `admin123`；新增用户时工号可留空，由系统从 `B0002` 起自动分配。**首次登录后应尽快自行修改初始密码**（登录后不再弹出改密提示，可在「个人中心 → 修改密码」完成）；非本地环境上线前必须在数据库中替换公开口令散列，或由管理员完成初始化后禁用默认口令。
 - 重建开发库会清空数据，仅对确认可丢弃的本机库执行，详见[本地重建手册](doc/system-develop/local-rebuild.md)。
 
 ### 2. 启动后端
@@ -95,12 +95,13 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example confi
 
 慕斯模板自身不在源仓库运行初始化。请在独立副本或派生仓库中操作：
 
-1. 阅读并触发 [`.agents/skills/project-init/SKILL.md`](.agents/skills/project-init/SKILL.md) 完成访谈，确定项目名称、定位、版权、初始化待办，以及是否已有服务器、系统环境、域名/TLS 等非敏感部署信息。口令、私钥正文与 Token 不进入对话或仓库。
+1. 阅读并触发 [`.agents/skills/project-init/SKILL.md`](.agents/skills/project-init/SKILL.md) 完成访谈，确定项目名称、定位、版权、**起始版本号**、初始化待办，以及是否已有服务器、系统环境、域名/TLS 等非敏感部署信息。起始版本必须由用户确认，不再沿用模板版本。口令、私钥正文与 Token 不进入对话或仓库。
 2. 预检后执行品牌阶段（仅 `--apply` 写入）：
 
    ```bash
    python .agents/skills/project-init/scripts/init_project.py --root . \
-     --zh-name "新项目" --en-name NewProject --slug newproject --author "版权人" --year 2026
+     --zh-name "新项目" --en-name NewProject --slug newproject --author "版权人" --year 2026 \
+     --version 0.1.0
    ```
 
 3. 补充一句话定位与品牌语，预检后执行收尾阶段：
@@ -113,7 +114,7 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example confi
 
    若确认已有服务器，可将 `--deploy-target` 设为 `server` 并传入部署参数；收尾器会生成仅本机可见、已被 git 与 Docker 忽略的 `deploy/target.local.env`。参数与字段见 project-init 技能和部署手册。
 
-4. 审阅生成物，按生成 README 的「初始化待办」替换原创品牌资产、完成真实需求设计并验收。派生项目保留通用后台与首页，清理示例模块、操作指南、模板历史与一次性脚本；后续以自己的 `main` 为集成分支。
+4. 审阅生成物，按生成 README 的「初始化待办」替换原创品牌资产、完成真实需求设计并验收。派生项目保留通用后台、首页与操作指南（仅移除示例工单章节），清理示例模块、模板历史与一次性脚本；后续以自己的 `main` 为集成分支。
 
 模板维护者可通过 `python .agents/hooks/check_template.py . --with-build` 验证两阶段初始化及生成项目的真实 Maven/npm 构建，详见[测试策略](doc/system-develop/testing-strategy.md)。
 <!-- /init:drop -->

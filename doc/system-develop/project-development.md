@@ -20,7 +20,8 @@
 
 - `backend/pom.xml` 是聚合父工程；`ruoyi-admin` 启动与 Web 入口、`ruoyi-framework` 安全/数据源/AOP、`ruoyi-system` 原生系统管理、`ruoyi-quartz` 定时任务、`ruoyi-common` 通用工具；业务模块独立成模块接入。
 - 新业务新建 `backend/ruoyi-<模块>` 与 `com.ruoyi.<模块>`，不把业务类塞回 `ruoyi-system` / `ruoyi-admin`。启动类位于 `com.ruoyi` 根包，Spring 扫描 `com.ruoyi.**`；MyBatis 扫描 `com.ruoyi.**.mapper` 与 `classpath*:mapper/**/*Mapper.xml`。
-- 数据库、Redis、JWT、上传/日志路径由环境变量注入，真实值不入库。新增业务同步父 POM、启动模块依赖与 `deploy/backend/Dockerfile` 的 POM/jar 复制。
+- MyBatis 全局已开启 `mapUnderscoreToCamelCase=true`：`resultType` 指向实体时，`create_time` 等下划线列会自动映射到驼峰属性，不必再依赖手工别名；联表展示列、同名列或非实体投影仍使用显式 `resultMap`，不要假设自动映射能区分别名。新增业务同步父 POM、启动模块依赖与 `deploy/backend/Dockerfile` 的 POM/jar 复制。
+- 数据库、Redis、JWT、上传/日志路径由环境变量注入，真实值不入库。
 
 ### 2. 权限与数据范围
 
@@ -45,7 +46,7 @@
 - PageHelper 只作用于其后第一条查询：若 Service 在列表前有权限或字典查询，进入分页入口先保存分页参数并清理上下文，权限校验后再起**新页**；不要重挂旧 `Page` 或把重映射普通集合当分页结果返回。
 - 列表排序入口使用 `MousseSortUtils.startPage(白名单)`：只按代码常量映射生成排序 SQL，不把请求列、表达式或方向拼进 SQL；白名单、默认方向与恶意输入忽略有单测和真库场景。
 - 动态条件使用绑定参数 `#{}`；日期范围使用半开区间；表与联查列 collation 一致；明确 pageSize 默认值与上限。
-- 若业务需要编号，遵循“服务端事务分配、唯一约束、显式编号不回退”；使用 Redis 计数器时明确持久化/恢复边界，避免单独回滚造成重复。
+- 若业务需要编号，遵循“服务端事务分配、唯一约束、显式编号不回退”；使用 Redis 计数器时明确持久化/恢复边界，避免单独回滚造成重复。用数据库序列表并发递增时，不要以 `INSERT IGNORE` 建键后再 `SELECT ... FOR UPDATE`：前者对已存在行取共享锁，多事务升级排他锁会死锁；改为 `INSERT ... ON DUPLICATE KEY UPDATE next_value = next_value` 直接取排他锁，再读取并递增，并用多线程真库测试验证编号连续无重复。
 
 ## 三、前端机制
 

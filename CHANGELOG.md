@@ -2,6 +2,40 @@
 
 本文件记录慕斯模板自身的工程变更，使用中文标题与中文说明；面向使用者的版本说明在 `frontend/src/config/releaseNotes.ts`。由 `project-init` 派生的新项目会重置本文件并从自己的 `[未发布]` 开始，只保留基于慕斯模板初始化的溯源条目。
 
+## [0.2.1] - 2026-12-26
+
+本版修复模板在派生采购后台实测与复核中暴露的接入问题，并调整初始化体验；通用后台功能与演示业务流程保持不变。
+
+### 登录与初始密码体验
+
+- 基线参数 `sys.account.initPasswordModify` 默认值由 `1` 改为 `0`：新建项目的内置管理员与新用户首次登录后不再自动弹出「您的密码还是初始密码，请修改密码！」提示。用户可在「个人中心 → 修改密码」主动修改；管理员仍可在参数设置中显式开启初始密码修改策略或密码有效期提醒，原生可选能力保留。
+- 操作指南、README、初始化生成的用户更新说明与实现指南同步口径：强调首次登录后仍应尽快自行修改公开占位口令，不再声称系统会默认弹窗提醒。
+
+### 项目初始化：起始版本由用户确认
+
+- `init_project.py` 新增必填参数 `--version X.Y.Z`，只接受三段式数字版本并拒绝 `v` 前缀等非法输入；访谈阶段明确询问新项目从哪个版本号开始，不再静默沿用模板版本。
+- 起始版本同步写入 Maven 父工程与全部子模块父版本、`ruoyi.version`、`frontend/package.json` 与 `package-lock.json` 根版本、`frontend/src/settings.ts`、当前 `releaseNotes.ts` 条目、后端与部署 `application.yml`、Compose 头部版本与前后端镜像标签；示例增量 SQL、用户更新说明、实现指南与测试报告文件名均按项目起始版本生成，第三方依赖版本保持不变。
+- 初始化状态升级为 schema 2，分别记录模板真实版本与项目起始版本；`finalize_project.py` 校验产品元数据与项目起始版本一致后继续，CHANGELOG 同时保留模板溯源与项目起点。`project-init/SKILL.md`、README 与模板自测同步更新。
+
+### 项目初始化：保留操作指南
+
+- 操作指南不再是初始化清理对象：顶栏入口、`/guide` 独立页面、静态路由、检索与通用章节随派生项目保留，可直接作为新项目的帮助页面基础。
+- 模板专属的示例工单章节拆分到 `frontend/src/views/guide/demo.ts`；模板源仍完整展示示例说明。收尾器仅删除该文件与 `content.ts` 中的引用，移除示例章节后把「个人中心与常见问题」由第六章顺延为第五章，避免目录空号；页面标题改为中性文案「系统操作指南」。
+- 生成的 README「初始化待办」、实现指南与用户更新说明改为提示团队按自身菜单、角色与业务流程修订通用指南并补充业务章节；示例模块清理范围不变。
+
+### 后端接入与工程提示
+
+- `mybatis-config.xml` 开启 `mapUnderscoreToCamelCase=true`：业务实体使用 `resultType` 查询时，`create_time`、`applicant_id` 等下划线列自动映射为驼峰属性，修复实测中实体字段为 null 导致归属判断错误的问题；原生显式 `resultMap` 与联表别名不受影响。`project-development.md` 补充自动映射适用边界。
+- `project-development.md` 补充数据库序列表并发递增注意点：不要用 `INSERT IGNORE` 建键后再 `SELECT ... FOR UPDATE`，应使用 `INSERT ... ON DUPLICATE KEY UPDATE next_value = next_value` 直接取排他锁，并配多线程真库回归。
+
+### 自测与验证
+
+- 模板自测：`python -B .agents/hooks/check_template.py .` **通过 223 项检查**；`python -B .agents/hooks/check_template.py . --with-build` **通过 230 项检查**。测试以访谈起始版本 `1.4.0`（刻意不同于模板 `0.2.1`）在临时副本完成两阶段初始化与收尾，并验证缺少/非法 `--version` 不写入、项目元数据显示 1.4.0、指南保留且示例章节移除；随后在收尾后的临时项目上真实执行 `mvn -B -ntp package`、`npm ci`、`npm run lint`、`npm run typecheck`、`npm run build:prod` 全部成功并产出可运行 jar 与 `dist/index.html`。
+- 模板源后端：`mvn -B -ntp test` **BUILD SUCCESS**，common 9 + system 6 + demo 25 = **40 个测试**通过，0 失败/错误/跳过；`mvn -B -ntp -DskipTests package` 成功，`ruoyi-admin.jar` 87,802,200 字节。
+- 模板源前端：`npm run lint` 退出码 0，**0 error / 247 warning**（模板棘轮上限 252，未新增）；`npx vue-tsc --noEmit` 为既有 **169** 条基线，本次改动的指南文件无新增诊断；`npm run build:prod` 成功，`dist` 约 6.0 MB。
+- 静态门禁：`python e2e/run.py static -v` **5/5 通过**（版本四处一致 0.2.1、SQL 默认不改密提醒与幂等、权限对账、前端指南/皮肤/排序契约、Vue SFC 87 个文件）；版本标注钩子、CSV 列一致性检查与文档钩子自测（18 项）通过；`git diff --check` 通过。
+- 未执行：Docker 镜像与容器实跑、远端 CI、真实部署或版本发布；浏览器自动化为开发期本地自测，不等同人工复核。改动仅在本地 `fix/v0.2.1` 分支提交，待用户复核后再决定后续收尾。
+
 ## [0.2.0] - 2026-12-26
 
 本版聚焦模板自身的文档与协作治理、初始化部署协作以及默认头像与视觉资产；通用后台功能、示例流程与已有数据结构保持不变。用户已完成人工复核并确认收尾，版本冻结、归档并发布。

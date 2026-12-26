@@ -37,6 +37,8 @@ def main() -> int:
             errors.append(f"基线 SQL 仍含旧内置数据残留：{token}")
     if "'common'" in base or "普通角色" in base or re.search(r"insert into sys_role_menu values \('2',", base):
         errors.append("基线不应再内置 common/普通角色或其菜单授权")
+    if not re.search(r"insert into sys_config values\(7,\s*'用户管理-初始密码修改策略',\s*'sys\.account\.initPasswordModify',\s*'0',", base):
+        errors.append("基线应默认关闭初始密码修改提醒（sys.account.initPasswordModify=0），首次登录不弹改密提示；管理员仍可在参数设置中显式开启")
     if not demo_scripts:
         # 初始化收尾后的项目已清理示例模块与内置示例人员，只保留通用基线；新业务 SQL 由项目自己的契约守护。
         for item in errors:

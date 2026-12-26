@@ -2,7 +2,7 @@
  * 慕斯默认设置。版本号是界面展示的单一来源：页脚、登录页与更新日志当前版本都读取此处，
  * 发版时与 config/releaseNotes.ts、package.json 同步。
  */
-const version = '0.2.0'
+const version = '0.2.1'
 
 export default {
   version,

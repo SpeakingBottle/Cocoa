@@ -10,8 +10,8 @@
 <!-- /init:replace -->
 - **技术栈**：Spring Boot 4.0.8 / Java 17 / MyBatis / Redis / MySQL 8；Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia。顶层 `backend/` 是 Maven 多模块根，`frontend/` 是 Vue 工程；`backend/ruoyi-admin` 等 Maven 子模块名沿用上游，不因品牌改名再改内部构件名。
 - **核心资产**：若依原生用户、角色、菜单、部门、岗位、字典、参数、公告、日志与监控；统一管理页报头与筛选带、五皮肤、明暗、加载、空态与居中单卡登录视觉；品牌图形、装饰背景与默认头像属于可替换的基座资产，团队可按项目品牌与版权要求替换，个人上传头像始终优先。
-- **默认角色与管理员工号**：`admin` 角色为超级管理员，拥有全部权限；基线不预置普通业务角色。内置管理员工号为 `B0001`（昵称「慕斯」），首次登录后须修改初始口令；业务角色与工号由团队在「角色管理」「用户管理」中创建，不写入版本 SQL。正式权限以项目自己的 `doc/system-design/04-permission-matrix.csv` 为准。
-- **版本**：产品版本 `0.2.0` 的四处来源是 `backend/pom.xml`、`frontend/package.json`、`frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`。`CHANGELOG.md` 保留当前版本的变更与来源记录，之后从本项目自己的版本开始持续记录。
+- **默认角色与管理员工号**：`admin` 角色为超级管理员，拥有全部权限；基线不预置普通业务角色。内置管理员工号为 `B0001`（昵称「慕斯」），首次登录后应尽快自行修改初始口令（系统默认不在登录后弹出改密提示，管理员可在参数设置中按需开启）；业务角色与工号由团队在「角色管理」「用户管理」中创建，不写入版本 SQL。正式权限以项目自己的 `doc/system-design/04-permission-matrix.csv` 为准。
+- **版本**：产品版本的四处来源是 `backend/pom.xml`、`frontend/package.json`、`frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`，四处必须一致，当前值见 `frontend/package.json` 的 `version`。`CHANGELOG.md` 保留当前版本的变更与来源记录，之后从本项目自己的版本开始持续记录。
 - **边界**：交付面为桌面 Web 后台与响应式窄窗口、通用系统管理、项目首页与工程治理；品牌视觉、正式业务设计与上线环境由团队按项目实际补齐；仓库只保留配置占位值，不含真实凭证、私有地址或用户资料。
 
 ## ② 文档体系

@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# 慕斯 v0.2.0 最小通用部署：MySQL 8 + Redis 7 + 后端 + 前端 Nginx，全部从源码构建。
+# 慕斯 v0.2.1 最小通用部署：MySQL 8 + Redis 7 + 后端 + 前端 Nginx，全部从源码构建。
 # 使用：在 deploy 目录复制 .env.example 为 .env 并填写随机口令后执行
 #   docker compose up -d --build
 # 首次启动 MySQL 会自动执行 backend/sql 下的三份脚本（原生基线 → Quartz → 示例模块）。
@@ -59,7 +59,7 @@ services:
     build:
       context: ..
       dockerfile: deploy/backend/Dockerfile
-    image: mousse-backend:0.2.0
+    image: mousse-backend:0.2.1
     container_name: mousse-backend
     restart: unless-stopped
     depends_on:
@@ -100,7 +100,7 @@ services:
     build:
       context: ..
       dockerfile: deploy/frontend/Dockerfile
-    image: mousse-frontend:0.2.0
+    image: mousse-frontend:0.2.1
     container_name: mousse-frontend
     restart: unless-stopped
     depends_on:

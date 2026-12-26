@@ -302,8 +302,22 @@ def main() -> int:
                 errors.append(f"{rel}仍残留旧口径：{stale}")
     if "昵称+工号" not in releases or "排序" not in releases or "B0001" not in releases or "自动分配" not in releases:
         errors.append("用户发布说明需写明内置管理员工号 B0001、后续工号自动分配、昵称+工号展示与统一排序")
-    if (FE / "src/views/guide/content.ts").is_file() and ("B0005" not in releases or "B0002" not in releases or "B0004" not in releases):
-        errors.append("模板发布说明需写明 B0001–B0004 内置人员及后续从 B0005 自动分配")
+    guide_content = read("src/views/guide/content.ts") if (FE / "src/views/guide/content.ts").is_file() else ""
+    if not guide_content:
+        errors.append("缺少操作指南内容 content.ts；初始化收尾应保留通用操作指南")
+    elif "demoGuideChapters" in guide_content:
+        # 带示例工单章节的完整指南只应存在于仍包含示例模块与内置示例人员的仓库。
+        if "B0005" not in releases or "B0002" not in releases or "B0004" not in releases:
+            errors.append("含示例章节的发布说明需写明 B0001–B0004 内置人员及后续从 B0005 自动分配")
+        if not (FE / "src/views/guide/demo.ts").is_file():
+            errors.append("操作指南引用了 demoGuideChapters，但缺少独立的示例章节 demo.ts")
+    else:
+        if any(token in guide_content for token in ("示例工单", "示例角色", "'demo'", "B0002")):
+            errors.append("初始化收尾后的操作指南应保留通用章节并移除示例工单章节")
+        if not all(token in guide_content for token in ("一、使用前须知", "二、外观与主题", "三、首页与快捷入口", "四、系统管理", "五、个人中心与常见问题")):
+            errors.append("操作指南通用章节不完整或移除示例模块后章号未顺延")
+    if guide_content and "默认不会弹出修改密码提示" not in guide_content:
+        errors.append("操作指南应说明默认不弹出初始密码修改提示")
     # 新增用户默认工号：界面留空自动生成；后端在事务内用序列表行锁分配 B 系列顺序号，编辑不可清空。
     if 'placeholder="留空自动生成（B0001 起顺序递增）"' not in user_tpl2 or 'employeeId: [{ required: true' in user_tpl2:
         errors.append("新增用户表单应允许工号留空并提示 B 系列自动生成，不再强制手输")
