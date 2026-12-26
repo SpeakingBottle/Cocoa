@@ -1,10 +1,12 @@
 # 慕斯 项目开发指南（机制与接入规范）
 
-> 文档职责与协作流程以 `AGENTS.md` 为唯一导航；测试水位与验收边界见 `testing-strategy.md`；服务器访谈、私有目标档案和部署步骤见 `deployment.md`。本文只讲慕斯的工程机制、开发约定与新增业务接入清单。
+> 文档职责与协作流程以 `AGENTS.md` 为唯一导航；测试规则与验收边界见 `testing-strategy.md`；服务器访谈、私有目标档案和部署步骤见 `deployment.md`。本文只讲慕斯的工程机制、开发约定与新增业务接入清单。
 
 ## 一、项目现状与工程资产
 
+<!-- init:replace id="project-dev-intro" -->
 慕斯（Mousse）是 Cocoa 的后台管理领域模板：通用后台基座与治理资产可运行，真实业务按独立模块接入。`doc/system-design/` 记录系统设计真源；演示模块只用于展示基座效果，不属于模板契约，初始化时会清理。
+<!-- /init:replace -->
 
 - **技术基座**：Spring Boot 4 多模块后端 + Vue 3/TypeScript/Vite 前端，若依原生通用能力保留为系统管理底座；品牌、版权、数据库名与 Compose 服务名已使用本项目身份。
 - **内部技术命名**：`--ms-` 令牌、`ms-` 类名、`com.ruoyi` 包与 `ruoyi-*` Maven 子模块是基础技术标识，不要求随品牌改名。

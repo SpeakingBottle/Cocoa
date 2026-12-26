@@ -27,13 +27,23 @@ import tempfile
 from pathlib import Path
 
 IGNORE = shutil.ignore_patterns(".git", "node_modules", "target", "dist", "__pycache__", ".pytest_cache", ".playwright-mcp")
+# 仅保留“新项目从零开始”的记录与设计骨架；共享活文档直接来自根仓库，不再维护整篇副本。
 ASSETS = [
-    "README.md.tmpl", "AGENTS.md.tmpl", "releaseNotes.ts.tmpl",
-    "PULL_REQUEST_TEMPLATE.md.tmpl", "bug_report.yml.tmpl", "feature_request.yml.tmpl",
-    "e2e_README.md.tmpl", "implementation-guide.md.tmpl", "test-report.md.tmpl",
+    "releaseNotes.ts.tmpl", "implementation-guide.md.tmpl", "test-report.md.tmpl",
     "system-design_README.md.tmpl", "system-design_02-page-design.md.tmpl", "system-design_03-business-flow.md.tmpl",
-    "examples_demo-ticket_README.md.tmpl", "deployment.md.tmpl", "project-development.md.tmpl",
-    "testing-strategy.md.tmpl", "local-rebuild.md.tmpl", "regression-checklist.md.tmpl", "go-live-checklist.md.tmpl",
+    "examples_demo-ticket_README.md.tmpl",
+]
+# 这些活文档已收归根仓库单一同源，收尾器只做原地派生；整篇副本若回归会使口径再次分叉。
+RETIRED_ASSETS = [
+    "AGENTS.md.tmpl", "README.md.tmpl", "project-development.md.tmpl", "testing-strategy.md.tmpl",
+    "deployment.md.tmpl", "local-rebuild.md.tmpl", "regression-checklist.md.tmpl", "go-live-checklist.md.tmpl",
+    "e2e_README.md.tmpl", "PULL_REQUEST_TEMPLATE.md.tmpl", "bug_report.yml.tmpl", "feature_request.yml.tmpl",
+]
+SHARED_DOCS = [
+    "AGENTS.md", "README.md", "doc/system-develop/project-development.md", "doc/system-develop/testing-strategy.md",
+    "doc/system-develop/deployment.md", "doc/system-develop/local-rebuild.md", "doc/system-develop/regression-checklist.md",
+    "doc/system-develop/go-live-checklist.md", "e2e/README.md", ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/feature_request.yml",
 ]
 REQUIRED = [
     ".template-version", ".template-manifest.json", "AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE",
@@ -92,6 +102,8 @@ def versions(root: Path) -> dict[str, str]:
 def check_source(root: Path, c: Checker) -> str:
     for rel in REQUIRED:
         c.require((root / rel).exists(), f"缺少模板文件或目录：{rel}")
+    for retired in RETIRED_ASSETS:
+        c.require(not (root / ".agents/skills/project-init/assets" / retired).exists(), f"已收归根文档的整篇模板不应回归：{retired}")
     version = text(root / ".template-version").strip()
     c.require(re.fullmatch(r"\d+\.\d+\.\d+", version) is not None, f".template-version 不是语义化版本：{version!r}")
     manifest = json.loads(text(root / ".template-manifest.json") or "{}")
@@ -318,7 +330,7 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
         and "## ⑥ 安全与发布红线" not in agents,
         "生成项目 AGENTS.md 缺少人工复核硬门禁，或仍含任务完成定义/安全与发布红线",
     )
-    c.require("doc/examples/demo-ticket/" in agents and "doc/system-design/" in agents and "不是杏子的正式需求" in agents, "AGENTS.md 未区分正式设计与示例参考")
+    c.require("doc/system-design/" in agents and "doc/system-design/04-permission-matrix.csv" in agents and "demo-ticket" not in agents, "生成项目 AGENTS.md 未指向正式设计真源或仍带示例模块说明")
     c.require("project-init" not in agents and "模板自身" not in agents, "AGENTS.md 仍残留模板入口说明")
     c.require("的集成分支是自己的 `main`" in agents and "合回杏子的 `main`" in agents, "生成项目 AGENTS.md 未明确使用自己的 main 分支")
     generated_stage_headings = (
@@ -349,16 +361,16 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
         and "全面审查通过后紧接系统部署" in readme,
         "生成项目 README 缺少开发工作流、质量门禁或 main 发布口径，或阶段顺序不是人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布",
     )
-    c.require("## 部署目标（初始化访谈记录）" in readme and "已有可用服务器" in readme and "当前尚未执行真实部署" in readme.split("## 部署目标（初始化访谈记录）", 1)[1].split("## 快速开始", 1)[0], "生成项目 README 未记录部署访谈状态或误称已部署")
+    c.require("## 部署目标" in readme and "已有可用服务器" in readme and "当前尚未执行真实部署" in readme.split("## 部署目标", 1)[1].split("## 快速开始", 1)[0], "生成项目 README 未记录部署访谈状态或误称已部署")
     profile = text(work / "deploy/target.local.env")
     c.require(all(token in profile for token in ("DEPLOY_TARGET=server", "DEPLOY_HOST=203.0.113.10", "DEPLOY_SSH_PORT=2222", "DEPLOY_SSH_USER=deployer", "DEPLOY_SSH_KEY_REF=~/.ssh/apricot_deploy", "DEPLOY_DOMAIN=deploy.example.test", "DEPLOY_RUNTIME=docker-compose", "DEPLOY_DIR=/opt/apricot", "当前尚未执行真实部署")), "本机部署目标档案未按访谈写入非敏感字段或误称已部署")
     c.require("DEPLOY_TARGET=undecided" in text(work / "deploy/target.local.env.example") and "target.local.env" in text(work / "deploy/.gitignore") and "deploy/target.local.env" in text(work / ".dockerignore"), "受跟踪占位档案、git 忽略或 Docker 构建排除未同步")
     generated_deployment = text(work / "doc/system-develop/deployment.md")
-    c.require("apricot-mysql" in generated_deployment and "已有可用服务器" in generated_deployment and "合回集成分支 `main`" in generated_deployment, "生成的部署手册未使用项目身份或未写入访谈状态")
+    c.require("apricot-mysql" in generated_deployment and "已有可用服务器" in generated_deployment and "合回本项目的目标集成分支" in generated_deployment and "init:" not in generated_deployment, "生成的部署手册未使用项目身份、未写入访谈状态或残留初始化标记")
     c.require("tech-debt" not in generated_deployment and "技术债" not in generated_deployment, "生成的部署手册仍引用债务台账")
     generated_testing = text(work / "doc/system-develop/testing-strategy.md")
-    c.require("`LOCAL_SUITE = []`" in generated_testing and "模板自测与生成物构建" not in generated_testing and "40 项：" not in generated_testing, "生成项目的测试策略未重置为项目起点或仍抄用基座自测计数")
-    c.require("`doc/v0.2.0-test-report.md`" in generated_testing.replace(f"v{version}", "v0.2.0") if version == "0.2.0" else True, "生成项目的测试策略未指向项目报告")
+    c.require("质量基线（以实测为准）" in generated_testing and "实测计数与证据只写入" in generated_testing and all(token not in generated_testing for token in ("40 项", "47 项", "247", "LOCAL_SUITE = []", "初始化生成")), "生成项目的测试策略未使用通用质量基线或仍抄用基座实例计数")
+    c.require("`doc/vX.Y.Z-test-report.md`" in generated_testing and "测试报告" in generated_testing, "生成项目的测试策略未说明版本测试报告口径")
     notes = text(work / "frontend/src/config/releaseNotes.ts")
     c.require(f"version: '{version}'" in notes and "date: '2030-01-02'" in notes, "releaseNotes 版本或发布日期不正确")
     c.require("杏子初始化版本：面向社区运营团队的活动筹备与协作后台" in notes and "原创" not in notes.split("export const releaseNotes", 1)[-1], "releaseNotes 未使用项目定位或仍冒称原创品牌")
@@ -369,6 +381,7 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     c.require(pkg.get("description") == "杏子 · 面向社区运营团队的活动筹备与协作后台", "package.json description 未按定位更新")
     for rel, marker in ((".github/PULL_REQUEST_TEMPLATE.md", "杏子（Apricot）"), (".github/ISSUE_TEMPLATE/bug_report.yml", "杏子可复现的问题"), (".github/ISSUE_TEMPLATE/feature_request.yml", "为杏子提交")):
         c.require(marker in text(work / rel), f"{rel} 未生成项目专属模板")
+    c.require(all("<!-- init:" not in text(work / rel) and "<!-- /init:" not in text(work / rel) for rel in SHARED_DOCS), "收尾后共享文档仍残留初始化区块标记")
 
     # 界面文案：登录为居中单卡且无项目介绍；首页保留欢迎块与快捷入口并随品牌改名。
     login = text(work / "frontend/src/views/login.vue")

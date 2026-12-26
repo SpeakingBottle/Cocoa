@@ -8,13 +8,13 @@ description: "Use when creating a new project from the Mousse admin template —
 慕斯是可直接运行的后台管理领域模板。派生新项目时，本技能用两个受版本控制的脚本完成初始化：
 
 1. `init_project.py`：机械、可复核地更换品牌、版权、年份、路径并重置 CHANGELOG；示例 SQL 同步改为项目当前初始版本文件 `<slug>_v<模板版本>.sql`；写入一次性收尾状态。
-2. `finalize_project.py`：按访谈得到的项目定位、部署目标生成项目专属说明、用户更新说明、部署手册口径、私有目标档案与设计待办；清理示例模块（前后端、SQL、本地场景与类型出口，含示例角色与示例人员）、操作指南（独立页、顶栏入口与路由）与一切模板入口/模板专用 CI；不生成独立债务文件；过滤生成基线，只保留超级管理员 `B0001`、`admin` 角色与根部门并把默认工号序列归位到 `B0002`；首页保留并随品牌改名；生成项目以 `main` 为集成分支；写入前做完整残留预检。
+2. `finalize_project.py`：按访谈得到的项目定位、部署目标对根文档原地派生（共享说明、治理与部署文档从根文件同源改写，仅少量项目记录与设计骨架从 assets 模板生成），写入部署口径、私有目标档案与设计待办；清理示例模块（前后端、SQL、本地场景与类型出口，含示例角色与示例人员）、操作指南（独立页、顶栏入口与路由）与一切模板入口/模板专用 CI；不生成独立债务文件；过滤生成基线，只保留超级管理员 `B0001`、`admin` 角色与根部门并把默认工号序列归位到 `B0002`；首页保留并随品牌改名；生成项目以 `main` 为集成分支；写入前做完整残留预检。
 
 两个脚本都支持预检，只有 `--apply` 才写入。模板自身继续以慕斯迭代，不在自身运行本技能。
 
 ## 边界
 
-- **做**：访谈项目身份、部署目标与保留范围；替换默认品牌和用户可见文案；生成 README/AGENTS/用户更新说明/Issue 与 PR 模板/实现与测试骨架；按访谈生成本机私有部署目标档案并同步 deployment.md 口径；归档示例设计、建立正式设计待办；把项目集成分支落为 `main`；验证并清理模板入口。
+- **做**：访谈项目身份、部署目标与保留范围；替换默认品牌和用户可见文案；原地派生 README/AGENTS/开发与测试等共享文档并替换身份与访谈区块，生成用户更新说明/实现与测试骨架；按访谈生成本机私有部署目标档案并同步 deployment.md 口径；归档示例设计、建立正式设计待办；把项目集成分支落为 `main`；验证并清理模板入口。
 - **不做**：改技术栈、生成真实业务需求与数据字典内容、重写业务模块、修改若依原生包名或模板自身；不伪造原创品牌美术；不新增部署技能、不实际连接服务器、不购买/配置云资源、不代填任何密钥。示例模块固定清理，不提供保留选项。
 - **不替用户决定**：新项目名称、定位、版权人、是否有服务器及真实部署目标；不编造需求、环境信息、测试结果或用户确认。
 
@@ -71,11 +71,11 @@ description: "Use when creating a new project from the Mousse admin template —
 | 品牌文件/路径 | 同上 | 含 `Mousse*` 组件目录、`mousseLoading.ts`、`login-mousse.svg`、`mousse_v0.1.0.sql` 及全部引用 |
 | `CHANGELOG.md` | 同上重置，收尾时追加 | 新项目 `[未发布]` 初始条目，保留“基于慕斯模板初始化”的溯源；不继承慕斯自身版本日志 |
 | `.template-version`、`.template-manifest.json` | `init_project.py --apply` 移除，`.init-state.json` 供收尾 | 状态只含项目身份与模板版本，随 `project-init` 目录在收尾时删除 |
-| `README.md`、`AGENTS.md` | `finalize_project.py` 生成项目专属初稿 | 填入定位、技术栈、启动命令、治理与人工复核；`AGENTS.md` 同时是唯一文档导航。明确从本项目 `main` 拉功能分支，固定顺序为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，归档后自动合回 `main`；系统部署在全面审查之后紧接执行，仅针对已确认目标，不随发布自动发生；不是只改品牌名 |
+| `README.md`、`AGENTS.md` | `finalize_project.py` 在原地派生共享初稿 | 填入定位、技术栈、启动命令、治理与人工复核；`AGENTS.md` 同时是唯一文档导航。明确从本项目 `main` 拉功能分支，固定顺序为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，归档后自动合回 `main`；系统部署在全面审查之后紧接执行，仅针对已确认目标，不随发布自动发生；不是只改品牌名 |
 | 首页与 `package.json` description | `finalize_project.py` 复核并改写 | 首页保留：欢迎块标题随品牌名替换、快捷入口默认项按当前账号真实可见菜单过滤；`package.json` description 使用访谈定位 |
 | `frontend/src/config/releaseNotes.ts` | `finalize_project.py` 生成初稿 | 只描述初始化阶段已具备的能力，不声称已有原创品牌或正式业务 |
-| `.github/PULL_REQUEST_TEMPLATE.md`、Issue 表单、`config.yml` | 前两者生成项目版，`config.yml` 模板外链删除 | 不再指向模板作者或模板仓库 |
-| `e2e/README.md`、`doc/system-develop/*` | 生成/改写为项目口径 | 移除模板自测、模板源状态与一次性工具入口；部署手册整篇按本项目生成并写入访谈状态；测试策略给出初始化起点；不生成 `tech-debt.md` 或独立索引文件 |
+| `.github/PULL_REQUEST_TEMPLATE.md`、Issue 表单、`config.yml` | 前两者随根模板品牌替换并沿用通用口径，`config.yml` 模板外链删除 | 不再指向模板作者或模板仓库 |
+| `e2e/README.md`、`doc/system-develop/*` | 从根文档原地派生并写入项目状态 | 删除模板专用/根仓库维护区块，替换部署访谈与分支等少量项目区块；不生成 `tech-debt.md` 或独立索引文件 |
 | `deploy/target.local.env`、`deploy/target.local.env.example` | `finalize_project.py --apply` 生成私有档案；示例由品牌阶段更新 slug | 档案只保存在本机并被忽略，含 `DEPLOY_TARGET` 与访谈得到的非敏感值；仓库仅有示例；不存口令/私钥正文，不作为应用密钥配置，不实际部署 |
 | `doc/vX.Y.Z-implementation-guide.md`、`doc/vX.Y.Z-test-report.md`（版本取自状态，当前为 `v0.2.0`） | 覆盖为项目初始化骨架；`doc/history-version/` 清理为空目录 | 状态写明进行中/待实测，人工复核待用户确认；记录部署访谈状态与未部署事实，不继承模板交付历史或模板自身归档 |
 | `doc/system-design/*` | 原四份移入 `doc/examples/demo-ticket/` 并加用途说明；正式目录生成待办骨架 | 两份 CSV 只有表头；README、页面与流程写清要确认的问题，不编造需求 |
