@@ -54,6 +54,9 @@ public class SysJob extends BaseEntity
     @Excel(name = "任务状态", readConverterExp = "0=正常,1=暂停")
     private String status;
 
+    /** 创建者展示名（非库列）：昵称+工号，供任务详情展示，不参与写入。 */
+    private String createByName;
+
     public Long getJobId()
     {
         return jobId;
@@ -148,6 +151,16 @@ public class SysJob extends BaseEntity
     public void setStatus(String status)
     {
         this.status = status;
+    }
+
+    public String getCreateByName()
+    {
+        return createByName;
+    }
+
+    public void setCreateByName(String createByName)
+    {
+        this.createByName = createByName;
     }
 
     @Override

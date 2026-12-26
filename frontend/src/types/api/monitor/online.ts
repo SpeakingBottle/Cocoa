@@ -2,7 +2,7 @@
 export interface OnlineQueryParams {
   /** 登录地址 */
   ipaddr?: string;
-  /** 用户名称 */
+  /** 工号 */
   userName?: string;
 }
 
@@ -12,8 +12,12 @@ export interface SysUserOnline {
   tokenId?: string;
   /** 部门名称 */
   deptName?: string;
-  /** 用户名称 */
+  /** 工号 */
   userName?: string;
+  /** 昵称 */
+  nickName?: string;
+  /** 展示名：昵称+工号 */
+  displayName?: string;
   /** 登录IP */
   ipaddr?: string;
   /** 登录地址 */

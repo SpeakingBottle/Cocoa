@@ -112,6 +112,7 @@ import usePermissionStore from '@/store/modules/permission'
 import { getSkin } from '@/config/skins'
 import MousseChangelog from '@/components/MousseChangelog/index.vue'
 import defaultSettings from '@/settings'
+import { formatPersonName } from '@/utils/person'
 import {
   SHORTCUT_MAX,
   SHORTCUT_NAME_MAX,
@@ -141,7 +142,7 @@ function openAppearance(): void {
   openSkin?.()
 }
 
-const displayName = computed(() => userStore.nickName || userStore.name || '朋友')
+const displayName = computed(() => formatPersonName(userStore.nickName, userStore.name, '朋友'))
 const greeting = computed(() => {
   const hour = new Date().getHours()
   if (hour < 6) return '夜深了'

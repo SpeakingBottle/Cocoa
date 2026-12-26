@@ -5,7 +5,7 @@ import type { PageDomain, AjaxResult, BaseEntity } from "../common";
 
 /** 用户分页查询参数 */
 export interface UserQueryParams extends PageDomain {
-  /** 用户名称 */
+  /** 工号或昵称关键词 */
   userName?: string;
   /** 手机号码 */
   phonenumber?: string;
@@ -34,9 +34,9 @@ export interface SysUser extends BaseEntity {
   userId?: number;
   /** 部门ID */
   deptId?: number;
-  /** 用户账号 */
+  /** 工号 */
   userName?: string;
-  /** 用户昵称 */
+  /** 昵称 */
   nickName?: string;
   /** 用户邮箱 */
   email?: string;
@@ -48,7 +48,7 @@ export interface SysUser extends BaseEntity {
   avatar?: string;
   /** 密码 */
   password?: string;
-  /** 账号状态（0正常 1停用） */
+  /** 状态（0正常 1停用） */
   status?: '0' | '1';
   /** 部门对象 */
   dept?: SysDept;
@@ -58,6 +58,10 @@ export interface SysUser extends BaseEntity {
   topDeptName?: string;
   /** 已分配角色名称（列表派生字段，多个以「、」连接） */
   roleNames?: string;
+  /** 创建者展示名（后端派生：昵称+工号） */
+  createByName?: string;
+  /** 更新者展示名（后端派生：昵称+工号） */
+  updateByName?: string;
   /** 角色组 */
   roleIds?: number[];
   /** 岗位组 */
@@ -70,7 +74,7 @@ export interface SysUser extends BaseEntity {
 
 /** 注册信息 */
 export interface SysRegister {
-  /** 用户账号 */
+  /** 工号 */
   userName?: string;
   /** 密码 */
   password?: string;

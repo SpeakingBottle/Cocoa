@@ -23,7 +23,7 @@
         <div class="notice-meta">
           <span class="meta-item">
             <el-icon><User /></el-icon>
-            <span>{{ detail.createBy || '—' }}</span>
+            <span>{{ detail.createByName || detail.createBy || '—' }}</span>
           </span>
           <span class="meta-item">
             <el-icon><Clock /></el-icon>

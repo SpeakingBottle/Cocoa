@@ -22,7 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectLogsByTicketId" resultMap="DemoTicketLogVoResult">
         select l.log_id, l.action, l.from_status, l.to_status, l.operator_id,
-               coalesce(nullif(u.nick_name, ''), u.user_name) as operator_name,
+               concat(ifnull(u.nick_name, ''), ifnull(u.user_name, '')) as operator_name,
                l.remark, l.create_time
         from demo_ticket_log l
         left join sys_user u on u.user_id = l.operator_id

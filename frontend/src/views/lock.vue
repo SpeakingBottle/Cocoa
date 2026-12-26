@@ -26,7 +26,7 @@
               </svg>
             </span>
           </div>
-          <div class="lock-username">{{ userStore.nickName }}</div>
+          <div class="lock-username">{{ lockDisplayName }}</div>
           <div class="lock-hint">系统已锁定，请输入密码解锁</div>
         </div>
 
@@ -85,6 +85,7 @@ import useUserStore from '@/store/modules/user'
 import useLockStore from '@/store/modules/lock'
 import { unlockScreen } from '@/api/login'
 import defAva from '@/assets/images/profile.jpg'
+import { formatPersonName } from '@/utils/person'
 
 /**
  * 锁屏页：全屏粒子底 + 时钟 + 解锁卡。
@@ -110,6 +111,7 @@ interface LockParticle {
 const router = useRouter()
 const userStore = useUserStore()
 const lockStore = useLockStore()
+const lockDisplayName = computed(() => formatPersonName(userStore.nickName, userStore.name, '—'))
 
 const password = ref<string>('')
 const passwordVisible = ref<boolean>(false)

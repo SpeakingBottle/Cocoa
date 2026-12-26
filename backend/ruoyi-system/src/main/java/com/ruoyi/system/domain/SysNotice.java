@@ -32,6 +32,9 @@ public class SysNotice extends BaseEntity
     /** 公告状态（0正常 1关闭） */
     private String status;
 
+    /** 创建者展示名（非库列）：昵称+工号，由查询语句按 create_by 关联 sys_user 派生。 */
+    private String createByName;
+
     /** 是否已读 */
     @JsonProperty("isRead")
     private boolean isRead;
@@ -97,6 +100,16 @@ public class SysNotice extends BaseEntity
     public void setIsRead(boolean isRead)
     {
         this.isRead = isRead;
+    }
+
+    public String getCreateByName()
+    {
+        return createByName;
+    }
+
+    public void setCreateByName(String createByName)
+    {
+        this.createByName = createByName;
     }
 
     @Override

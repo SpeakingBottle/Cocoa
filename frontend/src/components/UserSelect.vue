@@ -33,8 +33,10 @@
  * 1. 只有输入非空关键字才请求候选，空关键字清空候选并保留已选回显；
  * 2. 候选由宿主通过 fetchUsers 注入，组件负责竞态丢弃、加载态与展示；
  * 3. 已选项通过 seed 注入，避免 el-select 找不到标签时直接显示 user_id；
- * 4. 标签统一为「昵称 + 账号」，缺一项回退另一项，都缺时显示「用户#id」。
+ * 4. 标签统一为「昵称 + 工号」，缺一项回退另一项，都缺时显示「用户#id」。
  */
+import { formatPersonName } from '@/utils/person'
+
 export interface UserOption {
   userId?: number | string | null
   nickName?: string | null
@@ -64,8 +66,8 @@ const props = withDefaults(defineProps<{
   modelValue: undefined,
   multiple: false,
   seed: () => [],
-  placeholder: '输入昵称或账号搜索',
-  emptyText: '输入昵称或账号搜索',
+  placeholder: '输入昵称或工号搜索',
+  emptyText: '输入昵称或工号搜索',
   noDataText: '无匹配用户',
   clearable: true,
   disabled: false,
@@ -152,12 +154,9 @@ function handleVisibleChange(visible: boolean) {
   loading.value = false
 }
 
-/** 统一标签：昵称 + 账号，缺一项回退另一项，都缺回退「用户#id」。 */
+/** 统一标签：昵称 + 工号，缺一项回退另一项，都缺回退「用户#id」。 */
 function userLabel(user: UserOption) {
-  const nick = (user?.nickName || '').trim()
-  const account = (user?.userName || '').trim()
-  if (nick && account && nick !== account) return nick + account
-  return nick || account || `用户#${user?.userId ?? ''}`
+  return formatPersonName(user?.nickName, user?.userName, `用户#${user?.userId ?? ''}`)
 }
 
 /** 候选标签 = 统一标签 + 宿主附加注记。 */

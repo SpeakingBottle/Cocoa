@@ -1,21 +1,19 @@
 <template>
   <el-drawer title="用户信息详情" v-model="visible" direction="rtl" :size="isMobileViewport ? '100%' : '620px'"
              append-to-body :before-close="handleClose" class="detail-drawer user-detail-drawer" @closed="reset">
-    <!-- 头部改成身份条：头像 + 姓名 + 状态 + 账号 / 部门。
+    <!-- 头部改成身份条：头像 + 昵称工号合并展示名 + 状态 + 部门。
          打开抽屉时先用列表行预填，数据回来后再补齐，避免标题区先空一下 -->
     <template #header>
       <div class="user-detail-head">
         <el-avatar :size="52" :src="avatarSrc" class="user-detail-head__avatar" @error="avatarSrc = defAva" />
         <div class="user-detail-head__main">
           <div class="user-detail-head__line">
-            <span class="user-detail-head__name">{{ info.nickName || '用户详情' }}</span>
+            <span class="user-detail-head__name">{{ personDisplayName(info, '用户详情') }}</span>
             <el-tag v-if="info.status" :type="info.status === '0' ? 'success' : 'danger'" size="small" effect="light" round>
               {{ info.status === '0' ? '正常' : '停用' }}
             </el-tag>
           </div>
           <div class="user-detail-head__meta">
-            <span>{{ info.userName || '—' }}</span>
-            <span class="user-detail-head__sep" aria-hidden="true">·</span>
             <span>{{ departmentText }}</span>
           </div>
         </div>
@@ -28,11 +26,11 @@
         <h4 class="user-detail-section__title">基本信息</h4>
         <div class="user-detail-grid">
           <div class="user-detail-row">
-            <span class="user-detail-row__label">用户名称</span>
+            <span class="user-detail-row__label">昵称</span>
             <span class="user-detail-row__value">{{ text(info.nickName) }}</span>
           </div>
           <div class="user-detail-row">
-            <span class="user-detail-row__label">登录账号</span>
+            <span class="user-detail-row__label">工号</span>
             <span class="user-detail-row__value">{{ text(info.userName) }}</span>
           </div>
           <div class="user-detail-row">
@@ -85,7 +83,7 @@
         <div class="user-detail-grid">
           <div class="user-detail-row">
             <span class="user-detail-row__label">创建者</span>
-            <span class="user-detail-row__value">{{ text(info.createBy) }}</span>
+            <span class="user-detail-row__value">{{ text(info.createByName || info.createBy) }}</span>
           </div>
           <div class="user-detail-row">
             <span class="user-detail-row__label">创建时间</span>
@@ -93,7 +91,7 @@
           </div>
           <div class="user-detail-row">
             <span class="user-detail-row__label">更新者</span>
-            <span class="user-detail-row__value">{{ text(info.updateBy) }}</span>
+            <span class="user-detail-row__value">{{ text(info.updateByName || info.updateBy) }}</span>
           </div>
           <div class="user-detail-row">
             <span class="user-detail-row__label">更新时间</span>
@@ -124,6 +122,7 @@ import { getUser } from '@/api/system/user'
 import type { SysUser } from '@/types/api/system/user'
 import type { SysRole } from '@/types/api/system/role'
 import type { SysPost } from '@/types/api/system/post'
+import { personDisplayName } from '@/utils/person'
 
 const { width } = useWindowSize()
 const isMobileViewport = computed(() => width.value > 0 && width.value <= 768)
@@ -222,7 +221,7 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-/* 头部身份条：头像 + 姓名 / 状态 + 账号 · 部门 */
+/* 头部身份条：头像 + 昵称工号合并展示名 / 状态 + 部门 */
 .user-detail-head {
   display: flex;
   align-items: center;

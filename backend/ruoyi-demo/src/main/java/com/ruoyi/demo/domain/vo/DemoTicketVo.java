@@ -37,6 +37,9 @@ public class DemoTicketVo implements Serializable
 
     private String updateBy;
 
+    /** 最近更新人展示名（非库列）：昵称+工号。 */
+    private String updateByName;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
@@ -188,6 +191,16 @@ public class DemoTicketVo implements Serializable
     public void setUpdateBy(String updateBy)
     {
         this.updateBy = updateBy;
+    }
+
+    public String getUpdateByName()
+    {
+        return updateByName;
+    }
+
+    public void setUpdateByName(String updateByName)
+    {
+        this.updateByName = updateByName;
     }
 
     public Date getUpdateTime()

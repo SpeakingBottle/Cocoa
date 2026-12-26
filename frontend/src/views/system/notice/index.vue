@@ -10,10 +10,10 @@
                @keyup.enter="handleQuery"
             />
          </el-form-item>
-         <el-form-item label="操作人员" prop="createBy">
+         <el-form-item label="创建人工号" prop="createBy">
             <el-input
                v-model="queryParams.createBy"
-               placeholder="请输入操作人员"
+               placeholder="请输入创建人工号"
                clearable
                style="width: 200px"
                @keyup.enter="handleQuery"
@@ -89,7 +89,11 @@
                <dict-tag :options="sys_notice_status" :value="scope.row.status" />
             </template>
          </el-table-column>
-         <el-table-column label="创建者" align="center" prop="createBy" width="100" />
+         <el-table-column label="创建人员" align="center" prop="createByName" width="150" :show-overflow-tooltip="true">
+            <template #default="scope">
+               <span>{{ scope.row.createByName || scope.row.createBy || '—' }}</span>
+            </template>
+         </el-table-column>
          <el-table-column label="创建时间" align="center" prop="createTime" width="100">
             <template #default="scope">
                <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>

@@ -72,7 +72,7 @@ public class SysRegisterService
         }
         else if (!userService.checkUserNameUnique(sysUser))
         {
-            msg = "保存用户'" + username + "'失败，注册账号已存在";
+            msg = "保存用户'" + username + "'失败，该工号已存在";
         }
         else
         {

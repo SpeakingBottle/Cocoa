@@ -34,6 +34,8 @@ export interface DemoTicketVo {
   createBy?: string
   createTime?: string
   updateBy?: string
+  /** 最近更新人展示名（后端派生：昵称+工号） */
+  updateByName?: string
   updateTime?: string | null
 }
 

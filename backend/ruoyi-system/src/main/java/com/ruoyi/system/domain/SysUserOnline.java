@@ -13,8 +13,14 @@ public class SysUserOnline
     /** 部门名称 */
     private String deptName;
 
-    /** 用户名称 */
+    /** 工号（登录标识） */
     private String userName;
+
+    /** 昵称 */
+    private String nickName;
+
+    /** 人员展示名：昵称+工号 */
+    private String displayName;
 
     /** 登录IP地址 */
     private String ipaddr;
@@ -59,6 +65,26 @@ public class SysUserOnline
     public void setUserName(String userName)
     {
         this.userName = userName;
+    }
+
+    public String getNickName()
+    {
+        return nickName;
+    }
+
+    public void setNickName(String nickName)
+    {
+        this.nickName = nickName;
+    }
+
+    public String getDisplayName()
+    {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName)
+    {
+        this.displayName = displayName;
     }
 
     public String getIpaddr()

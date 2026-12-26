@@ -46,6 +46,9 @@ public class SysOperLog extends BaseEntity
     @Excel(name = "操作人员")
     private String operName;
 
+    /** 操作人员展示名（非库列）：昵称+工号，由查询语句关联 sys_user 派生。 */
+    private String operByName;
+
     /** 部门名称 */
     @Excel(name = "部门名称")
     private String deptName;
@@ -265,5 +268,15 @@ public class SysOperLog extends BaseEntity
     public void setCostTime(Long costTime)
     {
         this.costTime = costTime;
+    }
+
+    public String getOperByName()
+    {
+        return operByName;
+    }
+
+    public void setOperByName(String operByName)
+    {
+        this.operByName = operByName;
     }
 }

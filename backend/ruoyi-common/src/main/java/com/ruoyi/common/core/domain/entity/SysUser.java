@@ -32,12 +32,12 @@ public class SysUser extends BaseEntity
     @Excel(name = "部门编号", type = Type.IMPORT)
     private Long deptId;
 
-    /** 用户账号 */
-    @Excel(name = "登录名称")
+    /** 工号（登录标识，沿用库列 user_name） */
+    @Excel(name = "工号")
     private String userName;
 
-    /** 用户昵称 */
-    @Excel(name = "用户名称")
+    /** 昵称 */
+    @Excel(name = "昵称")
     private String nickName;
 
     /** 用户邮箱 */
@@ -59,7 +59,7 @@ public class SysUser extends BaseEntity
     private String password;
 
     /** 账号状态（0正常 1停用） */
-    @Excel(name = "账号状态", readConverterExp = "0=正常,1=停用")
+    @Excel(name = "状态", readConverterExp = "0=正常,1=停用")
     private String status;
 
     /** 删除标志（0代表存在 2代表删除） */
@@ -92,6 +92,12 @@ public class SysUser extends BaseEntity
 
     /** 已分配角色名称（非库列）：用户管理列表展示用，多角色以顿号连接，不参与写入。 */
     private String roleNames;
+
+    /** 创建者展示名（非库列）：创建人工号对应的「昵称+工号」，不参与写入。 */
+    private String createByName;
+
+    /** 更新者展示名（非库列）：更新人工号对应的「昵称+工号」，不参与写入。 */
+    private String updateByName;
 
     /** 角色组 */
     private Long[] roleIds;
@@ -149,9 +155,9 @@ public class SysUser extends BaseEntity
         this.nickName = nickName;
     }
 
-    @Xss(message = "用户账号不能包含脚本字符")
-    @NotBlank(message = "用户账号不能为空")
-    @Size(min = 0, max = 30, message = "用户账号长度不能超过30个字符")
+    @Xss(message = "工号不能包含脚本字符")
+    @NotBlank(message = "工号不能为空")
+    @Size(min = 0, max = 30, message = "工号长度不能超过30个字符")
     public String getUserName()
     {
         return userName;
@@ -334,6 +340,26 @@ public class SysUser extends BaseEntity
     public void setRoleId(Long roleId)
     {
         this.roleId = roleId;
+    }
+
+    public String getCreateByName()
+    {
+        return createByName;
+    }
+
+    public void setCreateByName(String createByName)
+    {
+        this.createByName = createByName;
+    }
+
+    public String getUpdateByName()
+    {
+        return updateByName;
+    }
+
+    public void setUpdateByName(String updateByName)
+    {
+        this.updateByName = updateByName;
     }
 
     @Override

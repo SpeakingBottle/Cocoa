@@ -10,10 +10,10 @@
                @keyup.enter="handleQuery"
             />
          </el-form-item>
-         <el-form-item label="用户名称" prop="userName">
+         <el-form-item label="工号" prop="userName">
             <el-input
                v-model="queryParams.userName"
-               placeholder="请输入用户名称"
+               placeholder="请输入工号"
                clearable
                style="width: 240px;"
                @keyup.enter="handleQuery"
@@ -96,7 +96,11 @@
         </template>
          <el-table-column type="selection" width="55" align="center" />
          <el-table-column label="访问编号" align="center" prop="infoId" />
-         <el-table-column label="用户账号" align="center" prop="userName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
+         <el-table-column label="登录人员" align="center" prop="userDisplayName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" min-width="140">
+            <template #default="scope">
+               <span>{{ scope.row.userDisplayName || scope.row.userName || '—' }}</span>
+            </template>
+         </el-table-column>
          <el-table-column label="地址" align="center" prop="ipaddr" :show-overflow-tooltip="true" />
          <el-table-column label="登录地点" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
          <el-table-column label="操作系统" align="center" prop="os" :show-overflow-tooltip="true" />
@@ -138,6 +142,7 @@ const ids = ref<number[]>([])
 const single = ref<boolean>(true)
 const multiple = ref<boolean>(true)
 const selectName = ref<string[]>([])
+const selectDisplayName = ref<string[]>([])
 const total = ref<number>(0)
 const dateRange = ref<string[]>([])
 const defaultSort = ref({ prop: "loginTime", order: "descending" })
@@ -183,6 +188,7 @@ function handleSelectionChange(selection: SysLogininfor[]) {
   multiple.value = !selection.length
   single.value = selection.length != 1
   selectName.value = selection.map(item => item.userName!)
+  selectDisplayName.value = selection.map(item => item.userDisplayName || item.userName || '—')
 }
 
 /** 排序触发事件 */
@@ -216,10 +222,11 @@ function handleClean() {
 /** 解锁按钮操作 */
 function handleUnlock() {
   const username = selectName.value
-  proxy.$modal.confirm('是否确认解锁用户"' + username + '"数据项?').then(function () {
+  const displayName = selectDisplayName.value.join('、')
+  proxy.$modal.confirm('是否确认解锁用户"' + displayName + '"数据项?').then(function () {
     return unlockLogininfor(username)
   }).then(() => {
-    proxy.$modal.msgSuccess("用户" + username + "解锁成功")
+    proxy.$modal.msgSuccess("用户" + displayName + "解锁成功")
   }).catch(() => {})
 }
 

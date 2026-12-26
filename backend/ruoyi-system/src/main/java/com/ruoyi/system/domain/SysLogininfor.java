@@ -19,9 +19,12 @@ public class SysLogininfor extends BaseEntity
     @Excel(name = "序号", cellType = ColumnType.NUMERIC)
     private Long infoId;
 
-    /** 用户账号 */
-    @Excel(name = "用户账号")
+    /** 工号（登录标识，沿用库列 user_name） */
+    @Excel(name = "工号")
     private String userName;
+
+    /** 登录人员展示名（非库列）：昵称+工号，由查询语句关联 sys_user 派生。 */
+    private String userDisplayName;
 
     /** 登录状态 0成功 1失败 */
     @Excel(name = "登录状态", readConverterExp = "0=成功,1=失败")
@@ -140,5 +143,15 @@ public class SysLogininfor extends BaseEntity
     public void setLoginTime(Date loginTime)
     {
         this.loginTime = loginTime;
+    }
+
+    public String getUserDisplayName()
+    {
+        return userDisplayName;
+    }
+
+    public void setUserDisplayName(String userDisplayName)
+    {
+        this.userDisplayName = userDisplayName;
     }
 }

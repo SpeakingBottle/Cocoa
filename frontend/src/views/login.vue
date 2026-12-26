@@ -1,6 +1,6 @@
 <template>
   <div class="login">
-    <!-- 单卡居中：系统标识、名称、账号密码与验证码；不写项目介绍或宣传文字 -->
+    <!-- 单卡居中：系统标识、名称、工号密码与验证码；不写项目介绍或宣传文字 -->
     <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form" @submit.prevent>
       <div class="login-mark"><img :src="brandMark" alt="" /></div>
       <h3 class="title">{{ title }}</h3>
@@ -10,8 +10,8 @@
           type="text"
           size="large"
           auto-complete="off"
-          placeholder="请输入账号"
-          aria-label="账号"
+          placeholder="请输入工号"
+          aria-label="工号"
         >
           <template #prefix><svg-icon icon-class="user" class="el-input__icon input-icon" /></template>
         </el-input>
@@ -111,7 +111,7 @@ const loginForm = reactive({
   uuid: ''
 })
 const loginRules: FormRules = {
-  username: [{ required: true, trigger: 'blur', message: '请输入您的账号' }],
+  username: [{ required: true, trigger: 'blur', message: '请输入您的工号' }],
   password: [{ required: true, trigger: 'blur', message: '请输入您的密码' }],
   code: [{ required: true, trigger: 'change', message: '请输入验证码' }]
 }

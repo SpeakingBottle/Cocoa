@@ -30,4 +30,6 @@ export interface SysJob extends BaseEntity {
   concurrent?: '0' | '1';
   /** 状态（0正常 1暂停） */
   status?: '0' | '1';
+  /** 创建者展示名（后端派生：昵称+工号） */
+  createByName?: string;
 }

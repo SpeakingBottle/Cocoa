@@ -12,12 +12,12 @@
     <el-form label-width="80px">
       <el-row>
         <el-col :span="12">
-          <el-form-item label="用户昵称">
+          <el-form-item label="昵称">
             <el-input v-model="user.nickName" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="登录账号">
+          <el-form-item label="工号">
             <el-input v-model="user.userName" disabled />
           </el-form-item>
         </el-col>

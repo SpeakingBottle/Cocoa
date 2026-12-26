@@ -56,7 +56,7 @@
             <el-descriptions-item label="期望完成日期">{{ ticket.expectedDate || '—' }}</el-descriptions-item>
             <el-descriptions-item label="提交时间">{{ ticket.createTime || '—' }}</el-descriptions-item>
             <el-descriptions-item label="最近更新">{{ ticket.updateTime || '—' }}</el-descriptions-item>
-            <el-descriptions-item label="更新账号">{{ ticket.updateBy || '—' }}</el-descriptions-item>
+            <el-descriptions-item label="最近更新人">{{ ticket.updateByName || ticket.updateBy || '—' }}</el-descriptions-item>
           </el-descriptions>
         </section>
 

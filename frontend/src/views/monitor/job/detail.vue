@@ -154,7 +154,7 @@
           </div>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">创建人</span><span class="detail-value">{{ jobForm.createBy || '-' }}</span></div>
+              <div class="detail-item"><span class="detail-label">创建人</span><span class="detail-value">{{ jobForm.createByName || jobForm.createBy || '-' }}</span></div>
             </el-col>
             <el-col :span="12">
               <div class="detail-item"><span class="detail-label">创建时间</span><span class="detail-value">{{ jobForm.createTime }}</span></div>

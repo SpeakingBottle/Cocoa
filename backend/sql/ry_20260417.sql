@@ -22,7 +22,7 @@ create table sys_dept (
 
 -- ----------------------------
 -- 初始化-部门表数据
-insert into sys_dept values(100,  0,   '0',          '慕斯科技',   0, '慕斯管理员', '00000000000', 'admin@mousse.local', '0', '0', 'mousse', sysdate(), '', null);
+insert into sys_dept values(100,  0,   '0',          '慕斯科技',   0, '慕斯', '00000000000', 'admin@mousse.local', '0', '0', 'mousse', sysdate(), '', null);
 
 
 -- ----------------------------
@@ -55,7 +55,7 @@ create table sys_user (
 
 -- ----------------------------
 -- 初始化-用户信息表数据
-insert into sys_user values(1,  100, 'mousse', '慕斯管理员', '00', 'admin@mousse.local', '00000000000', '2', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', sysdate(), sysdate(), 'mousse', sysdate(), '', null, '系统管理员');
+insert into sys_user values(1,  100, 'mousse', '慕斯', '00', 'admin@mousse.local', '00000000000', '2', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', sysdate(), sysdate(), 'mousse', sysdate(), '', null, '系统管理员');
 
 
 -- ----------------------------

@@ -36,7 +36,7 @@
       <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="hover" @command="handleCommand">
         <div class="avatar-wrapper">
           <img :src="userStore.avatar" class="user-avatar" alt="当前用户头像" />
-          <span class="user-nickname">{{ userStore.nickName }}</span>
+          <span class="user-nickname">{{ userDisplayName }}</span>
         </div>
         <template #dropdown>
           <el-dropdown-menu>
@@ -68,6 +68,7 @@ import useAppStore from '@/store/modules/app'
 import useUserStore from '@/store/modules/user'
 import useLockStore from '@/store/modules/lock'
 import useSettingsStore from '@/store/modules/settings'
+import { formatPersonName } from '@/utils/person'
 
 const route = useRoute()
 const router = useRouter()
@@ -76,6 +77,8 @@ const userStore = useUserStore()
 const lockStore = useLockStore()
 const settingsStore = useSettingsStore()
 const { isFullscreen } = useFullscreen()
+/** 顶部人员身份统一展示为「昵称+工号」。 */
+const userDisplayName = computed(() => formatPersonName(userStore.nickName, userStore.name))
 
 const emits = defineEmits(['setLayout', 'openSkin'])
 

@@ -1,7 +1,6 @@
 <template>
    <div class="app-container">
-      <!-- 标签「用户账号/工号」7 个字，90px 会折行；本表单单独放到 100px -->
-      <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="100px">
+      <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="80px">
          <el-form-item label="登录地址" prop="ipaddr">
             <el-input
                v-model="queryParams.ipaddr"
@@ -11,7 +10,7 @@
                @keyup.enter="handleQuery"
             />
          </el-form-item>
-         <el-form-item label="用户账号/工号" prop="userName">
+         <el-form-item label="工号" prop="userName">
             <el-input
                v-model="queryParams.userName"
                placeholder="请输入用户工号"
@@ -39,7 +38,11 @@
             </template>
          </el-table-column>
          <el-table-column label="会话编号" align="center" prop="tokenId" :show-overflow-tooltip="true" />
-         <el-table-column label="登录账号" align="center" prop="userName" :show-overflow-tooltip="true" />
+         <el-table-column label="登录人员" align="center" prop="displayName" :show-overflow-tooltip="true" min-width="130">
+            <template #default="scope">
+               <span>{{ scope.row.displayName || formatPersonName(scope.row.nickName, scope.row.userName, scope.row.userName || '—') }}</span>
+            </template>
+         </el-table-column>
          <el-table-column label="所属部门" align="center" prop="deptName" :show-overflow-tooltip="true" />
          <el-table-column label="主机" align="center" prop="ipaddr" :show-overflow-tooltip="true" />
          <el-table-column label="登录地点" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
@@ -64,6 +67,7 @@
 <script setup lang="ts" name="Online">
 import { forceLogout, list as initData } from "@/api/monitor/online"
 import type { SysUserOnline, OnlineQueryParams } from '@/types/api/monitor/online'
+import { formatPersonName } from '@/utils/person'
 
 const proxy = getCurrentInstance()!.proxy!
 
@@ -102,7 +106,7 @@ function resetQuery() {
 
 /** 强退按钮操作 */
 function handleForceLogout(row: SysUserOnline) {
-  proxy.$modal.confirm('是否确认强退名称为"' + row.userName + '"的用户?').then(function () {
+  proxy.$modal.confirm('是否确认强退名称为"' + (row.displayName || formatPersonName(row.nickName, row.userName, row.userName || '—')) + '"的用户?').then(function () {
     return forceLogout(row.tokenId!)
   }).then(() => {
     getList()

@@ -13,10 +13,10 @@
             <el-form-item label="系统模块" prop="title">
                <el-input v-model="queryParams.title" placeholder="请输入系统模块" clearable style="width: 240px" @keyup.enter="handleQuery" />
             </el-form-item>
-            <el-form-item label="操作人员" prop="operName">
+            <el-form-item label="操作人工号" prop="operName">
             <el-input
             v-model="queryParams.operName"
-            placeholder="请输入操作人员"
+            placeholder="请输入操作人工号"
             clearable
             style="width: 240px;"
             @keyup.enter="handleQuery"
@@ -110,7 +110,11 @@
                <dict-tag :options="sys_oper_type" :value="scope.row.businessType" />
             </template>
          </el-table-column>
-         <el-table-column label="操作人员" align="center" width="110" prop="operName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
+         <el-table-column label="操作人员" align="center" width="150" prop="operByName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']">
+            <template #default="scope">
+               <span>{{ scope.row.operByName || scope.row.operName || '—' }}</span>
+            </template>
+         </el-table-column>
          <el-table-column label="操作地址" align="center" prop="operIp" width="130" :show-overflow-tooltip="true" />
          <el-table-column label="操作状态" align="center" prop="status" width="90">
             <template #default="scope">

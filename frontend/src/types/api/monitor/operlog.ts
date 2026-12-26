@@ -33,8 +33,10 @@ export interface SysOperLog extends BaseEntity {
   requestMethod?: string;
   /** 操作类别 */
   operatorType?: string;
-  /** 操作人员 */
+  /** 操作人员工号（筛选与审计原值） */
   operName?: string;
+  /** 操作人员展示名（昵称+工号） */
+  operByName?: string;
   /** 部门名称 */
   deptName?: string;
   /** 请求地址 */

@@ -24,6 +24,8 @@ export interface SysNotice extends BaseEntity {
   status?: '0' | '1';
   /** 是否已读 */
   isRead: boolean;
+  /** 创建者展示名（后端派生：昵称+工号） */
+  createByName?: string;
 }
 
 export interface SysNoticeTopResult extends AjaxResult<SysNotice[]> {

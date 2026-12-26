@@ -2,6 +2,7 @@ package com.ruoyi.system.service.impl;
 
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.utils.PersonNameUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.domain.SysUserOnline;
 import com.ruoyi.system.service.ISysUserOnlineService;
@@ -82,6 +83,8 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
         SysUserOnline sysUserOnline = new SysUserOnline();
         sysUserOnline.setTokenId(user.getToken());
         sysUserOnline.setUserName(user.getUsername());
+        sysUserOnline.setNickName(user.getUser().getNickName());
+        sysUserOnline.setDisplayName(PersonNameUtils.display(user.getUser().getNickName(), user.getUsername()));
         sysUserOnline.setIpaddr(user.getIpaddr());
         sysUserOnline.setLoginLocation(user.getLoginLocation());
         sysUserOnline.setBrowser(user.getBrowser());

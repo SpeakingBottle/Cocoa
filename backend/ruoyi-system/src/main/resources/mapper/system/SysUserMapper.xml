@@ -27,6 +27,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <!-- 用户管理列表的派生列：一级部门名称、已分配角色名称（非库列，见 SysUser 注释） -->
         <result property="topDeptName"   column="top_dept_name"   />
         <result property="roleNames"     column="role_names"      />
+        <result property="createByName"  column="create_by_name"  />
+        <result property="updateByName"  column="update_by_name"  />
         <association property="dept"     javaType="SysDept"         resultMap="deptResult" />
         <collection  property="roles"    javaType="java.util.List"  resultMap="RoleResult" />
     </resultMap>
@@ -53,11 +55,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<sql id="selectUserVo">
         select u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.pwd_update_date, u.create_by, u.create_time, u.update_by, u.update_time, u.remark,
         d.dept_id, d.parent_id, d.ancestors, d.dept_name, d.order_num, d.leader, d.status as dept_status,
-        r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status
+        r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status,
+        coalesce(nullif(case when ifnull(creator.nick_name, '') = ifnull(creator.user_name, '') then creator.user_name
+                              else concat(ifnull(creator.nick_name, ''), ifnull(creator.user_name, '')) end, ''), u.create_by, '') as create_by_name,
+        coalesce(nullif(case when ifnull(updater.nick_name, '') = ifnull(updater.user_name, '') then updater.user_name
+                              else concat(ifnull(updater.nick_name, ''), ifnull(updater.user_name, '')) end, ''), u.update_by, '') as update_by_name
         from sys_user u
 		    left join sys_dept d on u.dept_id = d.dept_id
 		    left join sys_user_role ur on u.user_id = ur.user_id
 		    left join sys_role r on r.role_id = ur.role_id
+		    left join sys_user creator on creator.user_name = u.create_by
+		    left join sys_user updater on updater.user_name = u.update_by
     </sql>
     
     <select id="selectUserList" parameterType="SysUser" resultMap="SysUserResult">
