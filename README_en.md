@@ -17,7 +17,7 @@ Cocoa is a project template for AI-assisted development. It is stack-agnostic an
 - **Automate what can be checked**: recurring issues become hooks or CI checks instead of long-lived review notes.
 - **Every version leaves a trail**: each release has an implementation guide, a test report, and archive records.
 - **Verify by blast radius, document once at closeout**: during development run only affected tests and keep a regression assertion for every bug fix. After code freeze, run the full regression once, then synchronize every living document to the final state in one pass instead of backfilling mid-development.
-- **One unreleased version at a time**: do not start work on the next version until the current one is fully released (tag, GitHub Release, merged into the default branch) and archived. Finished-but-unreleased versions must never pile up behind new work.
+- **One unreleased version at a time**: do not start work on the next version until the current one is fully released (tag, GitHub Release, merged into `main` through a pull request) and archived. Finished-but-unreleased versions must never pile up behind new work.
 
 Suitable for any software project — web, API, CLI, desktop, data pipeline, games. Not intended for one-off scripts or throwaway prototypes.
 
@@ -62,11 +62,13 @@ Suitable for any software project — web, API, CLI, desktop, data pipeline, gam
 
 ## Development Workflow
 
+> **`main` is pull-request only**: every change to `main` must be made on a development branch created from the latest `main`, pushed, and merged through a pull request targeting `main`. The PR's CI must be green before merging; direct pushes to `main` and merges that bypass the PR are not allowed.
+
 1. Requirements and design: use the `system-design` skill to produce design documents and an implementation guide.
-2. Version preparation: first confirm the previous version is fully released and archived; then create a version branch, update the single source of the version number, and record changes in `CHANGELOG.md`.
+2. Version preparation: first confirm the previous version is fully released and archived; then create a version branch from the latest `main` (`feature/vX.Y.Z` or `fix/vX.Y.Z`), update the single source of the version number, and record changes in `CHANGELOG.md`.
 3. Implementation: work through the implementation guide task by task; run only affected tests and static checks, limit necessary real-host checks to the blast radius, and briefly record semantic decisions and verification evidence in the guide.
 4. Freeze verification and documentation closeout: after code and tests are frozen, run the full check, end-to-end/real-host acceptance, and the regression checklist once. Then synchronize every living document and finalize `CHANGELOG.md` in one consolidated pass; documentation-only edits do not rerun product tests.
-5. Release: once documentation is closed out and CI is green, tag, create a release, and merge into the default branch.
+5. Release: once documentation is closed out and CI is green, tag, create a release, and merge the version branch into `main` through a pull request targeting `main`. The PR's CI must be green before merging; confirm the PR is MERGED and then delete the source branch.
 6. Archive: only move the finalized documents into `doc/history-version/` and update version links and status.
 
 See `AGENTS.md` for details.
