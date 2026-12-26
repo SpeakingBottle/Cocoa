@@ -23,6 +23,19 @@ export interface ReleaseNote {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: '0.2.0',
+    date: '2026-12-26',
+    summary: '默认用户头像更新为晚霞山居图，后台功能与已有数据保持不变。',
+    groups: [
+      {
+        title: '头像与体验',
+        items: [
+          '未上传个人头像的用户默认显示晚霞山居头像；已上传个人头像的用户仍显示自己的头像，不受影响。',
+        ],
+      },
+    ],
+  },
+  {
     version: '0.1.0',
     date: '2026-12-26',
     summary: '慕斯首个版本：五套皮肤与明暗外观、统一的后台体验、规范的人员展示与列表排序，以及一个可直接体验流转的示例工单。',

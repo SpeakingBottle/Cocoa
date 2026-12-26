@@ -5,7 +5,7 @@
 # ---------------------------------------------------------------------------
 ruoyi:
   name: mousse
-  version: 0.1.0
+  version: 0.2.0
   copyrightYear: 2026
   profile: ${MOUSSE_UPLOAD_PATH:/home/mousse/uploadPath}
 

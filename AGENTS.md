@@ -9,7 +9,7 @@
 - **技术栈**：Spring Boot 4.0.8 / Java 17 / MyBatis / Redis / MySQL 8；Vue 3.5 / TypeScript / Vite 6 / Element Plus 2.13 / Pinia。顶层 `backend/` 是 Maven 多模块根，`frontend/` 是 Vue 工程；`backend/ruoyi-admin` 等 Maven 子模块名沿用上游，不因顶层目录改名再改内部构件名。
 - **核心资产**：若依原生用户、角色、菜单、部门、岗位、字典、参数、公告、日志与监控；独立示例模块 `backend/ruoyi-demo` / `frontend/src/views/demo/ticket` 演示工单 `demo_ticket` 的提交、受理、驳回、完成、取消与时间线；原创五皮肤、明暗、一笔波纹加载、空态、居中单卡登录、首页可配置快捷入口与顶栏操作指南。
 - **默认角色**：`admin` 全部权限；`demo_requester` 仅本人申请可新建/查看/编辑待受理/取消；`demo_handler` 可看待受理池并受理、完成本人受理单；`demo_manager` 可看全部并驳回待受理单。`admin` 可代办动作但编辑仍只限申请人本人，详见 `doc/system-design/04-permission-matrix.csv`。内置管理员工号为 `B0001`（昵称「慕斯」），角色键仍为 `admin`；三个示例角色各配一名内置示例人员：`B0002` 张三（`demo_requester`，示例申请人）、`B0003` 李四（`demo_handler`，示例处理人）、`B0004` 王五（`demo_manager`，示例主管），用于直接跑通示例工单。基线不再内置 `common` 普通角色。
-- **版本与模板**：产品版本 `0.1.0` 的四处来源是 `backend/pom.xml`、`frontend/package.json`、`frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`；模板状态由 `.template-version`、`.template-manifest.json` 与 `project-init` 标识。`main` 是 Cocoa 主分支，`admin-penal` 为无共同历史的独立分支，不合并、不重写 `main`。
+- **版本与模板**：产品版本 `0.2.0` 的四处来源是 `backend/pom.xml`、`frontend/package.json`、`frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`；模板状态由 `.template-version`、`.template-manifest.json` 与 `project-init` 标识。`main` 是 Cocoa 主分支，`admin-penal` 为无共同历史的独立分支，不合并、不重写 `main`。
 - **边界**：产品范围为桌面 Web 后台与响应式窄窗口、通用系统管理、首页、操作指南与示例工单；不提供离线升级、回滚账本、备份调度或组织初始化脚本。仓库只保留通用配置占位值，不含真实凭证、私有地址或客户资料。
 
 ## ② 文档体系
