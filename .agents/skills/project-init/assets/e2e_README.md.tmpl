@@ -27,13 +27,13 @@ python e2e/run.py local --list                  # 列真实服务场景与前置
 
 示例模块与操作指南已在初始化收尾时清理；`sql_contract.py`、`permission_contract.py` 当前只守护基线卫生。团队建立自己的业务后应改写这两份契约，并新增业务静态契约，不要留下空门禁。
 
-### local 层（冻结验收 / 真实服务回归）
+### local 层（CI `local-e2e` / 冻结验收 / 真实服务回归）
 
-初始化阶段 `LOCAL_SUITE` 为空；新的业务场景请按独立模块编写标准库 HTTP / 真库脚本并登记到 `run.py`。**仅对专用测试实例运行**，工号与口令只来自环境变量，不连接共享库或生产库，不把测试开关带入交付配置。
+初始化阶段 `LOCAL_SUITE` 为空：CI 的 `local-e2e` job 仍会准备一次性 MySQL 8 / Redis 7、打包并启动后端，但暂时没有场景可跑。新的业务场景请按独立模块编写标准库 HTTP / 真库脚本并登记到 `run.py`，同时把 `ci.yml` 的 `local-e2e` 环境变量改为自己业务所需的测试工号，必要时补充建数或关闭验证码步骤。**仅对专用测试实例运行**，工号与口令只来自环境变量，不连接共享库或生产库，不把测试开关带入交付配置。
 
 ## 尚未自动化的边界
 
 - 浏览器视觉与真实交互（五皮肤×亮暗、登录/首页/公告/锁屏、窄窗口、减少动效、表单键盘可达性）仍需人工回归，按 `doc/system-develop/regression-checklist.md` 执行并截图留证。
-- 真实 MySQL 的 Mapper 条件/索引测试由验收阶段脚本或后续 Testcontainers 集成任务补齐。
+- 真实 MySQL 上登记的 HTTP 场景由 CI `local-e2e` 每次用全新服务容器运行；JUnit Testcontainers 形式的 Mapper 单元集成仍可后续补充，Mockito 单测不代替 SQL 执行证据。
 - 四容器 Compose 实跑与 Nginx 附件限制验收需要可用 Docker 守护进程，见 `doc/system-develop/deployment.md` 与 `go-live-checklist.md`。
 - 文档钩子与自测由 `.agents/hooks/` 与 CI `repo-gate` 负责；新增业务模块后应为其补充相应契约并在 `testing-strategy.md` 登记。

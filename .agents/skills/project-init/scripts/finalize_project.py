@@ -332,6 +332,7 @@ def cleanup_demo(root: Path, ctx: dict[str, str], plan: Plan) -> None:
     plan.deletes.extend([
         incremental_sql_rel(ctx),
         "e2e/demo_ticket_lifecycle.py",
+        "e2e/native_baseline_lifecycle.py",
     ])
     # 清理后不得残留示例模块引用
     refs = {

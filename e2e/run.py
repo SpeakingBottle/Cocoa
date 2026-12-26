@@ -29,6 +29,7 @@ STATIC_SUITE = [
     ("vue_sfc_check.cjs", [], "用前端本地 Vue 编译器点检 .vue 模板结构与注释配对"),
 ]
 LOCAL_SUITE = [
+    ("native_baseline_lifecycle.py", [], "原生后台真实 HTTP 回归：默认工号顺序分配与显式推进、工号/拼音排序、科室子树与角色叠加筛选（需专用测试实例，见 e2e/README.md）"),
     ("demo_ticket_lifecycle.py", [], "示例工单真实 HTTP 回归：三角色范围、受理/驳回/完成/取消、并发 409/403、终态拒绝（需专用测试实例，见 e2e/README.md）"),
 ]
 

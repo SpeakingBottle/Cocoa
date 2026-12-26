@@ -215,6 +215,7 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     for gone in (
         "backend/ruoyi-demo", "frontend/src/views/demo", "frontend/src/api/demo", "frontend/src/types/api/demo",
         "frontend/src/views/guide", "backend/sql/apricot_v0.1.0.sql", "e2e/demo_ticket_lifecycle.py",
+        "e2e/native_baseline_lifecycle.py",
     ):
         c.require(not (work / gone).exists(), f"收尾后仍保留示例模块或操作指南资产：{gone}")
     baseline_path = work / "backend/sql/ry_20260417.sql"
