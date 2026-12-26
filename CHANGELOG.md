@@ -35,11 +35,14 @@
 
 ### 自测与验证
 
-- 模板自测：输入规范化修改后按受影响范围复跑 `python -B .agents/hooks/check_template.py .`，**通过 237 项检查**。测试以访谈输入 `--version v1.4` 规范化为 `1.4.0`（刻意不同于模板 `0.2.1`）在临时副本完成两阶段初始化与收尾，并验证 `1.0`、`v1.0.0` 等常见写法正确规范化、缺少或无法识别的 `--version` 不写入、项目元数据显示 1.4.0、指南保留且示例章节移除。带 `--with-build` 的生成物完整构建（Maven 打包与 `npm ci`/lint/typecheck/build）已在本次输入规范化调整之前通过，调整后未重复运行该耗时构建；后端、前端与静态契约的全量结果同样来自规范化之前的本轮修复验证，此后只改版本输入解析与相关文档。
-- 模板源后端：`mvn -B -ntp test` **BUILD SUCCESS**，common 9 + system 6 + demo 25 = **40 个测试**通过，0 失败/错误/跳过；`mvn -B -ntp -DskipTests package` 成功，`ruoyi-admin.jar` 87,802,200 字节。
-- 模板源前端：`npm run lint` 退出码 0，**0 error / 247 warning**（模板棘轮上限 252，未新增）；`npx vue-tsc --noEmit` 为既有 **169** 条基线，本次改动的指南文件无新增诊断；`npm run build:prod` 成功，`dist` 约 6.0 MB。
-- 静态门禁：`python e2e/run.py static -v` **5/5 通过**（版本四处一致 0.2.1、SQL 默认不改密提醒与幂等、权限对账、前端指南/皮肤/排序契约、Vue SFC 87 个文件）；版本标注钩子、CSV 列一致性检查与文档钩子自测（18 项）通过；`git diff --check` 通过。
-- 未执行：Docker 镜像与容器实跑、远端 CI、真实部署或版本发布；浏览器自动化为开发期本地自测，不等同人工复核。改动仅在本地 `fix/v0.2.1` 分支提交，待用户复核后再决定后续收尾。
+- **最终冻结代码全量验证**（2026-12-26，Windows 11，本机 JDK 21.0.5 / Maven 3.9.14 以 release 17 构建，Node 24.19.0 / npm 11.1.0，Python 3.12.12）：
+  - 后端 `mvn -B -ntp clean package` **BUILD SUCCESS**（53.5 秒）：`ruoyi-common` 9、`ruoyi-system` 6、`ruoyi-demo` 25，合计 **40 个测试**通过，0 失败/错误/跳过；`ruoyi-admin/target/ruoyi-admin.jar` **87,801,358 字节**。
+  - 前端 `npm run lint` 退出码 0，**0 error / 247 warning**（上限 252）；`npm run typecheck` 退出码 0，**169 条 = 基线 169**；`npm run build:prod` 成功（45.57 秒），`dist` 295 个文件、约 6.0 MB。
+  - `python e2e/run.py static -v` **5/5 通过**（版本四处一致 0.2.1、SQL 默认不改密提醒与幂等、权限四方对账、前端指南/皮肤/排序契约、Vue SFC 87 个文件）；版本标注钩子、CSV 列一致性、文档钩子自测 18 项、本地卫生与版本对齐扫描、`git diff --check` 均通过。
+  - `python -B .agents/hooks/check_template.py . --with-build` **通过 244 项检查**：以 `--version v1.4` 规范化为 `1.4.0` 在临时副本完成初始化与收尾，验证常见版本写法、不可识别输入拒绝与不写入、项目元数据、指南保留及示例章节移除；生成的临时项目真实执行 Maven 测试打包、`npm ci`、lint、typecheck、生产构建全部成功。
+  - 真实服务回归：在一次性隔离库 `mousse_v021_e2e`（本机 MySQL 8.0.43 的 3307 专用实例）与 Redis 15 号库上，用最终 jar 在 `127.0.0.1:18080` 启动专用实例并关闭该库验证码；`python -I -X utf8 e2e/run.py local -v` **2/2 场景通过、47 项断言**（原生基线 28 项、示例工单 19 项）。用 `pwd_update_date=NULL` 的内置示例用户 B0002 实测 `/getInfo`：`isDefaultModifyPwd=false`、`isPasswordExpired=false`，确认新库默认不再触发初始改密提示。专用后端已停止，测试数据仅留在该一次性库。
+  - `docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet` 退出码 0；Docker 守护进程不可用，未实际构建镜像或运行四容器。
+- **未执行边界**：未在独立 JDK 17 / Node 22 / Redis 6+ 上复跑（本机运行 Node 24、Redis 版本低于建议）；本轮没有新增浏览器自动化、截图、读屏或减少动效实测；未执行容器实跑与任何真实服务器部署。`v0.2.1` 没有已确认的部署目标，系统部署阶段结论为**未部署**。本地证据日志在仓库外 `D:/Caihe-local/template-v021-final-*.log`，测试报告见 `doc/history-version/test-report/v0.2.1-test-report.md`。
 
 ## [0.2.0] - 2026-12-26
 
