@@ -58,7 +58,6 @@ Cocoa 是面向 AI 协作开发的项目模板。它不绑定技术栈，也不�
 | `doc/history-version/` | 历史版本归档：实现指南与测试报告 |
 | `AGENTS.md` | 智能体工作指引 |
 | `CHANGELOG.md` | 版本变更记录（模板自身的版本见 [Releases](https://github.com/SpeakingBottle/Cocoa/releases)） |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指南：本地检查、提交与发布流程 |
 | [Wiki](https://github.com/SpeakingBottle/Cocoa/wiki) | 项目说明与操作指南（中英文） |
 
 ## 开发工作流

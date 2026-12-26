@@ -36,7 +36,6 @@ jobs:
           test -f README.md
           test -f CHANGELOG.md
           test -f LICENSE
-          test -f CONTRIBUTING.md
           test -f .editorconfig
           test -d doc/system-design
           test -d doc/system-develop

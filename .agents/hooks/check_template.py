@@ -58,7 +58,6 @@ REQUIRED_PATHS = [
     "README_en.md",
     "CHANGELOG.md",
     "LICENSE",
-    "CONTRIBUTING.md",
     ".editorconfig",
     ".template-version",
     ".agents/skills/project-init/SKILL.md",
@@ -306,7 +305,6 @@ def simulate_initialization(root: Path, dest: Path, version: str) -> None:
     shutil.rmtree(dest / ".agents/skills/project-init", ignore_errors=True)
 
     # 模板专属文件与配置
-    (dest / "CONTRIBUTING.md").unlink(missing_ok=True)
     shutil.rmtree(dest / ".github/ISSUE_TEMPLATE", ignore_errors=True)
     (dest / ".agents/hooks/check_template.py").unlink(missing_ok=True)
 
@@ -353,9 +351,6 @@ def check_initialized(root: Path, dest: Path, checker: Checker, version: str) ->
     checker.require(
         not (dest / ".agents/skills/project-init").exists(),
         "初始化后 project-init 技能未删除",
-    )
-    checker.require(
-        not (dest / "CONTRIBUTING.md").exists(), "初始化后 CONTRIBUTING.md 未删除"
     )
     checker.require(
         not (dest / ".github/ISSUE_TEMPLATE").exists(),

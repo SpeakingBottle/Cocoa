@@ -58,7 +58,6 @@ Suitable for any software project — web, API, CLI, desktop, data pipeline, gam
 | `doc/history-version/` | Archived implementation guides and test reports |
 | `AGENTS.md` | Agent working guide |
 | `CHANGELOG.md` | Version history (the template's own versions are in [Releases](https://github.com/SpeakingBottle/Cocoa/releases)) |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution guide: local checks, commits, and release flow |
 | [Wiki](https://github.com/SpeakingBottle/Cocoa/wiki) | Project overview and operation guide (Chinese and English) |
 
 ## Development Workflow

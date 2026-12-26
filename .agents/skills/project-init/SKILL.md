@@ -108,7 +108,6 @@ description: "Use when a project is first created from this template and needs i
 | `.gitignore` | 改写顶部说明为项目自己的；在通用基线之上按技术栈追加构建产物与依赖目录 | 技术栈 |
 | `.github/workflows/ci.yml` | 填 `build-test` 的构建与测试命令；删除 `template-selftest` job；未定则保留 `TODO` 与故意失败 | 技术栈 |
 | `.agents/skills/system-design/SKILL.md` | 同步阶段 0 产物表、各阶段写入路径与目录树为实际文件名；删除的产物标为不适用 | 设计产物取舍 |
-| `CONTRIBUTING.md` | **删除** | 模板贡献指南不适用于新项目 |
 | `.github/ISSUE_TEMPLATE/` | **删除整个目录** | 表单面向模板仓库，新项目需要时自建 |
 | `.agents/hooks/check_template.py` | **删除** | 模板专用自测，新项目无 `.template-version` |
 | `.agents/skills/project-init/` | **删除整个目录** | 初始化完成后不再需要 |
@@ -141,7 +140,7 @@ description: "Use when a project is first created from this template and needs i
 7. 填 `project-development.md` 与 `testing-strategy.md` 的已知部分；未知处统一写 `TODO:`，不要编造。`testing-strategy.md` 里的 `{{..._COMMAND}}` 占位符必须替换为实际命令或 `TODO:`，不保留占位符。
 8. 把 `.gitignore` 顶部说明改写为项目自己的标题，去掉 Cocoa 与 `project-init` 字样；在通用基线之上按技术栈追加构建产物与依赖目录，不加入与本项目无关的条目。能确定构建/测试命令就填 CI，不能确定就保留 `TODO` 与故意失败。
 9. 清理模板专属文件与配置：
-   - 删除 `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/` 整个目录、`.agents/hooks/check_template.py`。
+   - 删除 `.github/ISSUE_TEMPLATE/` 整个目录、`.agents/hooks/check_template.py`。
    - 删除 `assets/icon.svg`、`assets/icon-512.png`、`assets/icon-1024.png`；`assets/` 为空时一并删除。用户已提供品牌图标时，用同名文件替换而不是删除。
    - 从 `.github/workflows/ci.yml` 删除 `template-selftest` job，并从 `.agents/hooks/README.md` 删除 `check_template.py` 一节及其在 CI 说明中的对应句。
 10. 删除不再需要的 `.gitkeep`。
@@ -213,7 +212,7 @@ grep -R -n "Cocoa" AGENTS.md README.md LICENSE .gitignore doc .github .agents --
 - [ ] `.template-version` 已删除，`CHANGELOG.md` 初始条目含模板版本，且模板说明引用块已删除。
 - [ ] `doc/system-design/*.csv` 每行列数与表头一致。
 - [ ] `LICENSE` 的版权人与项目一致，已替换模板作者 `SpeakingBottle`。
-- [ ] `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/`、`.agents/hooks/check_template.py` 已删除，CI 无 `template-selftest` job。
+- [ ] `.github/ISSUE_TEMPLATE/`、`.agents/hooks/check_template.py` 已删除，CI 无 `template-selftest` job。
 - [ ] `assets/` 下的模板图标已删除；若替换为项目图标，文件中不再含 Cocoa 模板标识。
 - [ ] 除 `CHANGELOG.md` 的溯源行外，全仓没有 Cocoa 模板内容；`.gitignore` 顶部说明已改写。
 - [ ] 全仓没有 `project-init` 残留引用（技能自身除外）。
