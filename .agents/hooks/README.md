@@ -25,14 +25,16 @@ python .agents/hooks/check_doc_tables.py .
 
 只对未初始化的慕斯模板运行；缺少 `.template-version` 与模板清单的已初始化项目自动跳过。
 
-检查三部分：
+检查四部分：
 
 1. **模板源状态**：`.template-version` 是语义化版本且与后端父 POM、前端包、设置、用户更新日志一致；`project-init` 与 `system-design`、`local-dev-runbook`、`leader-code-review`、开发文档/E2E 资产齐全；LICENSE 仍为模板作者；README 仍介绍后台领域模板与初始化入口；`.gitignore` 不得忽略整个 `.agents/`。
 2. **参考初始化（品牌阶段）**：复制到临时目录，用 `project-init/scripts/init_project.py` 把模板初始化为测试品牌“杏子 / Apricot / apricot / 2030 Example Maintainer”，断言品牌、包名、页脚、LICENSE、SQL/加载器/空态/登录背景路径全部替换；旧品牌不残留；CHANGELOG 重置并保留模板溯源；模板版本文件移除并写入收尾状态；初始化后版本标注与 CSV 钩子仍通过；再次运行初始化器必须拒绝覆盖。
 3. **参考收尾（项目化阶段）**：用 `project-init/scripts/finalize_project.py` 为上述测试项目传入定位“面向社区运营团队的活动筹备与协作后台”、登录品牌语与日期。先断言不加 `--apply` 的预检不写文件，再断言生成 README、AGENTS（含人工复核门禁）、releaseNotes、Issue/PR 模板、实现指南与测试报告骨架，且不再生成 CONTRIBUTING；登录页与首页文案、工作台特性标题、package 描述已更新；正式设计目录为待办骨架、示例原始设计归档到 `doc/examples/demo-ticket/`；`project-init`、`check_template.py`、模板 Issue 外链配置、状态文件与 CI 模板任务被清理；除 CHANGELOG 溯源外无旧品牌或模板机制引用；收尾后的钩子与四项 Python 静态契约通过；再次收尾被拒绝。
+4. **生成物构建冒烟（`--with-build`）**：对收尾后的临时项目真实执行 `mvn -B -ntp package`（含测试）、`npm ci`、`npm run lint`、`npm run typecheck`、`npm run build:prod`，并断言可运行 jar 与 `dist/index.html` 产出。只有前置自测全部通过才执行。该步骤需本机有 Maven、JDK、Node 与 npm，耗时与安装依赖时间同量级，因此本地默认关闭，CI `template-selftest` 始终带参数运行。
 
 ```bash
-python .agents/hooks/check_template.py .
+python .agents/hooks/check_template.py .                  # 模板源 + 两阶段初始化（秒级）
+python .agents/hooks/check_template.py . --with-build     # 追加收尾生成物的真实构建链（较慢）
 ```
 
-CI 的 `template-selftest` job 运行它；新项目由 `project-init/scripts/finalize_project.py --apply` 完成收尾时删除该钩子与技能自身，并同步清理本节与 CI job，不再保留模板自测。
+CI 的 `template-selftest` job 以 `--with-build` 运行它；新项目由 `project-init/scripts/finalize_project.py --apply` 完成收尾时删除该钩子与技能自身，并同步清理本节与 CI job，不再保留模板自测。

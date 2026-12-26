@@ -2,7 +2,8 @@ name: CI
 
 # 慕斯模板自身与派生项目共用主体流水线：
 # repo-gate（文档/钩子/静态契约）、backend（单测/打包/覆盖率汇总）、frontend（lint/typecheck/build/Compose 配置）、
-# hygiene（卫生扫描与版本一致）。template-selftest 只在模板源存在 .template-version 时实际校验，初始化后的新项目跳过。
+# hygiene（卫生扫描与版本一致）。template-selftest 只在模板源存在 .template-version 时实际校验，
+# 含收尾后生成物的 Maven/npm 构建冒烟；初始化后的新项目跳过。
 on: [push, pull_request]
 workflow_dispatch:
 
@@ -49,17 +50,32 @@ jobs:
           for f in project-development testing-strategy tech-debt regression-checklist local-rebuild deployment go-live-checklist; do test -f "doc/system-develop/$f.md"; done
 
   template-selftest:
-    name: 模板 · 初始化自测
+    name: 模板 · 初始化自测与生成物构建
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       # 已初始化项目没有 .template-version 与模板清单时自动跳过；模板源必须实际通过。
-      - name: Validate template state and simulated initialization
-        run: python .agents/hooks/check_template.py .
+      # --with-build：在收尾后的临时副本里真实执行 Maven package、npm ci/lint/typecheck/build，确保新项目能直接继续开发。
+      - name: Validate template state, simulated initialization and generated project build
+        run: python .agents/hooks/check_template.py . --with-build
 
   backend:
     name: 后端 · Maven tests, package & coverage summary

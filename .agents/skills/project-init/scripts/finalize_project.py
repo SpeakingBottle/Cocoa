@@ -285,6 +285,18 @@ def cleanup_demo(root: Path, ctx: dict[str, str], plan: Plan) -> None:
         raise FinalizeError(f"{rel}: 未找到唯一的 ruoyi-demo 依赖管理条目。")
     plan.writes[rel] = updated
 
+    # 启动模块曾直接声明对示例模块的依赖；只删父 POM 的 dependencyManagement 会让生成项目的 Maven 直接报缺少版本。
+    rel = "backend/ruoyi-admin/pom.xml"
+    src = read(root, rel)
+    updated, hits = re.subn(
+        r"\n\s*<!-- 示例模块[^\n]*-->\n\s*<dependency>\n\s*<groupId>com\.ruoyi</groupId>\n\s*<artifactId>ruoyi-demo</artifactId>\n\s*</dependency>\n",
+        "\n",
+        src,
+    )
+    if hits != 1:
+        raise FinalizeError(f"{rel}: 未找到唯一的 ruoyi-demo 启动模块依赖。")
+    plan.writes[rel] = updated
+
     rel = "frontend/src/types/api/index.ts"
     src = read(root, rel)
     block = "// 示例工单模块\nexport * from \"./demo/ticket\";\n"
@@ -324,6 +336,7 @@ def cleanup_demo(root: Path, ctx: dict[str, str], plan: Plan) -> None:
     # 清理后不得残留示例模块引用
     refs = {
         "backend/pom.xml": "ruoyi-demo",
+        "backend/ruoyi-admin/pom.xml": "ruoyi-demo",
         "frontend/src/types/api/index.ts": "demo/ticket",
         "deploy/backend/Dockerfile": "ruoyi-demo",
         "deploy/docker-compose.yml": "/initdb.d/03-",

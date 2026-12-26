@@ -9,6 +9,9 @@
 3. 再运行初始化收尾器：先断言预检不写入，再断言生成项目专属 README/AGENTS/
    更新说明/Issue 与 PR 模板/实现指南与测试骨架、界面文案替换、示例设计归档、待办骨架、
    模板入口与 CI 任务清理、残留为零、钩子与静态契约通过、重复收尾被拒绝。
+4. 追加 `--with-build` 时，对收尾后的临时项目真实执行后端 Maven 测试并打包、
+   前端 npm ci、ESLint、类型门禁与生产构建，证明生成物不是只在源码扫描层面通过。
+   该构建冒烟耗时较长，日常本地自测默认不跑；CI 的 template-selftest 始终显式启用。
 已初始化项目（缺少 .template-version 且无模板清单）直接跳过。
 退出码：0 通过或跳过；1 自测失败。
 """
@@ -229,6 +232,7 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     require("insert into sys_employee_sequence values ('employee_id', 2, sysdate());" in baseline, "初始化收尾后默认工号序列应归位到 B0002")
     require(all(token not in baseline for token in ("'B0002'", "'B0003'", "'B0004'", "'张三'", "'李四'", "'王五'", "'demo_manager'", "'demo_handler'", "'demo_requester'")), "初始化收尾后基线仍残留注入的示例用户、角色或部门数据")
     c.require("ruoyi-demo" not in text(work / "backend/pom.xml"), "父 POM 仍登记 ruoyi-demo")
+    c.require("ruoyi-demo" not in text(work / "backend/ruoyi-admin/pom.xml"), "启动模块 POM 仍依赖已清理的 ruoyi-demo")
     c.require("demo/ticket" not in text(work / "frontend/src/types/api/index.ts"), "类型出口仍导出示例工单")
     c.require("ruoyi-demo" not in text(work / "deploy/backend/Dockerfile"), "后端镜像仍复制示例模块")
     compose_text = text(work / "deploy/docker-compose.yml")
@@ -303,7 +307,46 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     c.require(again.returncode == 1 and "收尾失败" in again.stderr and not (work / ".agents/skills/project-init").exists(), "收尾器应拒绝重复收尾且不再生成模板入口")
 
 
-def simulate(root: Path, version: str, c: Checker) -> None:
+def smoke_build(work: Path, c: Checker) -> None:
+    """对收尾后的独立临时项目执行真实构建链，确认生成物可继续开发而不是只通过文本检查。"""
+    print("构建冒烟：对收尾后的临时项目执行 Maven 与前端完整构建，耗时较长……", flush=True)
+
+    def run_step(label: str, args: list[str], cwd: Path, timeout: int) -> bool:
+        exe = shutil.which(args[0])
+        if not exe:
+            c.require(False, f"构建冒烟缺少可执行命令：{args[0]}（{label}）")
+            return False
+        print(f"  [{label}] {' '.join(args)}", flush=True)
+        try:
+            proc = subprocess.run(
+                [exe, *args[1:]], cwd=str(cwd), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=timeout,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            c.require(False, f"生成项目构建失败：{label}（{type(exc).__name__}: {exc}）")
+            return False
+        if proc.returncode != 0:
+            tail = "\n".join(((proc.stdout or "") + "\n" + (proc.stderr or "")).strip().splitlines()[-25:])
+            print(tail, flush=True)
+            c.require(False, f"生成项目构建失败：{label}（退出码 {proc.returncode}）")
+            return False
+        c.require(True, f"生成项目{label}通过")
+        return True
+
+    backend = work / "backend"
+    if run_step("后端 Maven 测试并打包", ["mvn", "-B", "-ntp", "package"], backend, 1500):
+        jar = backend / "ruoyi-admin" / "target" / "ruoyi-admin.jar"
+        c.require(jar.is_file() and jar.stat().st_size > 1_000_000, "生成项目后端打包后缺少可运行 ruoyi-admin.jar")
+
+    frontend = work / "frontend"
+    if run_step("前端 npm ci", ["npm", "ci", "--no-audit", "--no-fund"], frontend, 900):
+        run_step("前端 ESLint 棘轮", ["npm", "run", "lint"], frontend, 600)
+        run_step("前端类型棘轮", ["npm", "run", "typecheck"], frontend, 900)
+        if run_step("前端生产构建", ["npm", "run", "build:prod"], frontend, 900):
+            c.require((frontend / "dist" / "index.html").is_file(), "生成项目前端生产构建缺少 dist/index.html")
+
+
+def simulate(root: Path, version: str, c: Checker, with_build: bool = False) -> None:
     with tempfile.TemporaryDirectory(prefix="mousse-template-") as tmp:
         work = Path(tmp) / "project"
         shutil.copytree(root, work, ignore=IGNORE)
@@ -340,10 +383,18 @@ def simulate(root: Path, version: str, c: Checker) -> None:
         baseline_path = work / "backend/sql/ry_20260417.sql"
         baseline_path.write_text(text(baseline_path) + "\ninsert into sys_dept values(101, 100, '0,0,101', '示例部门', 0, '', '', '', '0', '0', 'B0001', sysdate(), '', null);\ninsert into sys_user values(100, 100, 'B0002', '张三', '00', '', '', '2', '', '', '0', '0', '', null, null, 'B0001', sysdate(), '', null, '示例人员');\ninsert into sys_role values('100', '示例主管', 'demo_manager', 3, 1, 1, 1, '0', '0', 'B0001', sysdate(), '', null, '示例角色');\ninsert into sys_user_role values ('100', '100');\ninsert into sys_role_menu values ('100', '2000');\n", encoding="utf-8")
         simulate_finalize(work, version, c)
+        if with_build:
+            if c.failures:
+                print("前置自测已有失败，跳过构建冒烟。", flush=True)
+            else:
+                smoke_build(work, c)
 
 
 def main(argv: list[str]) -> int:
-    root = Path(argv[1] if len(argv) > 1 and not argv[1].startswith("-") else ".").resolve()
+    args = argv[1:]
+    with_build = "--with-build" in args
+    positional = [item for item in args if item != "--with-build"]
+    root = Path(positional[0] if positional else ".").resolve()
     if not (root / ".agents").is_dir():
         print("目录不是慕斯仓库：缺少 .agents", file=sys.stderr)
         return 1
@@ -353,7 +404,7 @@ def main(argv: list[str]) -> int:
     checker = Checker()
     version = check_source(root, checker)
     if not checker.failures:
-        simulate(root, version, checker)
+        simulate(root, version, checker, with_build)
     return checker.report()
 
 
