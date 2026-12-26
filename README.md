@@ -3,7 +3,7 @@
 <h1 align="center">慕斯 · Mousse</h1>
 
 <!-- init:replace id="readme-tagline" -->
-<p align="center">Cocoa 的后台管理领域模板：通用后台开箱可用，特色业务按自己的规则生长。</p>
+<p align="center">Cocoa 系列的后台管理领域模板：通用后台开箱可用，可按自己的规则开发特色业务。</p>
 <!-- /init:replace -->
 
 ## 项目简介
