@@ -134,8 +134,10 @@ def check_source(root: Path, c: Checker) -> str:
     c.require(
         all(heading in agents for heading in stage_headings)
         and [agents.index(heading) for heading in stage_headings] == sorted(agents.index(heading) for heading in stage_headings)
-        and "全面审查通过后紧接系统部署" in agents,
-        "AGENTS.md 工作流顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布",
+        and "全面审查通过后紧接系统部署" in agents
+        and "### 任务完成定义（DoD）" not in agents
+        and "## ⑥ 安全与发布红线" not in agents,
+        "AGENTS.md 工作流顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，且不含任务完成定义与安全红线",
     )
     gitignore = text(root / ".gitignore")
     c.require(not re.search(r"(?m)^\s*\.agents/?\s*$", gitignore), ".gitignore 忽略了整个 .agents 目录")
@@ -310,7 +312,12 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     c.require("apricot_v0.1.0.sql" not in readme and "apricot-mysql" in readme and "Copyright (c) 2030 Example Maintainer" in readme, "README 仍提示例 SQL 或 Compose/版权未使用新项目身份")
     agents = text(work / "AGENTS.md")
     c.require(agents.startswith("# AGENTS.md · 杏子（Apricot）\n") and "是面向社区运营团队的活动筹备与协作后台" in agents, "AGENTS.md 未按访谈定位生成")
-    c.require("### 4. 人工复核（硬性门禁）" in agents and "用户人工复核已完成并获明确确认" in agents, "AGENTS.md 缺少人工复核门禁或 DoD")
+    c.require(
+        "### 4. 人工复核（硬性门禁）" in agents
+        and "### 任务完成定义（DoD）" not in agents
+        and "## ⑥ 安全与发布红线" not in agents,
+        "生成项目 AGENTS.md 缺少人工复核硬门禁，或仍含任务完成定义/安全与发布红线",
+    )
     c.require("doc/examples/demo-ticket/" in agents and "doc/system-design/" in agents and "不是杏子的正式需求" in agents, "AGENTS.md 未区分正式设计与示例参考")
     c.require("project-init" not in agents and "模板自身" not in agents, "AGENTS.md 仍残留模板入口说明")
     c.require("的集成分支是自己的 `main`" in agents and "合回杏子的 `main`" in agents, "生成项目 AGENTS.md 未明确使用自己的 main 分支")

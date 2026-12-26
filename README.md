@@ -132,7 +132,7 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example confi
 
 ## 开发工作流
 
-慕斯与派生项目共用同一套版本节奏。下面是要点，完整交互协议、提交约定与完成定义见 [AGENTS.md](AGENTS.md)。
+慕斯与派生项目共用同一套版本节奏。下面是要点，完整交互协议、提交约定与工作流规则见 [AGENTS.md](AGENTS.md)。
 
 1. **需求与设计**：使用 `system-design` 技能，把范围、数据字典、页面设计、业务流程与权限矩阵落实到 `doc/system-design/`，再形成 Task 化的实现指南。
 2. **版本准备**：先确认上一版本已发布并归档，再从集成分支拉出 `feature/vX.Y.Z`（功能）或 `fix/vX.Y.Z`（修复）。慕斯模板的集成分支是 `admin-penal`，不使用单独的 `vX.Y.Z` 作为开发分支；派生项目以自己的 `main` 为集成分支。同步各处版本号，并在 `CHANGELOG.md` 记录待发布变更。

@@ -95,7 +95,7 @@
 
 | 资产 | 责任 |
 |---|---|
-| `AGENTS.md` | 入口：定位、文档体系、交互协议、工作流、DoD、红线 |
+| `AGENTS.md` | 入口：定位、文档体系、交互协议、开发工作流与质量门禁 |
 | `.agents/skills/project-init` | 从领域模板派生新项目：访谈（含部署目标）、机械换品牌、按定位生成文档与待办、归档参考、清理模板入口、验证；`assets/` 为项目化文档模板 |
 | `.agents/skills/project-init` 的 `finalize_project.py` | 初始化第二阶段：全量预检 → 文案/文档生成与改写（含按访谈生成本机部署目标档案）→ 移除模板工具并自删除 |
 | `.agents/skills/system-design` | 慕斯/新项目需求设计四件套与实现指南 |
