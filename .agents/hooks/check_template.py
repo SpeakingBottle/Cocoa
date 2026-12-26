@@ -173,7 +173,7 @@ def check_source(root: Path, c: Checker) -> str:
         and "## ⑥ 安全与发布红线" not in agents,
         "AGENTS.md 工作流顺序应为人工复核 → 全面审查 → 系统部署 → 版本归档 → 版本发布，且不含任务完成定义与安全红线",
     )
-    c.require("vX.Y.Z-Cocoa/Mousse" in agents, "根 AGENTS.md 未注明 Mousse 发布标签格式")
+    c.require("vX.Y.Z-Mousse" in agents and "vX.Y.Z-Cocoa" in agents and "按模板二选一" in agents, "根 AGENTS.md 未注明按模板二选一的发布标签格式")
     gitignore = text(root / ".gitignore")
     c.require(not re.search(r"(?m)^\s*\.agents/?\s*$", gitignore), ".gitignore 忽略了整个 .agents 目录")
     c.require((root / ".agents/skills/project-init/SKILL.md").exists(), "project-init 技能缺失")
