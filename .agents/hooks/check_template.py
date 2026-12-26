@@ -8,7 +8,7 @@
    断言品牌与路径改名、CHANGELOG 重置、旧品牌不残留、钩子检查通过；
 3. 再运行初始化收尾器：先断言预检不写入，再断言生成项目专属 README/AGENTS/
    更新说明/Issue 与 PR 模板/实现指南与测试骨架、界面文案替换、示例设计归档、待办骨架、
-   模板入口与 CI 任务清理、残留为零、钩子与静态契约通过、重复收尾被拒绝。
+   模板入口与 CI 任务清理、模板自身历史归档不继承、残留为零、钩子与静态契约通过、重复收尾被拒绝。
 4. 追加 `--with-build` 时，对收尾后的临时项目真实执行后端 Maven 测试并打包、
    前端 npm ci、ESLint、类型门禁与生产构建，证明生成物不是只在源码扫描层面通过。
    该构建冒烟耗时较长，日常本地自测默认不跑；CI 的 template-selftest 始终显式启用。
@@ -120,7 +120,8 @@ def scan_old_brand(root: Path, tokens: list[str]) -> list[str]:
         if not path.is_file():
             continue
         rel = path.relative_to(root).as_posix()
-        if rel.startswith(".agents/") or rel == "CHANGELOG.md" or any(part in {".git", "node_modules", "target", "dist"} for part in path.relative_to(root).parts):
+        # 模板自身的已归档版本报告保留当时品牌，是历史证据；收尾时会从生成项目中清理，由 simulate_finalize 单独断言。
+        if rel.startswith((".agents/", "doc/history-version/")) or rel == "CHANGELOG.md" or any(part in {".git", "node_modules", "target", "dist"} for part in path.relative_to(root).parts):
             continue
         if path.suffix.lower() not in {".md", ".csv", ".txt", ".java", ".xml", ".yml", ".yaml", ".properties", ".sql", ".json", ".ts", ".tsx", ".js", ".cjs", ".vue", ".scss", ".css", ".html", ".svg", ".sh", ".ps1", ".conf", ".cnf", ".example", ".gitignore", ".editorconfig"} and path.name not in {"Dockerfile", ".gitignore", ".gitattributes", ".dockerignore"}:
             continue
@@ -245,6 +246,9 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     navbar_text = text(work / "frontend/src/layout/components/Navbar.vue")
     c.require("操作指南" not in navbar_text and "openGuide" not in navbar_text and "guide-entry" not in navbar_text, "顶栏仍保留操作指南入口")
     c.require((work / "frontend/src/views/index.vue").is_file(), "首页不应在初始化收尾时被删除")
+    for archive_dir in ("doc/history-version/implementation-guide", "doc/history-version/test-report"):
+        archive_path = work / archive_dir
+        c.require(archive_path.is_dir() and not any(p.is_file() for p in archive_path.iterdir()), f"收尾后不应继承模板自身历史归档：{archive_dir}")
 
     # 项目专属治理文档与用户说明。
     readme = text(work / "README.md")

@@ -19,7 +19,7 @@
 - **克制的欢迎首页**：欢迎块精简为问候、当前皮肤标识、版本与主题入口；快捷入口与质量审核系统一致为一排白色胶囊，按当前工号可见菜单取候选并支持个人配置（点选、拖动排序、改名、最多 12 个、恢复默认）；不再包含「模板特性」；不调用任何业务统计接口。
 - **示例工单**：独立的 `ruoyi-demo` Maven 模块与前端 `views/demo/ticket`。列表页对齐质量审核系统：页面级“新建工单”在报头右上角，筛选带用公共栅格，表格与分页直接复用原生组件和公共样式，不设工具栏、无“刷新列表”或列设置，进入/搜索/重置/翻页/动作成功自动刷新，空态与错误重试齐全；包含提交、编辑、取消、受理、驳回、完成六个操作，状态机、时间线、表单校验、按钮权限、并发受理冲突与三种角色数据范围；是新增业务模块的参考实现。
 - **最小通用部署**：从源码构建 MySQL 8、Redis 7、后端与前端 Nginx 四个容器，配置全部来自环境变量。
-- **工程门禁与治理资产**：后端 JUnit 5 + Mockito 单测/打包/覆盖率汇总；前端 ESLint 与 vue-tsc 棘轮、生产构建；文档钩子、五项静态契约（版本、SQL、权限四方、设计系统、Vue SFC）、模板初始化自测与卫生扫描；中文变更日志、完整开发/测试/部署/上线文档、可复跑本地 HTTP 生命周期脚本与归档体制。
+- **工程门禁与治理资产**：后端 JUnit 5 + Mockito 单测/打包/覆盖率汇总；前端 ESLint 与 vue-tsc 棘轮、生产构建；文档钩子、五项静态契约（版本、SQL、权限四方、设计系统、Vue SFC）、模板初始化自测与卫生扫描；模板自测在收尾后的临时新项目里真实执行 Maven 与 npm 完整构建；CI 另有 `local-e2e` job 用一次性 MySQL 8 / Redis 7 运行原生基线与示例工单两个真实 HTTP 场景；中文变更日志、完整开发/测试/部署/上线文档、可复跑本地 HTTP 生命周期脚本与归档体制。
 - **技能与初始化**：`.agents/skills/` 随仓库受版本控制，含 `project-init`（新项目两阶段初始化：换品牌 → 收尾生成项目文档，清理模板入口、示例模块与操作指南，保留首页）、`system-design`（需求设计四件套与实现指南）、`local-dev-runbook`（本地启停排障）、`leader-code-review`（用户明确触发的一次性验收评审）。
 
 ## 从模板派生新后台项目
@@ -43,10 +43,10 @@
      --summary "面向某类团队的核心业务后台" --tagline "一句面向用户的品牌语" --release-date 2026-12-25 --apply
    ```
 
-   收尾器在写入前完成全部锚点校验与残留预检，然后一次性：生成项目专属 `README.md`、`AGENTS.md`、`releaseNotes.ts`、Issue/PR 模板、进行中的实现指南与测试报告骨架；把 `package.json` 描述改成项目初稿；**保留首页**（精简欢迎块与可配置快捷入口，标题随新品牌替换）；**清理示例模块**（`ruoyi-demo` 前后端、父 POM 登记、示例增量 SQL、`e2e/demo_ticket_lifecycle.py` 与 `run.py` 场景登记、类型出口、镜像与 Compose 引用）和**操作指南**（独立页面、顶栏入口与 `/guide` 路由）；把示例原始设计移到 `doc/examples/demo-ticket/` 并在 `doc/system-design/` 建立空表头与待办提纲；改写 `doc/system-develop/` 中的模板条件说明；移除一次性初始化技能、`check_template.py`、CI 模板任务与 Issue 外链配置。默认不传 `--release-date` 时取当天日期。 收尾器同时通过 `sanitize_baseline_sql` 清理生成的 `backend/sql/ry_20260417.sql`：除超级管理员 `B0001` 外的示例用户、除 `admin` 外的普通/示例角色、除根部门外的示例部门及相应绑定授权全部移除，工号序列归位到下一个 `B0002`；不连接已有数据库。
+   收尾器在写入前完成全部锚点校验与残留预检，然后一次性：生成项目专属 `README.md`、`AGENTS.md`、`releaseNotes.ts`、Issue/PR 模板、进行中的实现指南与测试报告骨架；把 `package.json` 描述改成项目初稿；**保留首页**（精简欢迎块与可配置快捷入口，标题随新品牌替换）；**清理示例模块**（`ruoyi-demo` 前后端、父/启动模块 POM 依赖、示例增量 SQL、`e2e/demo_ticket_lifecycle.py`、`e2e/native_baseline_lifecycle.py` 与 `run.py` 场景登记、类型出口、镜像与 Compose 引用）和**操作指南**（独立页面、顶栏入口与 `/guide` 路由）；把示例原始设计移到 `doc/examples/demo-ticket/` 并在 `doc/system-design/` 建立空表头与待办提纲；改写 `doc/system-develop/` 中的模板条件说明；移除一次性初始化技能、`check_template.py`、CI 模板任务与 Issue 外链配置。默认不传 `--release-date` 时取当天日期。 收尾器同时通过 `sanitize_baseline_sql` 清理生成的 `backend/sql/ry_20260417.sql`：除超级管理员 `B0001` 外的示例用户、除 `admin` 外的普通/示例角色、除根部门外的示例部门及相应绑定授权全部移除，工号序列归位到下一个 `B0002`；不连接已有数据库。
 5. 审阅生成的文档与界面文案，按 README「初始化待办」安排原创 Logo/背景/加载与空态资产（需项目提供或后续设计，机械改名不等于品牌换新）、真实需求设计、首页与帮助页面按需调整、部署验收；检查通过后提交 `初始化：<项目名> 项目骨架`。
 
-模板初始化自测由 `python .agents/hooks/check_template.py .` 实际把仓库复制到临时目录完成两阶段模拟：先初始化为“杏子 / Apricot”，再生成“面向社区运营团队的活动筹备与协作后台”的项目文档并收尾；断言预检不写入、身份/文案/骨架正确、模板入口与 CI 任务清零、旧品牌与模板机制残留为零、钩子与静态契约仍通过、重复初始化/收尾被拒绝。
+模板初始化自测由 `python .agents/hooks/check_template.py .` 实际把仓库复制到临时目录完成两阶段模拟：先初始化为“杏子 / Apricot”，再生成“面向社区运营团队的活动筹备与协作后台”的项目文档并收尾；断言预检不写入、身份/文案/骨架正确、模板入口与 CI 模板任务清零、旧品牌与模板机制残留为零、钩子与静态契约仍通过、重复初始化/收尾被拒绝。追加 `--with-build` 时还会在收尾后的临时新项目里真实执行 `mvn -B -ntp package`、`npm ci`、`npm run lint`、`npm run typecheck`、`npm run build:prod` 并断言可运行 jar 与生产构建产物；CI `template-selftest` 始终带该参数运行。已归档的模板自身版本报告在第一阶段保持只读，收尾时从生成项目清空文件但保留归档目录，不继承给新项目。收口实测该项自测 158 项通过。
 
 ## 预览与体验
 
@@ -93,14 +93,14 @@
 ├── doc/
 │   ├── system-design/               # 数据字典、页面设计、业务流程、权限矩阵
 │   ├── system-develop/              # 开发指南、测试策略、技术债、回归清单、本地重建、部署、上线检查
-│   ├── history-version/             # 归档机制：implementation-guide / test-report（当前进行中版本仍在 doc/ 根）
-│   └── v0.1.0-implementation-guide.md
+│   └── history-version/             # 已归档版本：implementation-guide/v0.1.0-implementation-guide.md、test-report/v0.1.0-test-report.md
 ├── e2e/
 │   ├── run.py                       # static 静态契约 / local 真服务场景统一入口
 │   ├── *_contract.py                # 版本、SQL、权限四方、前端设计系统静态契约
 │   ├── vue_sfc_check.cjs            # Vue 官方编译器模板结构点检
 │   ├── lib.py                       # 标准库 HTTP 客户端
-│   └── demo_ticket_lifecycle.py     # 专用测试实例的真实 HTTP 生命周期场景
+│   ├── native_baseline_lifecycle.py # 专用测试实例的原生后台真实 HTTP 回归（工号/排序/科室角色筛选）
+│   └── demo_ticket_lifecycle.py     # 专用测试实例的示例工单真实 HTTP 生命周期回归
 ├── .agents/
 │   ├── skills/                      # project-init（品牌/收尾两阶段） / system-design / local-dev-runbook / leader-code-review
 │   └── hooks/                       # 版本标注、CSV、模板两阶段自测与钩子自测
@@ -244,13 +244,13 @@ docker compose ps
 ## 质量与已知边界
 
 ```bash
-cd backend && mvn -B -ntp test                 # 后端单测（示例工单策略与服务）
+cd backend && mvn -B -ntp test                 # 后端单测（原生工号/排序/展示定制 + 示例工单策略与服务），共 40 项
 cd frontend && npm ci && npm run lint && npm run typecheck && npm run build:prod
 cd deploy && docker compose --env-file .env.example config
 ```
 
-- 后端当前 25 个单测覆盖策略归属/终态拒绝、提交编号与重试、受理写受理人、400/403/404/409、冲突不写日志等。静态契约不连服务；`e2e/demo_ticket_lifecycle.py` 已在隔离 MySQL/Redis + 真实后端上实跑通过 19 项断言，详见测试报告。浏览器已人工查看桌面五皮肤×明暗、登录页明暗与青岚暗色示例工单列表，不等同于全量自动浏览器套件；Mapper 真库自动容器测试仍列技术债，详见[测试策略](doc/system-develop/testing-strategy.md)。
-- 前端类型检查保留若依原生页面的存量类型债务，使用只降不升的棘轮基线（`frontend/typecheck-baseline.json`）；ESLint 与类型检查均以当前实测值为上限。新增或重写的慕斯代码应为 0 error；收口计划与未验证边界见[技术债](doc/system-develop/tech-debt.md)。
+- 后端 40 个单测覆盖默认工号格式/解析/展示、排序白名单/拼音、原生用户新增的自动分配/跳过占用/显式推进/序列失败拒绝，以及示例工单策略归属/终态/编号重试/冲突不写日志等。静态契约不连服务。CI `local-e2e` 每次用一次性 MySQL 8 / Redis 7 运行真实 HTTP 回归：原生基线 28 项断言（默认与显式工号、拼音/工号排序、科室子树与角色叠加）和示例工单 19 项断言（主链、越权、终态、并发）；本地复跑见 [e2e/README.md](e2e/README.md)。用户已完成本版人工复核并确认；浏览器自动 E2E 与 Docker 四容器实跑仍列技术债，详见[测试策略](doc/system-develop/testing-strategy.md)与[技术债](doc/system-develop/tech-debt.md)。
+- 前端类型检查保留若依原生页面的存量类型债务（169 条，基线 169），使用只降不升的棘轮基线（`frontend/typecheck-baseline.json`）；ESLint 当前 0 error / 247 warning（上限 252）。新增或重写的慕斯代码应为 0 error；后续收敛计划与未验证边界见[技术债](doc/system-develop/tech-debt.md)。
 - 仅提供桌面浏览器后台，无独立移动端 H5 或微信入口；窄窗口使用抽屉侧栏与横向可滚动表格。
 - 不提供离线升级包、回滚账本、企业组织初始化、业务看板、AI 配置或第三方登录；需要这些能力时请作为独立模块扩展。
 - 本仓库只包含源码、治理资产与部署文件，不含真实凭证或私有资料。发布、推送与 GitHub 仓库设置由维护者审核后手动执行。
@@ -258,5 +258,5 @@ cd deploy && docker compose --env-file .env.example config
 ## 贡献与许可
 
 - 开发约定、交互协议、DoD 与红线见 [AGENTS.md](AGENTS.md)；开发机制、技能/钩子/E2E/文档职责见[开发指引](doc/system-develop/project-development.md)；模板修改约束见 [AGENTS.md](AGENTS.md)。
-- 变更记录见中文 [CHANGELOG.md](CHANGELOG.md)；版本号在 `frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`、`frontend/package.json` 与 `backend/pom.xml` 保持一致，模板源 `.template-version` 同步。用户向更新说明由 `releaseNotes.ts` 提供。
+- 变更记录见中文 [CHANGELOG.md](CHANGELOG.md)；版本号在 `frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts`、`frontend/package.json` 与 `backend/pom.xml` 保持一致，模板源 `.template-version` 同步。面向使用者的精简更新说明由 `releaseNotes.ts` 提供；v0.1.0 的最终实现与验证证据归档于 `doc/history-version/`。
 - 代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 SpeakingBottle。派生新项目由 `project-init` 两阶段替换版权人、默认品牌与模板说明，原创品牌美术仍需项目提供；上游若依 RuoYi / RuoYi-Vue 采用 MIT License，Element Plus、Vue、Vite 等依赖保留各自许可与版权归属。

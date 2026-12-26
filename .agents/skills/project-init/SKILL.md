@@ -42,7 +42,7 @@ description: "Use when creating a new project from the Mousse admin template —
 
 ### 第二批：保留范围与后续资产
 
-- 示例模块与操作指南固定由收尾器清理：`ruoyi-demo` 前后端、父 POM 登记、示例增量 SQL、`e2e/demo_ticket_lifecycle.py` 本地场景全部移除，原四份设计归档到 `doc/examples/demo-ticket/` 仅作历史参考；`finalize_project.py` 的 `sanitize_baseline_sql` 还会过滤 `backend/sql/ry_20260417.sql` 的种子：删除除 `user_id=1/B0001` 外的示例用户、除 `role_id=1/admin` 外的普通及示例角色、除 `dept_id=100` 外的示例部门及非管理员绑定/授权；基线没有额外种子时保持原文，注入示例行时会被清除，序列归位到 `next_value=2`。这是对生成项目脚本的清理，不连接或修改任何已存在的数据库实例；操作指南页面、顶栏入口与 `/guide` 路由一并移除。**首页保留**（精简欢迎块与可配置快捷入口），品牌名与标题随初始化自动替换。
+- 示例模块与操作指南固定由收尾器清理：`ruoyi-demo` 前后端、父 POM 模块与依赖管理登记、启动模块 `ruoyi-admin/pom.xml` 的示例依赖、示例增量 SQL、`e2e/demo_ticket_lifecycle.py` 与 `e2e/native_baseline_lifecycle.py` 本地场景全部移除，原四份设计归档到 `doc/examples/demo-ticket/` 仅作历史参考；`finalize_project.py` 的 `sanitize_baseline_sql` 还会过滤 `backend/sql/ry_20260417.sql` 的种子：删除除 `user_id=1/B0001` 外的示例用户、除 `role_id=1/admin` 外的普通及示例角色、除 `dept_id=100` 外的示例部门及非管理员绑定/授权；基线没有额外种子时保持原文，注入示例行时会被清除，序列归位到 `next_value=2`。这是对生成项目脚本的清理，不连接或修改任何已存在的数据库实例；操作指南页面、顶栏入口与 `/guide` 路由一并移除。**首页保留**（精简欢迎块与可配置快捷入口），品牌名与标题随初始化自动替换。
 - 新项目是否保留中文单语？模板现有文档为中文；如需英文 README 另行新增，不机械翻译归档。
 - 原创品牌资产的安排：由团队提供 Logo、favicon、装饰徽记、皮肤/登录背景、加载与空态素材的时间与责任人；收尾前没有原创素材时如实登记为占位待办。
 
@@ -63,11 +63,11 @@ description: "Use when creating a new project from the Mousse admin template —
 | `frontend/src/config/releaseNotes.ts` | `finalize_project.py` 生成初稿 | 只描述初始化阶段已具备的能力，不声称已有原创品牌或正式业务 |
 | `.github/PULL_REQUEST_TEMPLATE.md`、Issue 表单、`config.yml` | 前两者生成项目版，`config.yml` 模板外链删除 | 不再指向模板作者或模板仓库 |
 | `e2e/README.md`、`doc/system-develop/*` | 生成/改写为项目口径 | 移除模板自测、模板源状态与一次性工具入口；保留测试、部署、回归、技术债基线 |
-| `doc/v0.1.0-implementation-guide.md`、`doc/v0.1.0-test-report.md`（版本取自状态） | 覆盖为项目初始化骨架 | 状态写明进行中/待实测，人工复核待用户确认；不继承模板交付历史 |
+| `doc/v0.1.0-implementation-guide.md`、`doc/v0.1.0-test-report.md`（版本取自状态） | 覆盖为项目初始化骨架；`doc/history-version/` 清理为空目录 | 状态写明进行中/待实测，人工复核待用户确认；不继承模板交付历史或模板自身归档 |
 | `doc/system-design/*` | 原四份移入 `doc/examples/demo-ticket/` 并加用途说明；正式目录生成待办骨架 | 两份 CSV 只有表头；README、页面与流程写清要确认的问题，不编造需求 |
 | `frontend/src/assets/logo/*.svg`、`public/favicon.svg`、皮肤/登录背景、加载/空态 SVG | 不由脚本替换 | 机械改名不等于视觉换新；README「初始化待办」、AGENTS、实现指南与技术债登记为占位，待团队原创设计 |
 | `.agents/skills/project-init/`、`.agents/hooks/check_template.py`、`.agents/hooks/README.md` 模板自测节、`.github/workflows/ci.yml` 的模板任务与旧入口检查 | `finalize_project.py --apply` 清理 | 一次性初始化资产不留在新项目；保留的技能、钩子、主体 CI 与文档钩子继续工作 |
-| 示例模块（`backend/ruoyi-demo`、`frontend/src/views/demo`、`api/demo`、`types/api/demo`、父 POM 登记、示例增量 SQL、`e2e/demo_ticket_lifecycle.py`、`e2e/run.py` 本地场景登记） | `finalize_project.py --apply` 清理 | 后端单测与依赖随之移除；`sql_contract.py`、`permission_contract.py` 在无示例模块时只核对基线卫生；`doc/examples/demo-ticket/` 保留历史设计参考 |
+| 示例模块（`backend/ruoyi-demo`、`frontend/src/views/demo`、`api/demo`、`types/api/demo`、父 POM 模块/依赖管理与启动模块示例依赖、示例增量 SQL、`e2e/demo_ticket_lifecycle.py`、`e2e/native_baseline_lifecycle.py`、`e2e/run.py` 本地场景登记） | `finalize_project.py --apply` 清理 | 后端单测与依赖随之移除；`sql_contract.py`、`permission_contract.py` 在无示例模块时只核对基线卫生；`doc/examples/demo-ticket/` 保留历史设计参考 |
 | 操作指南（`frontend/src/views/guide`、顶栏入口、`/guide` 路由）与模板首页 | 指南清理、首页保留 | 派生的新项目按自己的业务另建帮助页面；首页欢迎块与快捷入口继续可用，`utils/shortcut.ts` 保留 |
 
 技术内部命名不要求更换：若依 Maven 子模块名与 `com.ruoyi` 基础包、设计令牌 `--ms-` / 类前缀 `ms-`、替换后的新品牌组件名可继续沿用。它们不是用户可见的默认文案。

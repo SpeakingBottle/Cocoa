@@ -85,10 +85,10 @@
 ## 八、新项目初始化专项（仅派生项目）
 
 - [ ] 访谈后依次运行 `init_project.py --apply` 与 `finalize_project.py --summary ... --tagline ... --release-date ... --apply` 成功且预检未写入；旧品牌名与旧路径（模板源 `Mousse`/`mousse`、版权作者）在除 CHANGELOG 溯源外的源码、文案、部署中清零；新中文名/英文名/slug/包名/页脚/版权正确。
-- [ ] `.template-version`、模板清单、`.init-state.json`、`project-init`、`check_template.py`、模板 Issue 外链配置已清理；CI 保留 repo-gate/backend/frontend/hygiene 且不再引用模板任务；除 CHANGELOG 溯源外无旧品牌或 `project-init`/`check_template`/`template-selftest`/`.template-*` 等机制引用。
+- [ ] `.template-version`、模板清单、`.init-state.json`、`project-init`、`check_template.py`、模板 Issue 外链配置已清理；CI 保留 repo-gate/backend/frontend/local-e2e/hygiene 且不再引用模板任务；模板源自测 `check_template.py . --with-build` 确认收尾后的临时新项目能完成 Maven 测试打包与前端 lint/typecheck/build；除 CHANGELOG 溯源外无旧品牌或 `project-init`/`check_template`/`template-selftest`/`.template-*` 等机制引用。
 - [ ] 收尾生成的 README、AGENTS ①、releaseNotes、Issue/PR 模板、package 描述经审阅符合访谈口径；登录/注册保持居中单卡无项目介绍，首页保留精简欢迎块与可配置快捷入口并随品牌改名；`doc/system-design/` 为待办骨架且示例原始设计归档到 `doc/examples/demo-ticket/` 并注明仅参考；`doc/v0.1.0-*` 为待实测/待确认骨架而非模板历史；用户文案不冒称已有原创品牌。
 - [ ] README「初始化待办」已列明仍为占位的原创品牌资产与责任人；替换后重新检查五皮肤亮暗、窄窗、键盘与减少动效。
-- [ ] 收尾后示例模块与操作指南已清理（`ruoyi-demo` 前后端、POM 登记、示例增量 SQL、类型出口、Dockerfile/Compose 引用、`demo_ticket_lifecycle.py`、`views/guide`、顶栏入口与 `/guide` 路由），首页、快捷入口工具与 `doc/examples/demo-ticket/` 历史参考保留；生成的基线 SQL 仅保留超管 `B0001` 慕斯（新品牌名称）、`admin` 角色与根部门，全部示例用户/角色/部门及授权被过滤，序列为下一号 `B0002`；后端单测/打包、前端门禁、`e2e/run.py static` 5 项（含 Vue SFC）、文档钩子与 Compose 配置仍通过，不留下失效引用或空门禁。
+- [ ] 收尾后示例模块与操作指南已清理（`ruoyi-demo` 前后端、父 POM 模块/依赖管理与 `ruoyi-admin/pom.xml` 示例依赖、示例增量 SQL、类型出口、Dockerfile/Compose 引用、`demo_ticket_lifecycle.py`、`native_baseline_lifecycle.py`、`views/guide`、顶栏入口与 `/guide` 路由），首页、快捷入口工具与 `doc/examples/demo-ticket/` 历史参考保留；生成的基线 SQL 仅保留超管 `B0001` 慕斯（新品牌名称）、`admin` 角色与根部门，全部示例用户/角色/部门及授权被过滤，序列为下一号 `B0002`；后端单测/打包、前端门禁、`e2e/run.py static` 5 项（含 Vue SFC）、文档钩子与 Compose 配置仍通过，不留下失效引用或空门禁。
 - [ ] 新项目 CHANGELOG 从自身 `[未发布]` 开始并保留基于慕斯模板的溯源；`doc/history-version/` 不夹带模板自身归档；新项目许可、贡献指南与安全联系方式由维护者确认。
 
 ## 九、统一排序与人员展示（默认设计规则）

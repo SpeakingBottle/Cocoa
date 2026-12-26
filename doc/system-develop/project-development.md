@@ -23,7 +23,7 @@
 - **新项目初始化（两阶段）**：复制或派生仓库后使用 `.agents/skills/project-init`。`init_project.py --apply` 机械替换品牌（中文名、英文帕斯卡名、大写常量、slug）、版权与年份，对含 `Mousse`/`mousse` 的组件目录、加载指令、登录背景、SQL 文件与文本引用同步改名（含保留的技能/钩子说明，工具自身与待删模板自测除外），重置 `CHANGELOG.md`，移除 `.template-version` 与模板清单，并写入一次性 `.init-state.json`。`finalize_project.py --summary --tagline --release-date --apply` 读取身份，先完整预检（不写入）再生成项目专属 README、AGENTS、releaseNotes、Issue/PR 模板、实现指南与测试报告骨架，改写登录/首页/package 文案，移示例原始设计到 `doc/examples/demo-ticket/` 并建立正式设计待办，清理 `project-init`、`check_template.py`、模板 Issue 外链配置与 CI 模板任务；写入前残留扫描不通过则不落盘。两阶段都拒绝覆盖已初始化/已收尾项目。
 - **自动化边界**：定位由访谈给出的 `--summary/--tagline` 驱动，生成的是诚实标注“初始化阶段/待实测/待确认”的项目初稿，不编造需求；原创 Logo/背景/加载与空态美术、真实设计四件套、示例工单去留与部署验收仍由团队负责并在 README「初始化待办」登记。机械改名与文档生成不等于原创品牌设计。收尾阶段 `sanitize_baseline_sql` 还会过滤生成的 `backend/sql/ry_20260417.sql`：仅保留超级管理员用户 `B0001`、`admin` 角色、根部门及管理员绑定，删除普通/示例角色、示例用户、额外部门与其授权，并将默认工号序列归位到 `B0002`；不连接已有数据库，已使用模板旧库需另行迁移。
 - **内部技术命名不随品牌强制改**：`--ms-` 令牌、`ms-` 类前缀、`com.ruoyi` 基础包、Maven 子模块名 `ruoyi-*` 是模板技术标识。新项目可沿用，不与默认文案混淆。
-- **模板自测**：`python .agents/hooks/check_template.py .` 校验源状态与模板资产，并在临时副本实际跑完 init → finalize；断言预检不写入、生成的项目文档/界面文案/待办骨架/参考归档正确、入口与 CI 模板任务清零、旧品牌与模板机制残留为零、钩子与静态契约通过、重复执行被拒绝。CI 的 `template-selftest` 与 `repo-gate` 都依赖受跟踪的 `.agents/`；不要忽略整个目录。
+- **模板自测**：`python .agents/hooks/check_template.py .` 校验源状态与模板资产，并在临时副本实际跑完 init → finalize；断言预检不写入、生成的项目文档/界面文案/待办骨架/参考归档正确、入口与 CI 模板任务清零、旧品牌与模板机制残留为零、钩子与静态契约通过、重复执行被拒绝。追加 `--with-build` 时还会对收尾后的新项目真实执行 `mvn -B -ntp package`、`npm ci`、`npm run lint`、`npm run typecheck`、`npm run build:prod`，CI `template-selftest` 始终启用；`repo-gate` 与 `template-selftest` 都依赖受跟踪的 `.agents/`，不要忽略整个目录。
 
 ## 二、后端机制
 
@@ -100,9 +100,24 @@
 | `.agents/skills/leader-code-review` | 用户明确触发的一次性评审清单，用完删除 |
 | `.agents/hooks/` | 版本标注、CSV、模板初始化自测与各自测试；纳入 CI `repo-gate`、`template-selftest` |
 | `e2e/run.py` + 契约脚本 | `static` 纯源码秒级检查；`local` 真实服务场景；`--list` 可查看清单 |
-| `.github/workflows/ci.yml` | 后端测试/打包/覆盖率汇总，仓库门禁，模板自测，前端 lint/typecheck/build，发布标签校验，卫生检查 |
+| `.github/workflows/ci.yml` | 后端测试/打包/覆盖率汇总，仓库门禁，模板自测与生成物真实构建，前端 lint/typecheck/build，一次性 MySQL/Redis 的真库 HTTP 回归（`local-e2e`），发布标签校验，卫生检查 |
 | `doc/system-develop/*` | 本指南、测试策略、回归清单、技术债、本地重建、部署、上线检查 |
 | `doc/history-version/*` | 已归档版本的指南与报告；进行中版本放 `doc/` 根 |
 | `README.md` / `CHANGELOG.md` | 模板使用说明、中文工程日志 |
 
 重复出现的人为疏漏优先升级为静态契约或钩子；技术债台账记录存量类型/lint 债、真库自动化与容器/浏览器验收边界，门禁基线只许收紧。
+
+
+## 六、新增业务模块接入清单（从基底到自己的业务）
+
+> 基底的价值是让团队稳定接入自己的业务，不是把示例堆成复杂产品。示例工单只示范一条最小完整路径；真实项目按本节新增独立模块，不把业务写进 `ruoyi-system`、`ruoyi-admin` 或示例目录，也不以扩展示例的复杂度作为模板验收方式。
+
+1. **先定业务语义再写代码**：在 `doc/system-design/` 写清数据字典、页面设计、业务流程与权限矩阵，在实现指南建 Task；确定独立模块名 `ruoyi-<业务>`、基础包 `com.ruoyi.<业务>`、表前缀、菜单 ID 区段、角色/权限标识与状态机。派生项目先完成系统自身定位与品牌资产，再立首个业务 Task。
+2. **后端独立成模块**：新建 `backend/ruoyi-<业务>` 并在父 POM 登记 `<module>` 与 `dependencyManagement`，启动模块只加依赖；新业务不反向依赖 `ruoyi-admin`，只依赖所需基础模块。同步 `deploy/backend/Dockerfile` 的 POM/jar 复制；派生项目收尾已自动清理示例模块及其全部 POM 引用，新增模块照此接入而不恢复示例。
+3. **权限与数据范围双门禁**：Controller 写 `@PreAuthorize("@ss.hasPermi('业务:资源:动作')")`，前端按钮用同一权限串；数据范围在 Service 每个入口显式校验，SQL 显式 `ALL/HANDLER/REQUESTER/NONE` 等策略并用 `1=0` fail-closed。列表、详情、导出与每个动作使用同一规则，管理员例外必须逐项设计并写进权限矩阵。
+4. **状态与写入可靠性**：纯规则先抽 Policy 便于单测；状态更新带原状态/归属/受理人条件并检查影响行数，冲突返回 409 且不写日志；状态变更与日志、操作历史同事务；重复提交、幂等与并发竞态写进设计并在真实服务验证。请求 DTO 只收可写字段，VO 不暴露实体，Long 标识按项目口径输出字符串。
+5. **SQL 增量与菜单授权**：不改已发布脚本；新版本增量建表、字典、角色、菜单、授权均幂等并在专用 MySQL 8 验证首次与重跑。新增 `业务` 菜单组件路径映射到前端 `views/<业务>/...`，角色按 `role_key` 授权，新权限同步 `permission_contract.py`、权限矩阵与回归清单。数据库、Redis 或编号服务丢失后的恢复边界需在设计时明确。
+6. **前端复用基底规范**：页面放 `frontend/src/views/<业务>/`，API 与类型独立归档并由 `types/api/index.ts` 导出；列表用 `MoussePageHeader` 的 `#actions` 放页面级主动作、`ms-filter-form`/`ms-filter-actions` 做筛选带、直接使用原生 `el-table` 与公共 `ms.scss` 卡片表格；时间/日期/人员列按默认规则接入 `useMousseTableSort` 与后端白名单，人员统一走 `formatPersonName`。加载、空态、错误重试、防重复提交、409/404 处理与既有规范一致，新文件零 TS error、零新增 lint warning。
+7. **为新业务建立测试证据**：Policy 写纯 JUnit 单测，Service 写 Mockito 事务/异常/权限编排测试；真实 SQL 条件、数据范围、排序与并发不能由 mock 冒充，在 `e2e/` 新增标准库 HTTP 场景并登记 `e2e/run.py` 的 `LOCAL_SUITE`，在 `ci.yml` 的 `local-e2e` 配好自己业务所需测试账号、种子或开关（仅一次性专用实例）。前端静态契约按新权限、字段、组件挂载点补充 `frontend_contract.py` 等脚本；新增业务约定先升级为脚本再靠评审记忆。
+8. **同步文档与版本资产**：实现过程写实现指南，测试证据写测试报告；影响用户的功能同步操作指南、`releaseNotes.ts` 与 `README.md`；接口/字段/状态/权限变化同步设计四件套与本指南/Tech Debt。每版结束按 `AGENTS.md` 的人工复核、冻结验证、归档流程走，不把自动测试通过当成用户验收。
+9. **部署边界随业务明确**：新增外部依赖、上传类型、定时任务、导出/导入或后台异步能力时，在部署文档与上线检查登记端口、卷、权限与超时；真实口令、密钥与客户数据不入库。模板只提供最小通用 Compose，派生项目的生产级监控、备份、回滚、移动端等由该项目按自身要求另立版本建设。

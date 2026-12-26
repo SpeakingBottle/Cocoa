@@ -629,6 +629,12 @@ def build_plan(root: Path, ctx: dict[str, str]) -> Plan:
     plan.deletes.append(f"{ISSUE_DIR}/config.yml")
     plan.deletes.append(STATE_REL)
     plan.delete_dirs.append(".agents/skills/project-init")
+    # 模板自身的历史版本归档不继承给新项目：只清空文件，保留两个归档目录供新项目从零积累。
+    archive_root = root / "doc" / "history-version"
+    if archive_root.is_dir():
+        for archived in sorted(archive_root.rglob("*")):
+            if archived.is_file():
+                plan.deletes.append(archived.relative_to(root).as_posix())
     return plan
 
 
@@ -730,7 +736,7 @@ def main(argv: list[str]) -> int:
     print(f"定位：{ctx['SUMMARY']}")
     print(f"生成/更新文件：{len(plan.writes)} 个（项目文档、界面文案与用户说明、待办骨架、CI 与钩子说明）")
     print(f"示例参考归档：{len(plan.moves)} 项 -> doc/examples/demo-ticket/")
-    print("清理模板内容：示例模块（前后端、SQL、本地场景）、操作指南页面与顶栏入口；基线仅保留管理员/根部门；首页随项目保留")
+    print("清理模板内容：示例模块（前后端、SQL、本地场景）、操作指南页面与顶栏入口、模板自身历史版本归档；基线仅保留管理员/根部门；首页随项目保留")
     print(f"删除模板入口：{len(plan.deletes)} 个文件 + {len(plan.delete_dirs)} 个目录（project-init / check_template / 模板 Issue 配置 / 状态 / 示例模块 / 操作指南）")
     print("残留预检：除 CHANGELOG 溯源外无模板品牌或机制引用")
     if not args.apply:

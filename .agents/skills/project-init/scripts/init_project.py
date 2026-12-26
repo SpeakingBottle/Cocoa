@@ -34,6 +34,8 @@ SKIP_DIRS = {".git", "node_modules", "target", "dist", ".idea", ".vscode", "__py
 # 初始化工具自身与将被删除的模板专用自测保留原样；其余 .agents 技能/钩子说明随新品牌更新。
 BRAND_EXEMPT_PREFIXES = (".agents/skills/project-init/",)
 BRAND_EXEMPT_FILES = {".agents/hooks/check_template.py"}
+# 已归档的模板自身版本报告是历史证据：第一阶段不改写其品牌文本，第二阶段整体清理，不继承给新项目。
+ARCHIVE_PREFIX = "doc/history-version/"
 STATE_FILE = ".agents/skills/project-init/.init-state.json"
 TEXT_EXTS = {
     ".md", ".csv", ".txt", ".py", ".java", ".xml", ".yml", ".yaml", ".properties", ".sql", ".json",
@@ -81,7 +83,7 @@ def replace_text(root: Path, pairs: list[tuple[str, str]], apply: bool) -> dict[
         rel = path.relative_to(root).as_posix()
         if rel in {"CHANGELOG.md", ".template-version", ".template-manifest.json"} or rel in BRAND_EXEMPT_FILES:
             continue
-        if rel.startswith(BRAND_EXEMPT_PREFIXES):
+        if rel.startswith(BRAND_EXEMPT_PREFIXES) or rel.startswith(ARCHIVE_PREFIX):
             continue
         raw = path.read_bytes()
         try:
@@ -104,7 +106,7 @@ def rename_paths(root: Path, pairs: list[tuple[str, str]], apply: bool) -> list[
     candidates = sorted((p for p in root.rglob("*") if p.is_file()), key=lambda p: len(p.parts), reverse=True)
     for path in candidates:
         rel = path.relative_to(root)
-        if any(part in SKIP_DIRS for part in rel.parts):
+        if any(part in SKIP_DIRS for part in rel.parts) or rel.as_posix().startswith(ARCHIVE_PREFIX):
             continue
         new_rel = rel
         for old, new in pairs:
