@@ -199,7 +199,7 @@ flowchart TD
 - 适用范围：所有表格的时间列、日期列、人员列，含原生系统管理、监控日志、在线会话、示例工单、部门树表及弹窗/抽屉内表格；新增模块、字段与导出复用同一口径。耗时等既有数值排序保留。
 - 前端：列声明 `sortable="custom"` 并绑定 `@sort-change`，通过 `useMousseTableSort` 维护 `orderByColumn/isAsc`；重置筛选调用 `resetSort()` 清除参数、本地排序与表头箭头。本地全集先排序再分页，不把当前页序号当全量顺序。
 - 后端：Controller 用 `MousseSortUtils.startPage(Map<String,String>)`，白名单值仅为代码常量列或受控表达式；请求列不在白名单时按默认顺序返回，方向只归一为 `asc/desc`。人员姓名列使用 `COLLATE utf8mb4_zh_0900_as_cs` 按拼音排列，派生合并名、日志登录工号与在线显示名同样按此顺序；Redis 会话在内存用 `Collator(Locale.CHINA)`。
-- 人员展示：字段统一称「工号」；引用型人员列返回并展示「昵称+工号」（无空格，例如「陈博文admin」）。`PersonNameUtils` 与 SQL 派生、前端 `formatPersonName/personDisplayName` 保持同一回退规则：缺昵称用工号、缺工号用昵称、二者相同不重复、皆空返回空串或占位符。需要同时管理两项资料的主数据表保留「工号」「昵称」两列。工号持久化列为 `employee_id`（`sys_user` 与登录历史 `sys_logininfor` 同名），Java/JSON 属性为 `employeeId`；用户自增主键仍是 `user_id`，`create_by/update_by/oper_name` 等审计字段保存工号值，不随列名改名。
+- 人员展示：字段统一称「工号」；引用型人员列返回并展示「昵称+工号」（无空格，例如「陈博文admin」）。`PersonNameUtils` 与 SQL 派生、前端 `formatPersonName/personDisplayName` 保持同一回退规则：缺昵称用工号、缺工号用昵称、二者相同不重复、皆空返回空串或占位符。需要同时管理两项资料的主数据表保留「工号」「昵称」两列。工号持久化列为 `employee_id`（`sys_user` 与登录历史 `sys_logininfor` 同名），Java/JSON 属性为 `employeeId`；用户自增主键仍是 `user_id`，`create_by/update_by/oper_name` 等审计字段保存工号值，不随列名改名。顶栏头像处仅显示昵称（trim 后为空显示「—」），不拼工号；首页问候、锁屏等其余引用仍为昵称+工号。
 
 ### 8.5 初始化与部署
 

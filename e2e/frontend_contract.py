@@ -195,10 +195,19 @@ def main() -> int:
         if token not in person_ts:
             errors.append(f"前端人员展示单一入口缺少约定语义：{token}")
     for rel, tokens in (("src/views/login.vue", ("请输入您的工号",)), ("src/components/UserSelect/index.vue", ("formatPersonName", "昵称或工号")),
-                        ("src/layout/components/Navbar.vue", ("formatPersonName", "userDisplayName"))):
+                        ("src/views/index.vue", ("formatPersonName", "userStore.nickName", "userStore.name")),
+                        ("src/views/lock.vue", ("formatPersonName", "userStore.nickName", "userStore.name"))):
         target = FE / rel
         if target.is_file() and not all(token in target.read_text(encoding="utf-8") for token in tokens):
             errors.append(f"人员口径未接入：{rel}")
+    # 顶栏头像处是明确例外：仅显示昵称，不拼接工号；首页问候等其余位置仍保留昵称+工号。
+    navbar_path = FE / "src/layout/components/Navbar.vue"
+    if navbar_path.is_file():
+        navbar = navbar_path.read_text(encoding="utf-8")
+        if "{{ userNickname }}" not in navbar or "const userNickname = computed(() => userStore.nickName?.trim() || '—')" not in navbar:
+            errors.append("顶部导航栏头像处应仅绑定昵称，昵称为空时显示占位符")
+        if any(token in navbar for token in ("formatPersonName", "userStore.name", "userDisplayName")):
+            errors.append("顶部导航栏不应拼接或显示工号/显示名")
 
     # 后端排序契约：白名单键必须与各列表前端列 prop 对齐，人员姓名必须走拼音排序。
     common_utils = ROOT / "backend/ruoyi-common/src/main/java/com/ruoyi/common/utils"
