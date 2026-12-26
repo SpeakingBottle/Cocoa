@@ -106,6 +106,8 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example confi
 <!-- init:drop -->
 ## 从模板派生新项目
 
+> **源仓库的分支**：默认分支 `Cocoa` 属于 Cocoa 模板，`Mousse` 分支属于慕斯模板；两条历史独立、互不合并，不拆分仓库。慕斯模板自身在 `Mousse` 分支开发和发布；派生出的新项目改用自己的集成分支 `main`，不再沿用源仓库的分支名。
+
 慕斯模板自身不在源仓库运行初始化。请在独立副本或派生仓库中操作：
 
 1. 阅读并触发 [`.agents/skills/project-init/SKILL.md`](.agents/skills/project-init/SKILL.md) 完成访谈，确定项目名称、定位、版权、**起始版本号**、初始化待办，以及是否已有服务器、系统环境、域名/TLS 等非敏感部署信息。起始版本必须由用户确认，不再沿用模板版本。口令、私钥正文与 Token 不进入对话或仓库。
