@@ -88,11 +88,69 @@ def main() -> int:
             errors.append("SecurityConfig 不得用通配路径匿名放行全部系统参数")
         if "res.msg" not in login_vue:
             errors.append("登录页读取注册开关需兼容 AjaxResult.success(String) 的 msg 字段")
+    # —— 列表布局、空态与用户管理科室能力的回归契约（纯源码，不代替真实服务与浏览器验证）——
+    ticket_path = FE / "src/views/demo/ticket/index.vue"
+    if ticket_path.is_file():
+        ticket = ticket_path.read_text(encoding="utf-8")
+        ticket_tpl = ticket.split("<script", 1)[0]
+        header = re.search(r"<MoussePageHeader\b[\s\S]*?</MoussePageHeader>", ticket_tpl)
+        actions = re.search(r"<template\s+#actions\s*>([\s\S]*?)</template>", header.group(0)) if header else None
+        if not actions or not all(token in actions.group(1) for token in ("demo:ticket:add", "openCreate", "新建工单")):
+            errors.append("示例工单的“新建工单”应放在 MoussePageHeader 的 #actions 右上角并受 demo:ticket:add 控制")
+        ticket_code = re.sub(r"<!--[\s\S]*?-->|/\*[\s\S]*?\*/|//[^\n]*", "", ticket)
+        if any(token in ticket_code for token in ("ticket-toolbar", "ticket-table-card", "刷新列表")):
+            errors.append("示例工单不应保留私有工具栏、表格卡片包裹或“刷新列表”功能")
+        if 'class="ms-filter-form"' not in ticket_tpl or 'class="ms-filter-actions"' not in ticket_tpl:
+            errors.append("示例工单筛选带应复用 ms-filter-form 与 ms-filter-actions")
+        if not re.search(r"<el-table\s(?![^>]*\bclass=)[^>]*>", ticket_tpl):
+            errors.append("示例工单应直接使用不带私有 class 的原生 el-table，复用 ms.scss 公共列表样式")
+        if not re.search(r"<MousseEmpty\b[^>]*v-if=\"!loading\"", ticket_tpl):
+            errors.append("示例工单空态应在加载完成后复用 MousseEmpty")
+
+    empty_path = FE / "src/components/MousseEmpty/index.vue"
+    if empty_path.is_file():
+        empty = empty_path.read_text(encoding="utf-8")
+        art = re.search(r"<svg\b[^>]*class=\"ms-empty-art\"[\s\S]*?</svg>", empty)
+        if not art or len(re.findall(r"<rect\b", art.group(0))) < 2 or "<ellipse" not in art.group(0) or "stroke-dasharray" not in art.group(0):
+            errors.append("MousseEmpty 应内嵌叠放的表格卡片矢量插画（背卡、主卡、落影与虚线行）")
+        if any(token in empty.lower() for token in ("甜品", "奶油杯", "dessert", "cupcake")):
+            errors.append("MousseEmpty 不应再使用甜品杯/纸杯蛋糕母题")
+    for vue in (FE / "src").rglob("*.vue"):
+        # 统一空态插画：允许封装组件内部使用 el-empty 承载文案，其他页面直接复用 MousseEmpty。
+        if "<el-empty" in vue.read_text(encoding="utf-8") and not vue.parent.name.endswith("Empty"):
+            errors.append(f"页面空态应复用 MousseEmpty，不直接使用原生 el-empty：{vue.relative_to(ROOT)}")
+
+    user_path = FE / "src/views/system/user/index.vue"
+    if user_path.is_file():
+        user = user_path.read_text(encoding="utf-8")
+        user_tpl, user_script = user.split("<script", 1)
+        if not re.search(r'<el-form-item\s+label="科室"\s+prop="deptId">\s*<el-tree-select\s+v-model="queryParams\.deptId"', user_tpl):
+            errors.append("用户管理筛选应提供“科室”树选择并绑定 queryParams.deptId")
+        if not re.search(r'<el-form-item\s+label="角色">\s*<el-select\s+v-model="roleKey"', user_tpl) or "roleFilterOptions" not in user_tpl:
+            errors.append("用户管理筛选应提供“角色”下拉并绑定 roleKey / roleFilterOptions")
+        for label, key, prop in (("部门", "topDeptName", "topDeptName"), ("科室", "deptName", "dept.deptName")):
+            if not re.search(rf'<el-table-column\s+label="{label}"[^>]*key="{key}"[^>]*prop="{re.escape(prop)}"', user_tpl):
+                errors.append(f"用户列表缺少“{label}”列（{prop}）")
+        if not all(token in user_script for token in ("roleKeys: roleKey.value", "listUser(buildListParams())", 'proxy.download("system/user/export", buildListParams()')):
+            errors.append("用户列表与导出应共用 buildListParams()，角色筛选合入 params.roleKeys")
+        if not re.search(r"response\.data\s*!==\s*undefined[\s\S]*?response\.msg", user_script):
+            errors.append("用户新增初始密码需兼容 AjaxResult.success(String) 的 msg 字段")
+
+    mapper_path = ROOT / "backend/ruoyi-system/src/main/resources/mapper/system/SysUserMapper.xml"
+    if mapper_path.is_file():
+        mapper = mapper_path.read_text(encoding="utf-8-sig")
+        select = re.search(r'<select id="selectUserList"[\s\S]*?</select>', mapper)
+        body = select.group(0) if select else ""
+        if not all(token in body for token in ("params.roleKeys", "EXISTS (", "find_in_set(filter_r.role_key, #{params.roleKeys})", "filter_r.del_flag = '0'", "filter_r.status = '0'")):
+            errors.append("用户列表 Mapper 需用 EXISTS 按启用且未删除角色的 role_key 过滤 params.roleKeys")
+        if not ("params.roleKeys" in body and "${params.dataScope}" in body[body.find("params.roleKeys"):]):
+            errors.append("角色筛选必须放在数据范围过滤之前，保持原有数据范围约束")
+
     for item in errors:
         print(f"[frontend] {item}", file=sys.stderr)
     if errors:
         return 1
-    print(f"[frontend] 皮肤 {len(found)} 套、主色 {len(primaries)} 个、加载/空态/组件引用静态契约通过")
+    print(f"[frontend] 皮肤 {len(found)} 套、主色 {len(primaries)} 个、加载/空态、列表布局与用户科室能力静态契约通过")
     return 0
 
 
