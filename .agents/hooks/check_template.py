@@ -32,7 +32,8 @@ ASSETS = [
     "PULL_REQUEST_TEMPLATE.md.tmpl", "bug_report.yml.tmpl", "feature_request.yml.tmpl",
     "e2e_README.md.tmpl", "implementation-guide.md.tmpl", "test-report.md.tmpl",
     "system-design_README.md.tmpl", "system-design_02-page-design.md.tmpl", "system-design_03-business-flow.md.tmpl",
-    "examples_demo-ticket_README.md.tmpl",
+    "examples_demo-ticket_README.md.tmpl", "deployment.md.tmpl", "project-development.md.tmpl",
+    "testing-strategy.md.tmpl", "local-rebuild.md.tmpl", "regression-checklist.md.tmpl", "go-live-checklist.md.tmpl",
 ]
 REQUIRED = [
     ".template-version", ".template-manifest.json", "AGENTS.md", "README.md", "CHANGELOG.md", "LICENSE",
@@ -41,8 +42,9 @@ REQUIRED = [
     ".agents/skills/system-design/SKILL.md", ".agents/skills/local-dev-runbook/SKILL.md", ".agents/skills/leader-code-review/SKILL.md",
     ".agents/hooks/check_version_annotations.py", ".agents/hooks/check_doc_tables.py", ".agents/hooks/test_check_version_annotations.py",
     ".github/workflows/ci.yml", "e2e/run.py", "backend/sql/mousse_v0.1.0.sql",
+    "deploy/target.local.env.example",
     "doc/history-version/implementation-guide", "doc/history-version/test-report",
-    "doc/system-develop/project-development.md", "doc/system-develop/testing-strategy.md", "doc/system-develop/tech-debt.md",
+    "doc/system-develop/project-development.md", "doc/system-develop/testing-strategy.md",
     "doc/system-develop/regression-checklist.md", "doc/system-develop/local-rebuild.md",
     "doc/system-develop/deployment.md", "doc/system-develop/go-live-checklist.md",
 ] + [f".agents/skills/project-init/assets/{name}" for name in ASSETS]
@@ -111,6 +113,12 @@ def check_source(root: Path, c: Checker) -> str:
     gitignore = text(root / ".gitignore")
     c.require(not re.search(r"(?m)^\s*\.agents/?\s*$", gitignore), ".gitignore 忽略了整个 .agents 目录")
     c.require((root / ".agents/skills/project-init/SKILL.md").exists(), "project-init 技能缺失")
+    avatar = root / "frontend/src/assets/images/profile.jpg"
+    avatar_bytes = avatar.read_bytes() if avatar.is_file() else b""
+    c.require(avatar.is_file() and avatar.stat().st_size > 10_000 and avatar_bytes[:3] == b"\xff\xd8\xff", "模板默认头像 profile.jpg 缺失或不是有效 JPEG")
+    c.require(b"Exif\x00\x00" not in avatar_bytes and b"http://ns.adobe.com/xap" not in avatar_bytes, "模板默认头像 profile.jpg 携带 EXIF/XMP 元数据")
+    c.require(not (root / "frontend/src/assets/images/pay.png").exists(), "模板仍包含无引用的历史收款码 pay.png")
+    c.require((root / "deploy/target.local.env.example").is_file() and not (root / "deploy/target.local.env").exists(), "模板源应只有部署目标占位示例，不应提交真实本机档案")
     return version
 
 
@@ -188,12 +196,30 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
         "--summary", "面向社区运营团队的活动筹备与协作后台",
         "--tagline", "让每一次活动，都有清晰的流程与记录",
         "--release-date", "2030-01-02",
+        "--deploy-target", "server", "--deploy-host", "203.0.113.10", "--deploy-ssh-port", "2222",
+        "--deploy-ssh-user", "deployer", "--deploy-ssh-key-ref", "~/.ssh/apricot_deploy",
+        "--deploy-domain", "deploy.example.test", "--deploy-runtime", "docker-compose", "--deploy-dir", "/opt/apricot",
     ]
     before_readme = text(work / "README.md")
     before_state = text(work / ".agents/skills/project-init/.init-state.json")
+    probe = [
+        sys.executable, "-B", str(finalizer), "--root", str(work),
+        "--summary", "面向社区运营团队的活动筹备与协作后台",
+        "--tagline", "让每一次活动，都有清晰的流程与记录", "--release-date", "2030-01-02",
+    ]
+    for label, extra, needle in (
+        ("私钥正文", ["--deploy-target", "server", "--deploy-ssh-key-ref", "-----BEGIN OPENSSH PRIVATE KEY-----"], "看起来包含密钥/令牌正文"),
+        ("非 server 状态携带主机", ["--deploy-target", "none", "--deploy-host", "203.0.113.10"], "只有 --deploy-target server"),
+        ("非法 SSH 端口", ["--deploy-target", "server", "--deploy-ssh-port", "70000"], "1–65535"),
+        ("域名混入协议", ["--deploy-target", "server", "--deploy-domain", "https://example.com"], "域名或主机名"),
+    ):
+        rejected = subprocess.run(probe + extra, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        c.require(rejected.returncode == 1 and needle in rejected.stderr, f"部署访谈非法输入未被拒绝：{label}")
+        c.require(text(work / "README.md") == before_readme and text(work / ".agents/skills/project-init/.init-state.json") == before_state and not (work / "deploy/target.local.env").exists(), f"部署访谈被拒绝后仍写入内容：{label}")
     preflight = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     c.require(preflight.returncode == 0, f"收尾预检失败：{preflight.stderr.strip() or preflight.stdout.strip()}")
     c.require(text(work / "README.md") == before_readme and text(work / ".agents/skills/project-init/.init-state.json") == before_state, "收尾预检不应写入任何文件")
+    c.require(not (work / "deploy/target.local.env").exists(), "收尾预检不应生成本机部署目标档案")
     if preflight.returncode != 0:
         return
     applied = subprocess.run(cmd + ["--apply"], capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -215,7 +241,7 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     # 示例模块与操作指南在收尾时清理；首页保留。
     for gone in (
         "backend/ruoyi-demo", "frontend/src/views/demo", "frontend/src/api/demo", "frontend/src/types/api/demo",
-        "frontend/src/views/guide", "backend/sql/apricot_v0.1.0.sql", "e2e/demo_ticket_lifecycle.py",
+        "frontend/src/views/guide", f"backend/sql/apricot_v{version}.sql", "e2e/demo_ticket_lifecycle.py",
         "e2e/native_baseline_lifecycle.py",
     ):
         c.require(not (work / gone).exists(), f"收尾后仍保留示例模块或操作指南资产：{gone}")
@@ -260,9 +286,26 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
     c.require("### 4. 人工复核（硬性门禁）" in agents and "用户人工复核已完成并获明确确认" in agents, "AGENTS.md 缺少人工复核门禁或 DoD")
     c.require("doc/examples/demo-ticket/" in agents and "doc/system-design/" in agents and "不是杏子的正式需求" in agents, "AGENTS.md 未区分正式设计与示例参考")
     c.require("project-init" not in agents and "模板自身" not in agents, "AGENTS.md 仍残留模板入口说明")
+    c.require("的集成分支是自己的 `main`" in agents and "合回杏子的 `main`" in agents, "生成项目 AGENTS.md 未明确使用自己的 main 分支")
+    c.require("### 7. 版本发布（收口后自动执行，无需另行授权）" in agents and "### 8. 部署（发布之后，针对已确认目标）" in agents and "版本发布不等于服务器部署" in agents, "生成项目 AGENTS.md 缺少自动发布或部署工作流")
+    c.require("初始化访谈记录：已有可用服务器" in agents and "deploy/target.local.env" in agents and "没有服务器信息或用户未要求部署时" in agents, "生成项目 AGENTS.md 未写入部署访谈状态或安全边界")
+    c.require("自动化门禁" in agents and "testing-strategy.md" in agents and "tech-debt.md" not in agents and "技术债" not in agents, "生成项目 AGENTS.md 仍引用已删除的债务文档或缺少质量水位入口")
     c.require(not (work / "CONTRIBUTING.md").exists(), "收尾后不应再生成 CONTRIBUTING.md")
+    c.require(not (work / "doc/README.md").exists(), "收尾后不应生成独立文档索引，导航统一放在 AGENTS.md")
+    c.require(not (work / "doc/system-develop/tech-debt.md").exists() and not any("tech-debt" in p.name for p in (work / "doc/system-develop").iterdir()), "收尾后不应保留或继承独立债务台账")
+    c.require("从 **`main`** 拉" in readme and "自动发布并合回 `main`" in readme, "生成项目 README 未明确从 main 拉分支并自动合回 main")
+    c.require("## 部署目标（初始化访谈记录）" in readme and "已有可用服务器" in readme and "当前尚未执行真实部署" in readme.split("## 部署目标（初始化访谈记录）", 1)[1].split("## 快速开始", 1)[0], "生成项目 README 未记录部署访谈状态或误称已部署")
+    profile = text(work / "deploy/target.local.env")
+    c.require(all(token in profile for token in ("DEPLOY_TARGET=server", "DEPLOY_HOST=203.0.113.10", "DEPLOY_SSH_PORT=2222", "DEPLOY_SSH_USER=deployer", "DEPLOY_SSH_KEY_REF=~/.ssh/apricot_deploy", "DEPLOY_DOMAIN=deploy.example.test", "DEPLOY_RUNTIME=docker-compose", "DEPLOY_DIR=/opt/apricot", "当前尚未执行真实部署")), "本机部署目标档案未按访谈写入非敏感字段或误称已部署")
+    c.require("DEPLOY_TARGET=undecided" in text(work / "deploy/target.local.env.example") and "target.local.env" in text(work / "deploy/.gitignore") and "deploy/target.local.env" in text(work / ".dockerignore"), "受跟踪占位档案、git 忽略或 Docker 构建排除未同步")
+    generated_deployment = text(work / "doc/system-develop/deployment.md")
+    c.require("apricot-mysql" in generated_deployment and "已有可用服务器" in generated_deployment and "合回集成分支 `main`" in generated_deployment, "生成的部署手册未使用项目身份或未写入访谈状态")
+    c.require("tech-debt" not in generated_deployment and "技术债" not in generated_deployment, "生成的部署手册仍引用债务台账")
+    generated_testing = text(work / "doc/system-develop/testing-strategy.md")
+    c.require("`LOCAL_SUITE = []`" in generated_testing and "模板自测与生成物构建" not in generated_testing and "40 项：" not in generated_testing, "生成项目的测试策略未重置为项目起点或仍抄用基座自测计数")
+    c.require("`doc/v0.2.0-test-report.md`" in generated_testing.replace(f"v{version}", "v0.2.0") if version == "0.2.0" else True, "生成项目的测试策略未指向项目报告")
     notes = text(work / "frontend/src/config/releaseNotes.ts")
-    c.require("version: '0.1.0'" in notes and "date: '2030-01-02'" in notes, "releaseNotes 版本或发布日期不正确")
+    c.require(f"version: '{version}'" in notes and "date: '2030-01-02'" in notes, "releaseNotes 版本或发布日期不正确")
     c.require("杏子初始化版本：面向社区运营团队的活动筹备与协作后台" in notes and "原创" not in notes.split("export const releaseNotes", 1)[-1], "releaseNotes 未使用项目定位或仍冒称原创品牌")
     notes_body = notes.split("export const releaseNotes", 1)[-1]
     c.require(notes_body.count("version: '") == 1, "系统更新日志未清理为仅保留新项目初始化条目")
@@ -292,11 +335,14 @@ def simulate_finalize(work: Path, version: str, c: Checker) -> None:
         c.require((work / "doc/examples/demo-ticket" / name).is_file(), f"示例参考缺少原设计文件：{name}")
     c.require("demo:ticket:complete" in text(work / "doc/examples/demo-ticket/04-permission-matrix.csv"), "示例参考矩阵内容未完整归档")
     c.require("示例工单参考" in text(work / "doc/examples/demo-ticket/README.md"), "示例参考目录缺少用途说明")
-    c.require("面向社区运营团队的活动筹备与协作后台" in text(work / "doc/v0.1.0-implementation-guide.md") and "待用户确认" in text(work / "doc/v0.1.0-implementation-guide.md"), "实现指南未重置为项目初始化骨架与待确认状态")
-    report = text(work / "doc/v0.1.0-test-report.md")
+    impl_path = work / f"doc/v{version}-implementation-guide.md"
+    c.require("面向社区运营团队的活动筹备与协作后台" in text(impl_path) and "待用户确认" in text(impl_path), "实现指南未重置为项目初始化骨架与待确认状态")
+    c.require("已有可用服务器" in text(impl_path) and "当前尚未执行真实部署" in text(impl_path), "实现指南未记录部署访谈状态或未澄清尚未真实部署")
+    report = text(work / f"doc/v{version}-test-report.md")
     c.require("待实测" in report and "不得预填通过" in report and "待用户确认" in report, "测试报告未重置为待实测骨架")
+    c.require("已有可用服务器" in report and "当前尚未执行真实部署" in report, "测试报告未记录部署访谈状态或误称已部署")
     changelog = text(work / "CHANGELOG.md")
-    c.require("慕斯（Mousse）" in changelog and "完成初始化收尾" in changelog and "`v0.1.0`" in changelog, "CHANGELOG 缺少模板溯源或收尾条目")
+    c.require("慕斯（Mousse）" in changelog and "完成初始化收尾" in changelog and f"`v{version}`" in changelog, "CHANGELOG 缺少模板溯源或收尾条目")
 
     residues = scan_final_residue(work)
     for hit in residues:
@@ -363,8 +409,10 @@ def simulate(root: Path, version: str, c: Checker, with_build: bool = False) -> 
             return
         c.require(not (work / ".template-version").exists(), "初始化后仍保留 .template-version")
         c.require(not (work / ".template-manifest.json").exists(), "初始化后仍保留模板清单")
-        c.require((work / "backend/sql/apricot_v0.1.0.sql").exists(), "SQL 增量文件名未随品牌改名")
+        c.require((work / f"backend/sql/apricot_v{version}.sql").exists(), f"派生项目 SQL 增量文件名未改为 apricot_v{version}.sql")
         c.require(not (work / "backend/sql/mousse_v0.1.0.sql").exists(), "旧 SQL 文件名仍存在")
+        c.require((work / "deploy/target.local.env.example").is_file() and "DEPLOY_DIR=/opt/apricot" in text(work / "deploy/target.local.env.example"), "派生项目部署目标示例未随 slug 更新")
+        c.require("target.local.env" in text(work / "deploy/.gitignore") and not (work / "deploy/target.local.env").exists(), "品牌阶段不应提前生成实际部署目标档案")
         c.require((work / "frontend/src/directive/apricotLoading.ts").exists(), "加载指令未随品牌改名")
         c.require((work / "frontend/src/components/ApricotEmpty/index.vue").exists(), "空态组件目录未随品牌改名")
         c.require((work / "frontend/src/assets/images/login-apricot.svg").exists(), "登录背景未随品牌改名")

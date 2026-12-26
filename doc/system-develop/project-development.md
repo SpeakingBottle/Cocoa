@@ -14,14 +14,17 @@
 - [三、前端机制](#三前端机制)
 - [四、SQL 与版本脚本规范](#四sql-与版本脚本规范)
 - [五、工程治理资产地图](#五工程治理资产地图)
+- [六、新增业务模块接入清单（从基底到自己的业务）](#六新增业务模块接入清单从基底到自己的业务)
+
+> 文档职责与按任务选读以 [`AGENTS.md`](../../AGENTS.md) 的文档体系为准；自动化水位与验收边界见 [`testing-strategy.md`](testing-strategy.md)；部署目标、服务器访谈字段与上线步骤见 [`deployment.md`](deployment.md)。本文只讲工程机制和开发约定。
 
 ## 一、模板双重身份
 
 慕斯不是一次性业务系统，也不是空占位符脚手架：默认分支内容可直接启动体验示例工单，同时保留模板初始化能力。
 
-- **模板源状态**由 `.template-version`（`0.1.0`）、`.template-manifest.json`、README 的领域模板说明、`project-init` 技能和 `check_template.py` 共同标识。LICENSE 默认署名为模板作者 SpeakingBottle。
+- **模板源状态**由 `.template-version`（当前 `0.2.0`）、`.template-manifest.json`、README 的领域模板说明、`project-init` 技能和 `check_template.py` 共同标识。慕斯自身以 `admin-penal` 为集成分支，从它拉 `feature/vX.Y.Z` / `fix/vX.Y.Z` 并合回；派生项目以 `main` 为集成分支。LICENSE 默认署名为模板作者 SpeakingBottle。
 - **新项目初始化（两阶段）**：复制或派生仓库后使用 `.agents/skills/project-init`。`init_project.py --apply` 机械替换品牌（中文名、英文帕斯卡名、大写常量、slug）、版权与年份，对含 `Mousse`/`mousse` 的组件目录、加载指令、登录背景、SQL 文件与文本引用同步改名（含保留的技能/钩子说明，工具自身与待删模板自测除外），重置 `CHANGELOG.md`，移除 `.template-version` 与模板清单，并写入一次性 `.init-state.json`。`finalize_project.py --summary --tagline --release-date --apply` 读取身份，先完整预检（不写入）再生成项目专属 README、AGENTS、releaseNotes、Issue/PR 模板、实现指南与测试报告骨架，改写登录/首页/package 文案，移示例原始设计到 `doc/examples/demo-ticket/` 并建立正式设计待办，清理 `project-init`、`check_template.py`、模板 Issue 外链配置与 CI 模板任务；写入前残留扫描不通过则不落盘。两阶段都拒绝覆盖已初始化/已收尾项目。
-- **自动化边界**：定位由访谈给出的 `--summary/--tagline` 驱动，生成的是诚实标注“初始化阶段/待实测/待确认”的项目初稿，不编造需求；原创 Logo/背景/加载与空态美术、真实设计四件套、示例工单去留与部署验收仍由团队负责并在 README「初始化待办」登记。机械改名与文档生成不等于原创品牌设计。收尾阶段 `sanitize_baseline_sql` 还会过滤生成的 `backend/sql/ry_20260417.sql`：仅保留超级管理员用户 `B0001`、`admin` 角色、根部门及管理员绑定，删除普通/示例角色、示例用户、额外部门与其授权，并将默认工号序列归位到 `B0002`；不连接已有数据库，已使用模板旧库需另行迁移。
+- **自动化边界**：定位由访谈给出的 `--summary/--tagline` 驱动，生成的是诚实标注“初始化阶段/待实测/待确认”的项目初稿，不编造需求；原创 Logo/背景/加载与空态美术、真实设计四件套、部署验收仍由团队负责并在 README「初始化待办」登记。初始化时示例 SQL 同步改名为 `<slug>_v<模板版本>.sql`，慕斯源内已发布的 `mousse_v0.1.0.sql` 不改名。部署访谈只采集是否有可用服务器与非敏感环境信息：已有服务器时生成仅本机、已忽略的 `deploy/target.local.env`，口令/私钥不入库，字段与用途见 [`deployment.md`](deployment.md)。机械改名与文档生成不等于原创品牌设计。收尾阶段 `sanitize_baseline_sql` 还会过滤生成的 `backend/sql/ry_20260417.sql`：仅保留超级管理员用户 `B0001`、`admin` 角色、根部门及管理员绑定，删除普通/示例角色、示例用户、额外部门与其授权，并将默认工号序列归位到 `B0002`；不连接已有数据库，已使用模板旧库需另行迁移。
 - **内部技术命名不随品牌强制改**：`--ms-` 令牌、`ms-` 类前缀、`com.ruoyi` 基础包、Maven 子模块名 `ruoyi-*` 是模板技术标识。新项目可沿用，不与默认文案混淆。
 - **模板自测**：`python .agents/hooks/check_template.py .` 校验源状态与模板资产，并在临时副本实际跑完 init → finalize；断言预检不写入、生成的项目文档/界面文案/待办骨架/参考归档正确、入口与 CI 模板任务清零、旧品牌与模板机制残留为零、钩子与静态契约通过、重复执行被拒绝。追加 `--with-build` 时还会对收尾后的新项目真实执行 `mvn -B -ntp package`、`npm ci`、`npm run lint`、`npm run typecheck`、`npm run build:prod`，CI `template-selftest` 始终启用；`repo-gate` 与 `template-selftest` 都依赖受跟踪的 `.agents/`，不要忽略整个目录。
 
@@ -72,7 +75,7 @@
 - 列表页参考 `views/demo/ticket/index.vue`：`MoussePageHeader` 说明并把页面级主操作（如带权限的新建）放进 `#actions` 右上角；筛选带用 `ms-filter-form`，动作区 `ms-filter-actions`；列表直接使用原生 `el-table` 与 `Pagination`，不另写工具栏、刷新列表、列设置或私有表格外观，而由 `assets/styles/ms.scss` 公共层统一承载卡片面、吸顶表头、状态 `DictTag` 与 `ms-operation-btn`；请求失败才显示错误重试条，超过三项动作收进"更多"菜单；空数据用 `MousseEmpty`，加载完成后才渲染，有筛选时在空态区给"重置筛选"入口。进入页面、搜索、重置、翻页与动作成功会自动重取列表。列表的时间、日期与人员列写 `sortable="custom"`，`<el-table>` 绑定 `ref="tableRef"` 与 `@sort-change="handleSortChange"`，通过 `utils/tableSort.ts` 的 `useMousseTableSort(params, reload)` 写回 `orderByColumn/isAsc` 并重载；`resetSort()` 清除查询参数、本地排序与表头箭头，重置筛选必须调用。打开编辑时若行数据不含正文，先调详情取全量，不猜测缺失字段。
 - 弹窗与抽屉：`TicketFormDialog` 新建/编辑复用，编辑时编号与类型只读并提示不可改；过去日期禁用但保留未改的历史期望日期；提交手动校验并用 loading 防重。`TicketDetailDrawer` 窄屏 100% 宽，展示基本信息、正文与时间线并暴露 `reload`。`TicketActionDialog` 对备注 trim 与长度校验，失败保留输入；按钮显示条件与 Policy 一致但不替代后端校验。
 - **皮肤与明暗单一来源**：`src/config/skins.ts` 定义五键 `default/amber/pine/rose/indigo`，含主色、徽记、亮/暗背景、缩略图、玻璃侧栏与窄屏渐变。`utils/theme.ts` 的 `handleThemeStyle` 由主色算亮暗色阶与文本/填充令牌；`store/modules/settings.ts` 管理跟随系统/浅/深三态与皮肤持久化，皮肤优先于自动底色。风格规则只写 `html[data-skin]:not([data-skin='default'])`，经典保留原生外观。
-- **原创品牌资产**：`src/assets/logo/{logo,amber,pine,rose,indigo}.svg`、`public/favicon.svg`、`src/assets/images/skins/*-{light,dark}.svg`、`login-mousse.svg` 均手写矢量、亮暗成对、无外链；装饰背景只用低对比柔光抽象母题与大面积留白（琥珀/绯霞丝缎褶皱、青岚柔焦色场与极淡轮廓、靛蓝斜向冷光束），默认登录底为中性雾光，不画具象物件；功能图标仍在 `src/assets/icons/svg` 沿用原生通用图标。`MousseEmpty` 为中性叠放表格卡片空态，全站页面空态统一复用它（仅封装内部出现 `el-empty`）；`MousseChangelog` 在版权区弹出用户更新说明，`MoussePageHeader` 读取路由标题与说明。
+- **原创品牌资产与默认头像**：`src/assets/logo/{logo,amber,pine,rose,indigo}.svg`、`public/favicon.svg`、`src/assets/images/skins/*-{light,dark}.svg`、`login-mousse.svg` 均手写矢量、亮暗成对、无外链；装饰背景只用低对比柔光抽象母题与大面积留白（琥珀/绯霞丝缎褶皱、青岚柔焦色场与极淡轮廓、靛蓝斜向冷光束），默认登录底为中性雾光，不画具象物件；功能图标仍在 `src/assets/icons/svg` 沿用原生通用图标并供菜单图标选择器运行时调用。唯一内置位图头像是用户提供的 `src/assets/images/profile.jpg`（512×512 晚霞山居、无 EXIF/GPS）；`store/modules/user.ts`、锁屏与用户详情均以它作为头像为空或加载失败时的缺省值，不上传覆盖个人头像。`MousseEmpty` 为中性叠放表格卡片空态，全站页面空态统一复用它（仅封装内部出现 `el-empty`）；`MousseChangelog` 在版权区弹出用户更新说明，`MoussePageHeader` 读取路由标题与说明。
 - **人员展示统一口径**：前端 `utils/person.ts` 的 `formatPersonName(nickName,employeeId,fallback)` 与 `personDisplayName(person,fallback)` 是昵称+工号的唯一入口；后端 `PersonNameUtils.display` 与 SQL 派生表达式同语义，trim 后直接拼接、无空格，缺一项回退另一项，相等不重复，双空返回空串由页面显示占位。引用型人员字段（申请人、受理人、创建者、更新者、操作人员、登录人员、时间线操作者等）由后端返回合并展示名，前端不拿展示名回写登录凭据；需要同时维护两项资料的主数据表保留独立「工号」「昵称」列。登录、注册、个人中心、用户选择器、角色成员与读者明细的字段、提示和校验统一使用“工号”。数据库工号列与接口/实体属性统一命名 `employee_id` / `employeeId`：`sys_user.employee_id` 为字符串登录工号，`user_id` 为自增数字主键；`sys_logininfor.employee_id` 记录登录工号；`SysUserOnline.employeeId` 随会话返回。MyBatis resultMap、动态条件占位符、Controller 查询对象与前端类型/表单必须同步，旧 `user_name/userName` 不再作为接口字段。Spring Security 的标准 `getUsername()` 与登录请求 DTO 的 `username` 名称保留，其值取员工工号。
 - **默认工号生成**：`EmployeeIdUtils.format/parseSequence` 维护 `B0001` 起至少四位、超 9999 自然扩展的格式与解析；`SysUserServiceImpl.insertUser` 在 `@Transactional` 事务中调用 `SysUserMapper` 的序列表行锁：`selectEmployeeIdNextValue`（`FOR UPDATE`）→`incrementEmployeeIdSequence`→查重并返回下一个 `Bnnnn`，随后插入用户、岗位与角色关联；失败回滚连同序号。显式 `Bnnnn` 工号调用 `raiseEmployeeIdSequence` 将下一序号推进到其后，非 B 格式视为自定义不推进；`uk_employee_id` 唯一约束禁止复用工号（含已逻辑删除）。新增接口允许 `employeeId` 为空由服务端生成，修改接口拒绝清空。并发验证不能只靠单线程 UI 实测，应观察数据库序列行锁与唯一约束；`EmployeeIdUtilsTest` 覆盖格式边界与解析。
 - **用户管理科室口径**：沿用原生 `sys_dept` 树与 `sys_user.dept_id`，不新增字段。`SysUserMapper.xml#selectUserList` 在 `deptId` 之后、`${params.dataScope}` 之前增加 `params.roleKeys` 角色过滤：以 `EXISTS` 关联 `sys_user_role → sys_role`，只认 `del_flag='0' AND status='0'` 且 `find_in_set(role_key, …)` 的角色，避免一人多角色被放大成重复行，也不绕过数据范围。前端 `buildListParams()` 同时服务列表与导出；`getDeptTree()` 把根部门子节点提升为可选项（只有根时兜底），`getUser()` 返回的非管理员角色用于角色下拉，停用项禁用。列表与详情展示的部门/科室是派生标签，不改变“归属部门”保存的直接节点语义。原生用户页新增查询字段后须通过类型棘轮（选项过滤为具备非空 `roleKey/roleName` 的收窄类型）。
@@ -93,31 +96,31 @@
 | 资产 | 责任 |
 |---|---|
 | `AGENTS.md` | 入口：定位、文档体系、交互协议、工作流、DoD、红线 |
-| `.agents/skills/project-init` | 从领域模板派生新项目：访谈、机械换品牌、按定位生成文档与待办、归档参考、清理模板入口、验证；`assets/` 为项目化文档模板 |
-| `.agents/skills/project-init` 的 `finalize_project.py` | 初始化第二阶段：全量预检 → 文案/文档生成与改写 → 移除模板工具并自删除 |
+| `.agents/skills/project-init` | 从领域模板派生新项目：访谈（含部署目标）、机械换品牌、按定位生成文档与待办、归档参考、清理模板入口、验证；`assets/` 为项目化文档模板 |
+| `.agents/skills/project-init` 的 `finalize_project.py` | 初始化第二阶段：全量预检 → 文案/文档生成与改写（含按访谈生成本机部署目标档案）→ 移除模板工具并自删除 |
 | `.agents/skills/system-design` | 慕斯/新项目需求设计四件套与实现指南 |
 | `.agents/skills/local-dev-runbook` | 本地 MySQL/Redis/后端/前端/Compose 启停、验证与排障 |
 | `.agents/skills/leader-code-review` | 用户明确触发的一次性评审清单，用完删除 |
 | `.agents/hooks/` | 版本标注、CSV、模板初始化自测与各自测试；纳入 CI `repo-gate`、`template-selftest` |
 | `e2e/run.py` + 契约脚本 | `static` 纯源码秒级检查；`local` 真实服务场景；`--list` 可查看清单 |
 | `.github/workflows/ci.yml` | 后端测试/打包/覆盖率汇总，仓库门禁，模板自测与生成物真实构建，前端 lint/typecheck/build，一次性 MySQL/Redis 的真库 HTTP 回归（`local-e2e`），发布标签校验，卫生检查 |
-| `doc/system-develop/*` | 本指南、测试策略、回归清单、技术债、本地重建、部署、上线检查 |
+| `doc/system-develop/*` | 本指南、测试策略与自动化水位、部署、回归清单、本地重建、上线检查 |
 | `doc/history-version/*` | 已归档版本的指南与报告；进行中版本放 `doc/` 根 |
-| `README.md` / `CHANGELOG.md` | 模板使用说明、中文工程日志 |
+| `README.md` / `CHANGELOG.md` | 新人入口与快速开始、中文工程日志 |
 
-重复出现的人为疏漏优先升级为静态契约或钩子；技术债台账记录存量类型/lint 债、真库自动化与容器/浏览器验收边界，门禁基线只许收紧。
+重复出现的人为疏漏优先升级为静态契约或钩子；当前测试水位、棘轮和浏览器/容器未自动化边界只维护在 [`testing-strategy.md`](testing-strategy.md)，门禁基线只许收紧；发现缺陷直接补测试并修复，不建独立债务文件。
 
 
 ## 六、新增业务模块接入清单（从基底到自己的业务）
 
 > 基底的价值是让团队稳定接入自己的业务，不是把示例堆成复杂产品。示例工单只示范一条最小完整路径；真实项目按本节新增独立模块，不把业务写进 `ruoyi-system`、`ruoyi-admin` 或示例目录，也不以扩展示例的复杂度作为模板验收方式。
 
-1. **先定业务语义再写代码**：在 `doc/system-design/` 写清数据字典、页面设计、业务流程与权限矩阵，在实现指南建 Task；确定独立模块名 `ruoyi-<业务>`、基础包 `com.ruoyi.<业务>`、表前缀、菜单 ID 区段、角色/权限标识与状态机。派生项目先完成系统自身定位与品牌资产，再立首个业务 Task。
-2. **后端独立成模块**：新建 `backend/ruoyi-<业务>` 并在父 POM 登记 `<module>` 与 `dependencyManagement`，启动模块只加依赖；新业务不反向依赖 `ruoyi-admin`，只依赖所需基础模块。同步 `deploy/backend/Dockerfile` 的 POM/jar 复制；派生项目收尾已自动清理示例模块及其全部 POM 引用，新增模块照此接入而不恢复示例。
+1. **先定业务语义再写代码**：在 `doc/system-design/` 写清数据字典、页面设计、业务流程与权限矩阵，在实现指南建 Task；确定独立模块名 `ruoyi-<业务>`、基础包 `com.ruoyi.<业务>`、表前缀、菜单 ID 区段、角色/权限标识与状态机。新项目先完成自身定位与品牌资产，再立首个业务 Task。
+2. **后端独立成模块**：新建 `backend/ruoyi-<业务>` 并在父 POM 登记 `<module>` 与 `dependencyManagement`，启动模块只加依赖；新业务不反向依赖 `ruoyi-admin`，只依赖所需基础模块。同步 `deploy/backend/Dockerfile` 的 POM/jar 复制；初始化收尾已自动清理示例模块及其全部 POM 引用，新增模块照此接入而不恢复示例。
 3. **权限与数据范围双门禁**：Controller 写 `@PreAuthorize("@ss.hasPermi('业务:资源:动作')")`，前端按钮用同一权限串；数据范围在 Service 每个入口显式校验，SQL 显式 `ALL/HANDLER/REQUESTER/NONE` 等策略并用 `1=0` fail-closed。列表、详情、导出与每个动作使用同一规则，管理员例外必须逐项设计并写进权限矩阵。
 4. **状态与写入可靠性**：纯规则先抽 Policy 便于单测；状态更新带原状态/归属/受理人条件并检查影响行数，冲突返回 409 且不写日志；状态变更与日志、操作历史同事务；重复提交、幂等与并发竞态写进设计并在真实服务验证。请求 DTO 只收可写字段，VO 不暴露实体，Long 标识按项目口径输出字符串。
 5. **SQL 增量与菜单授权**：不改已发布脚本；新版本增量建表、字典、角色、菜单、授权均幂等并在专用 MySQL 8 验证首次与重跑。新增 `业务` 菜单组件路径映射到前端 `views/<业务>/...`，角色按 `role_key` 授权，新权限同步 `permission_contract.py`、权限矩阵与回归清单。数据库、Redis 或编号服务丢失后的恢复边界需在设计时明确。
 6. **前端复用基底规范**：页面放 `frontend/src/views/<业务>/`，API 与类型独立归档并由 `types/api/index.ts` 导出；列表用 `MoussePageHeader` 的 `#actions` 放页面级主动作、`ms-filter-form`/`ms-filter-actions` 做筛选带、直接使用原生 `el-table` 与公共 `ms.scss` 卡片表格；时间/日期/人员列按默认规则接入 `useMousseTableSort` 与后端白名单，人员统一走 `formatPersonName`。加载、空态、错误重试、防重复提交、409/404 处理与既有规范一致，新文件零 TS error、零新增 lint warning。
 7. **为新业务建立测试证据**：Policy 写纯 JUnit 单测，Service 写 Mockito 事务/异常/权限编排测试；真实 SQL 条件、数据范围、排序与并发不能由 mock 冒充，在 `e2e/` 新增标准库 HTTP 场景并登记 `e2e/run.py` 的 `LOCAL_SUITE`，在 `ci.yml` 的 `local-e2e` 配好自己业务所需测试账号、种子或开关（仅一次性专用实例）。前端静态契约按新权限、字段、组件挂载点补充 `frontend_contract.py` 等脚本；新增业务约定先升级为脚本再靠评审记忆。
-8. **同步文档与版本资产**：实现过程写实现指南，测试证据写测试报告；影响用户的功能同步操作指南、`releaseNotes.ts` 与 `README.md`；接口/字段/状态/权限变化同步设计四件套与本指南/Tech Debt。每版结束按 `AGENTS.md` 的人工复核、冻结验证、归档流程走，不把自动测试通过当成用户验收。
-9. **部署边界随业务明确**：新增外部依赖、上传类型、定时任务、导出/导入或后台异步能力时，在部署文档与上线检查登记端口、卷、权限与超时；真实口令、密钥与客户数据不入库。模板只提供最小通用 Compose，派生项目的生产级监控、备份、回滚、移动端等由该项目按自身要求另立版本建设。
+8. **同步文档与版本资产**：实现过程写实现指南，测试证据写测试报告；影响用户的功能同步操作指南、`releaseNotes.ts` 与 `README.md`；接口/字段/状态/权限变化同步设计四件套、本指南与 [`testing-strategy.md`](testing-strategy.md) 的测试水位/边界。每版结束按 `AGENTS.md` 的人工复核、冻结验证、归档与自动发布流程走，不把自动测试通过当成用户验收。
+9. **部署边界随业务明确**：新增外部依赖、上传类型、定时任务、导出/导入或后台异步能力时，在部署文档与上线检查登记端口、卷、权限与超时；真实口令、密钥与客户数据不入库。仓库只提供最小通用 Compose，项目自己的生产级监控、备份、回滚、移动端等由团队按实际目标环境另立版本建设。

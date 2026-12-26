@@ -12,7 +12,7 @@
 
 ## 二、数据库与部署配置
 
-- [ ] 干净 MySQL 8 专用库顺序执行 `backend/sql/ry_20260417.sql` → `quartz.sql` → 模板增量（源名 `mousse_v0.1.0.sql`，初始化后为 `<slug>_v0.1.0.sql`）全部成功；增量再执行一次成功。
+- [ ] 干净 MySQL 8 专用库顺序执行 `backend/sql/ry_20260417.sql` → `quartz.sql` → 模板源示例增量 `backend/sql/mousse_v0.1.0.sql`（派生项目初始化时同步改名为项目当前版本对应的 `<slug>_v当前版本.sql`）全部成功；增量再执行一次成功。
 - [ ] 原生表数量符合基线（当前参考 32 张，含 2 张示例表、工号序列表与 Quartz/原生表），`sys_notice_read` 唯一键 `(notice_id,user_id)` 与默认时间存在。
 - [ ] 四组示例字典数量 4/4/5/5；三角色 `demo_manager/demo_handler/demo_requester` 授权数 4/5/6；重复执行后授权、字典、内置人员和角色绑定无重复行；普通角色 `common` 已从 `sys_role` 与授权中删除。
 - [ ] 基线仅内置 `admin` 角色与 `B0001` 慕斯；示例增量仅幂等写入 `B0002`–`B0004` 三名合成示例人员及各自角色绑定，分别得到 `demo_requester/demo_handler/demo_manager`；不改已有用户，不写组织表，不写真实资料/口令明文或未知口令散列。

@@ -8,7 +8,7 @@
 
 - **通用后台**：基于若依 RuoYi 前后端分离版，保留用户、角色、菜单、部门、岗位、字典、参数、通知公告（含已读）、操作与登录日志、在线用户、定时任务、缓存与服务监控。
 - **界面与外观**：居中单卡登录、可选注册、锁屏与首页（精简欢迎块、按当前工号可见菜单过滤的可配置快捷入口）；五套皮肤均提供亮暗外观，支持跟随系统/浅色/深色三档，本机记住选择，换肤时同步侧栏标识与浏览器标签页图标；提供一笔波纹加载、空态、更新日志与响应式窄窗口。
-- **工程治理**：`AGENTS.md` 工作流、人工复核门禁、`system-design` 等技能、文档钩子、静态契约、技术债台账与 CI。
+- **工程治理**：`AGENTS.md` 统一文档入口与工作流、人工复核门禁、`system-design` 等技能、文档钩子、静态契约、质量水位与 CI。
 
 ## 技术栈与目录
 
@@ -27,7 +27,7 @@
 ├── doc/
 │   ├── system-design/        # {{ZH_NAME}}设计真源：当前为待办骨架
 │   ├── examples/demo-ticket/ # 已移除示例工单的历史设计归档，非正式业务设计
-│   ├── system-develop/       # 机制、测试、技术债、回归、重建、部署、上线
+│   ├── system-develop/       # 开发机制、测试水位、回归、重建、部署、上线
 │   ├── history-version/      # 已归档版本（当前为空）
 │   └── v{{VERSION}}-implementation-guide.md / v{{VERSION}}-test-report.md
 ├── e2e/                      # run.py 统一入口：static 静态契约 / local 真实服务场景
@@ -35,6 +35,10 @@
 ├── .github/                  # CI、Issue 与 PR 模板
 ├── AGENTS.md / CHANGELOG.md / LICENSE
 ```
+
+## 部署目标（初始化访谈记录）
+
+{{DEPLOY_TARGET_NOTE}} 目标档案只在本机，不入库、不进镜像；其中不放任何口令或私钥正文。真实部署步骤、TLS/备份/安全边界统一见 `doc/system-develop/deployment.md`。
 
 ## 快速开始
 
@@ -118,23 +122,24 @@ cd backend && mvn -B -ntp test && mvn -B -ntp -DskipTests package
 cd frontend && npm run lint && npm run typecheck && npm run build:prod
 ```
 
-- 实际使用说明以 `AGENTS.md` 为准：需求设计 → 版本准备 → 开发实现 → **人工复核** → 验证审查与文档收口 → 归档 → 发布（另行授权）。
+- 实际协作规则以 `AGENTS.md` 为准：需求设计 → 从 **`main`** 拉 `feature/vX.Y.Z` / `fix/vX.Y.Z` → 开发实现 → **人工复核（硬门禁）** → 验证审查与文档收口 → 归档 → **自动发布并合回 `main`** → 按已确认目标部署。发布无需再次请示，但不能绕过人工复核；没有服务器或未要求部署时不会自动连接服务器。
 - 新增业务放独立模块 `backend/ruoyi-<模块>` 与 `frontend/src/views/<模块>`，不要塞回 `ruoyi-system` 或 `ruoyi-admin`；状态机、数据范围、权限和测试的历史分层可参考 `doc/examples/demo-ticket/`。
 - 前端 ESLint 与类型检查为棘轮：新写或重写文件必须 0 error，历史基线只降不升；测试证据须区分单测、静态契约、真库/HTTP、浏览器与容器，未执行项如实记录。
 - 真实服务场景 `e2e/run.py local` 只对专用测试实例运行，工号与口令仅来自环境变量；准备步骤见 `e2e/README.md`。
 
 ## 初始化待办（交付前处理）
 
-- [ ] **原创品牌资产**：当前 Logo、favicon、四枚装饰徽记、皮肤背景、登录背景、加载与空态图形仍沿用初始化基座的基础美术，仅文字与引用已替换。请项目提供自己的原创 SVG 并替换 `frontend/src/assets/logo/*`、`public/favicon.svg`、`frontend/src/assets/images/skins/*`、`frontend/src/assets/images/{{LOGIN_SVG}}` 及加载/空态图形；同步更新 `doc/system-design/02-page-design.md`。
+- [ ] **原创品牌资产**：当前 Logo、favicon、四枚装饰徽记、皮肤背景、登录背景、加载与空态图形仍沿用初始化基座的基础美术，仅文字与引用已替换。请项目提供自己的原创 SVG 并替换 `frontend/src/assets/logo/*`、`public/favicon.svg`、`frontend/src/assets/images/skins/*`、`frontend/src/assets/images/{{LOGIN_SVG}}` 及加载/空态图形；同步更新 `doc/system-design/02-page-design.md`。默认用户头像为基座提供的晚霞照片，可按项目品牌或版权要求替换 `frontend/src/assets/images/profile.jpg`。
 - [ ] **真实需求设计**：按 `system-design` 技能把 `doc/system-design/` 的四份待办骨架写成{{ZH_NAME}}的真实数据字典、页面设计、业务流程与权限矩阵；`doc/examples/demo-ticket/` 仅作历史参考。
 - [ ] **首页与操作指南**：首页保留精简欢迎块与快捷入口（默认入口按当前工号可见菜单过滤），可随业务需要调整 `frontend/src/views/index.vue`；操作指南已清理，请按需另建帮助页面。
 - [ ] **用户说明**：`frontend/src/config/releaseNotes.ts` 与 `package.json` 描述由初始化收尾生成了项目初稿；随真实功能上线持续改写，确保只描述已交付能力。
-- [ ] **部署与验收**：首次部署替换所有占位密钥并改默认口令；按 `doc/system-develop/regression-checklist.md` 在真实数据库、浏览器与可用 Docker 环境完成人工复核，证据写入测试报告。
+- [ ] **部署与验收**：首次部署替换所有占位密钥并改默认口令；按 `doc/system-develop/regression-checklist.md` 在真实数据库、浏览器与可用 Docker 环境完成人工复核，证据写入测试报告。部署前先核对 `deploy/target.local.env`（仅本机，不入库）或补齐访谈确认的目标信息，按 `deployment.md` 执行；未部署时不得写成已上线。
+- [ ] **默认头像与品牌素材**：默认用户头像是基座带入的照片，若项目品牌或版权要求不同，请替换 `frontend/src/assets/images/profile.jpg` 为团队有权使用的方形图片；个人上传头像始终优先，不需要改动用户数据。
 
 ## 文档与贡献
 
-- 需求与设计真源：`doc/system-design/`；开发机制、测试策略、技术债、回归与上线清单：`doc/system-develop/`；版本实况：`doc/v{{VERSION}}-implementation-guide.md`、`doc/v{{VERSION}}-test-report.md`。
-- 工程变更记录在中文 [CHANGELOG.md](CHANGELOG.md)；面向使用者的版本说明在 [releaseNotes.ts](frontend/src/config/releaseNotes.ts)。开发约定与协作流程见 [AGENTS.md](AGENTS.md)。
+- 文档职责与按任务选读统一见 [AGENTS.md](AGENTS.md)；需求与设计真源在 `doc/system-design/`，开发机制、测试水位、回归与部署上线在 `doc/system-develop/`，版本实况在 `doc/v{{VERSION}}-implementation-guide.md` 与 `doc/v{{VERSION}}-test-report.md`。
+- 工程变更记录在中文 [CHANGELOG.md](CHANGELOG.md)；面向使用者的版本说明在 [releaseNotes.ts](frontend/src/config/releaseNotes.ts)。开发约定、分支、自动发布与部署规则见 [AGENTS.md](AGENTS.md)。
 
 ## 许可
 

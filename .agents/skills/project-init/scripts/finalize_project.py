@@ -40,6 +40,8 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = SCRIPT_DIR.parent / "assets"
 STATE_REL = ".agents/skills/project-init/.init-state.json"
+DEPLOY_PROFILE_REL = "deploy/target.local.env"
+DEPLOY_PROFILE_TEMPLATE_REL = "deploy/target.local.env.example"
 SKIP_DIRS = {".git", "node_modules", "target", "dist", ".idea", ".vscode", "__pycache__", ".pytest_cache", ".playwright-mcp"}
 TEXT_EXTS = {
     ".md", ".csv", ".txt", ".py", ".java", ".xml", ".yml", ".yaml", ".properties", ".sql", ".json",
@@ -121,7 +123,8 @@ def replace_pattern(text: str, pattern: str, new: str, rel: str, flags: int = 0)
 def render(template: str, context: dict[str, str], label: str) -> str:
     result = template
     for key, value in context.items():
-        result = result.replace("{{" + key + "}}", value)
+        if isinstance(value, str):
+            result = result.replace("{{" + key + "}}", value)
     leftover = re.search(r"\{\{[A-Z0-9_]+\}\}", result)
     if leftover:
         raise FinalizeError(f"{label}: 模板占位符未提供：{leftover.group(0)}")
@@ -200,6 +203,65 @@ def load_identity(root: Path, summary: str, tagline: str, release_date: str) -> 
     core["SUMMARY_HTML"] = html.escape(summary, quote=True)
     core["TAGLINE_HTML"] = html.escape(tagline, quote=True)
     return core
+
+
+def apply_deploy_options(ctx: dict[str, object], args: argparse.Namespace) -> None:
+    """校验初始化访谈得到的非敏感部署信息；不接收或写入任何口令/私钥正文。"""
+    target = args.deploy_target
+    labels = {"server": "已有可用服务器", "none": "暂无可用服务器", "undecided": "部署目标尚未确认"}
+    notes = {
+        "server": "已有可用服务器：非敏感目标已记录在本机 `deploy/target.local.env`（不入库）；部署前按 `doc/system-develop/deployment.md` 做只读核查并向用户确认范围，当前尚未执行真实部署。",
+        "none": "暂无可用服务器：当前仅做本地开发与验证；本机 `deploy/target.local.env` 状态为 `none`，未执行真实部署。",
+        "undecided": "部署目标尚未确认：本机 `deploy/target.local.env` 状态为 `undecided`；未执行真实部署，确认服务器情况后再按部署手册推进。",
+    }
+    raw = {
+        "DEPLOY_HOST": args.deploy_host,
+        "DEPLOY_SSH_USER": args.deploy_ssh_user,
+        "DEPLOY_SSH_KEY_REF": args.deploy_ssh_key_ref,
+        "DEPLOY_DOMAIN": args.deploy_domain,
+        "DEPLOY_DIR": args.deploy_dir,
+        "DEPLOY_SSH_PORT": str(args.deploy_ssh_port) if args.deploy_ssh_port is not None else None,
+        "DEPLOY_RUNTIME": args.deploy_runtime,
+    }
+    values: dict[str, str] = {}
+    for key, value in raw.items():
+        if value is None:
+            continue
+        cleaned = str(value).strip()
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
+            raise FinalizeError(f"{key} 不能包含换行或控制字符。")
+        if len(cleaned) > 300:
+            raise FinalizeError(f"{key} 过长（最多 300 字符）；这里只记录定位信息，不粘贴密钥、证书或长文本。")
+        lowered = cleaned.lower()
+        if "-----begin" in lowered or "private key" in lowered or lowered.startswith(("bearer ", "ghp_", "github_pat_")):
+            raise FinalizeError(f"{key} 看起来包含密钥/令牌正文；拒绝写入，只允许本机路径引用或非敏感定位值。")
+        values[key] = cleaned
+    if target != "server" and values:
+        raise FinalizeError("只有 --deploy-target server 才能同时提供主机、SSH、域名、运行时或目录信息；其他状态请只记录目标状态。")
+    if values.get("DEPLOY_SSH_PORT"):
+        port = values["DEPLOY_SSH_PORT"]
+        if not port.isdigit() or not 1 <= int(port) <= 65535:
+            raise FinalizeError("--deploy-ssh-port 应为 1–65535 的整数。")
+    if values.get("DEPLOY_RUNTIME") and values["DEPLOY_RUNTIME"] not in {"docker-compose", "docker-no-compose", "none", "unknown"}:
+        raise FinalizeError("--deploy-runtime 只接受 docker-compose / docker-no-compose / none / unknown。")
+    if values.get("DEPLOY_DOMAIN") and not re.fullmatch(r"[A-Za-z0-9.-]+", values["DEPLOY_DOMAIN"]):
+        raise FinalizeError("--deploy-domain 应为域名或主机名（不含协议、路径、端口或空白）；公开地址请在部署目标档案的 DEPLOY_PUBLIC_URL 中填写。")
+    ctx["DEPLOY_TARGET"] = target
+    ctx["DEPLOY_TARGET_LABEL"] = labels[target]
+    ctx["DEPLOY_TARGET_NOTE"] = notes[target]
+    ctx["DEPLOY_VALUES"] = values
+
+
+def render_deploy_profile(root: Path, ctx: dict[str, object]) -> str:
+    """以受跟踪占位示例为骨架生成本机目标档案；输出路径必须保持被忽略。"""
+    text = read(root, DEPLOY_PROFILE_TEMPLATE_REL)
+    updates = {"DEPLOY_TARGET": str(ctx["DEPLOY_TARGET"])}
+    updates.update(ctx.get("DEPLOY_VALUES", {}))  # type: ignore[arg-type]
+    for key, value in updates.items():
+        text, hits = re.subn(rf"(?m)^{re.escape(key)}=.*$", lambda _m, k=key, v=value: f"{k}={v}", text, count=1)
+        if hits != 1:
+            raise FinalizeError(f"{DEPLOY_PROFILE_TEMPLATE_REL}: 缺少唯一字段 {key}")
+    return f"# 初始化访谈记录：{ctx['DEPLOY_TARGET_NOTE']}\n" + text
 
 
 def rewrite_home(root: Path, ctx: dict[str, str], plan: Plan) -> None:
@@ -427,137 +489,26 @@ def skeleton_docs(ctx: dict[str, str]) -> dict[str, str]:
     }
 
 
-def tx_project_development(text: str, ctx: dict[str, str], rel: str) -> str:
-    zh, en = ctx["ZH_NAME"], ctx["EN_NAME"]
-    text = replace_once(text, f"模板机制、{zh}真实技术口径", f"工程资产、{zh}的技术口径", rel)
-    text = replace_once(text, "主题、模板初始化时按需", "主题、模块扩展时按需", rel)
-    text = replace_once(text, "- [一、模板双重身份](#一模板双重身份)", "- [一、项目基座与工程资产](#一项目基座与工程资产)", rel)
-    section_one = f"""## 一、项目基座与工程资产
-
-{zh}（{en}）当前处于初始化阶段：后台基座与示例工单可直接运行，同时保留可持续的工程治理。正式业务模块应经 `system-design` 设计后新增，不把示例工单当作完整产品范围。
-
-- **技术基座**：Vue 3 + TypeScript 前端与 Spring Boot 4 多模块后端，若依原生通用能力继续作为系统管理底座；初始化已完成品牌、版权、数据库名与部署名的统一替换。
-- **视觉资产**：五套皮肤、亮暗背景、品牌标识与加载/空态图形当前为初始化阶段的基础视觉，正式对外发布前须替换为项目自己的原创品牌设计并在回归清单中确认。
-- **历史参考与交付面**：示例模块（`ruoyi-demo` 前后端、示例增量 SQL、本地场景）与操作指南已在初始化收尾时清理，`doc/examples/demo-ticket/` 仅保留四份历史设计归档供分层参考；首页保留精简欢迎块与可配置快捷入口。
-- **内部技术命名**：`--ms-` 令牌、`ms-` 类前缀、`com.ruoyi` 基础包、Maven 子模块名 `ruoyi-*` 属于技术标识，无需随品牌变化，用户可见文案以当前项目品牌为准。"""
-    text = replace_pattern(text, r"## 一、模板双重身份\n.*?(?=\n## 二、后端机制)", section_one, rel, re.S)
-    section_five = """## 五、工程治理资产地图
-
-| 资产 | 责任 |
-|---|---|
-| `AGENTS.md` | 入口：定位、文档体系、交互协议、工作流、人工复核、DoD、红线 |
-| `.agents/skills/system-design` | 当前项目需求设计四件套与实现指南 |
-| `.agents/skills/local-dev-runbook` | 本地 MySQL/Redis/后端/前端/Compose 启停、验证与排障 |
-| `.agents/skills/leader-code-review` | 用户明确触发的一次性评审清单，用完删除 |
-| `.agents/hooks/` | 版本标注、CSV 一致性与钩子自测；纳入 CI `repo-gate` |
-| `e2e/run.py` + 契约脚本 | `static` 纯源码秒级检查；`local` 真实服务场景；`--list` 可查看清单 |
-| `.github/workflows/ci.yml` | 后端测试/打包/覆盖率汇总，仓库门禁，前端 lint/typecheck/build，发布标签校验，卫生检查 |
-| `doc/system-design/*` | 本项目系统设计真源；初始化阶段为待办骨架，参考示例见 `doc/examples/demo-ticket/` |
-| `doc/system-develop/*` | 本指南、测试策略、回归清单、技术债、本地重建、部署、上线检查 |
-| `doc/history-version/*` | 已归档版本的指南与报告；进行中版本放 `doc/` 根 |
-| `README.md` / `CHANGELOG.md` | 项目说明、中文工程日志 |
-
-重复出现的人为疏漏优先升级为静态契约或钩子；技术债台账记录存量类型/lint 债、真库自动化与容器/浏览器验收边界，门禁基线只许收紧。"""
-    return replace_pattern(text, r"\n## 五、工程治理资产地图\n.*\Z", "\n" + section_five + "\n", rel, re.S)
-
-
-def tx_testing_strategy(text: str, ctx: dict[str, str], rel: str) -> str:
-    text = replace_once(text, "版本四源、模板状态、SQL 幂等", "版本四源、SQL 幂等", rel)
-    new_bullet = "- 契约脚本按当前仓库实际文件与约定命名定位（SQL 增量、加载指令、空态组件、登录背景），不写死某一品牌目录；示例模块权限契约优先读 `doc/system-design/04-permission-matrix.csv`，待办骨架尚无示例权限时回退核对 `doc/examples/demo-ticket/04-permission-matrix.csv` 中的参考矩阵。业务模块替换或移除示例后，应同步更新相应契约与本文档。"
-    text = replace_pattern(text, r"- 模板初始化后由 `init_project\.py`[^\n]*\n- `check_template\.py`[^\n]*\n", new_bullet + "\n", rel)
-    text = replace_once(text, "提交 HEAD / 分支 / 模板或初始化项目 / 验证环境", "提交 HEAD / 分支 / 项目版本 / 验证环境", rel)
-    text = replace_once(text, "`run.py static` 各脚本结果、模板自测通过项", "`run.py static` 各脚本结果、文档钩子与卫生检查结果", rel)
-    return text
-
-
-def tx_tech_debt(text: str, ctx: dict[str, str], rel: str) -> str:
-    text, hits = re.subn(r"(?m)^\| 模板自测 \|[^\n]*\n", "", text, count=1)
-    if hits != 1:
-        raise FinalizeError(f"{rel}: 未找到模板自测基线行。")
-    td08 = "| TD-08 | 初始化阶段的品牌占位与业务待办 | 初始化已完成名称、版权与页面文案替换，并清理示例模块与操作指南；标识、背景、加载与空态图形仍沿用基座美术，首页为精简欢迎块与可配置快捷入口，正式业务尚未开工 | 发布前若未换成项目原创品牌资产与真实业务页面，产品辨识度与业务完整度不足 | 由项目负责人提供原创 Logo/背景/徽标并替换 README「初始化待办」列出的资产，按 regression-checklist 确认亮暗与窄窗表现；首页文案与业务模块按 system-design 推进；在此之前文档明确标注占位，不宣称完成品牌设计 |"
-    return replace_pattern(text, r"(?m)^\| TD-08 \|[^\n]*$", td08, rel)
-
-
-def tx_regression_checklist(text: str, ctx: dict[str, str], rel: str) -> str:
-    version = ctx["VERSION"]
-    text = replace_pattern(text, r"(?m)^# 回归检查清单（.*?）$", f"# 回归检查清单（{ctx['ZH_NAME']}）", rel)
-    text = replace_once(text, "项目初始化后的新业务应扩充自己的业务条目，基础治理条目继续保留。", "正式业务模块上线前应扩充对应业务条目，基础治理条目继续保留。", rel)
-    old_auto = "- [ ] `python e2e/run.py static` 五项全过；`python .agents/hooks/check_template.py .` 对模板源通过，初始化后的新项目显示已初始化跳过。"
-    text = replace_once(text, old_auto, "- [ ] `python e2e/run.py static` 五项全过；文档钩子与钩子自测通过。", rel)
-    old_sql = f"`quartz.sql` → 模板增量（源名 `{ctx['SLUG']}_v{version}.sql`，初始化后为 `<slug>_v{version}.sql`）"
-    text = replace_once(text, old_sql, "`quartz.sql`（初始化阶段只保留基线，业务增量由项目按版本自行维护）", rel)
-    rel = rel
-    try:
-        text = replace_pattern(text, r"(?m)^- \[ \] 列表加载显示.*$", "- [ ] 列表加载显示当前项目的一笔波纹加载，空结果区分“暂无工单”与“没有符合条件的工单+重置筛选”，接口失败有错误说明与重试；弹窗提交中按钮禁用防重复。", rel)
-    except FinalizeError:
-        raise FinalizeError(f"{rel}: 未找到列表加载验收条目。")
-    new_visual = "- [ ] 登录、注册、锁屏、首页、公告、更新日志、页脚显示当前品牌与版本；登录与注册为居中单卡且无项目介绍，侧栏页脚只写「系统版本 vX.Y.Z」；五皮肤切换时侧栏标识、登录卡标识与浏览器标签页图标同步；默认皮肤使用项目名称后的占位美术，并在 README「初始化待办」登记待替换，替换为原创资产后复验。"
-    text = replace_pattern(text, r"(?m)^- \[ \] 登录、注册、锁屏、首页、公告、更新日志、.*$", new_visual, rel)
-    new_home = "- [ ] 首页欢迎块精简展示问候、当前皮肤标识、版本与主题按钮；快捷入口为白色胶囊，候选来自当前工号真实可见菜单，配置弹窗可点选、拖动排序、改名、上限 12、全部移除保存后保持为空、恢复默认清除本机记录；不调用未授权业务接口，不显示当前版本范围外的看板或通知轮询角标。"
-    text = replace_pattern(text, r"(?m)^- \[ \] 首页欢迎块精简展示.*$", new_home, rel)
-    new_admin = "- [ ] 顶栏不再提供操作指南入口，示例模块已清理；系统管理与监控页统一显示页面报头、右侧操作区、筛选带与卡片式表格；参数设置只列 7 项生效参数。"
-    text = replace_pattern(text, r"(?m)^- \[ \] 顶栏右侧「操作指南」.*$", new_admin, rel)
-    text = replace_once(text, "- [ ] 系统管理 / 系统监控页统一显示页面报头、右侧操作区、筛选带与卡片式表格；顶栏右侧不再出现「系统工具」菜单，参数设置只列 7 项生效参数。\n", "", rel)
-    section_eight = """## 八、初始化基线与项目待办
-
-- [ ] 仓库资产与当前项目身份一致：README、AGENTS.md、releaseNotes、版权与部署名均已定制；CHANGELOG 保留初始化来源说明。
-- [ ] `doc/system-design/` 已由团队按真实需求重写；`doc/examples/demo-ticket/` 仅作为已移除示例工单的历史参考，未被误称为正式业务设计。
-- [ ] 示例模块与操作指南已清理，首页保留为项目品牌下的精简欢迎块与可配置快捷入口；README「初始化待办」中的事项已分派：原创品牌资产替换、真实需求设计、首页文案与业务页面调整、更新说明随业务迭代。
-- [ ] 初始质量门禁通过：`python e2e/run.py static` 5 项、文档钩子、前端 lint/typecheck/build、后端单测与打包；真库/浏览器/容器证据另按本清单补验。
-- [ ] 团队业务模块按 `system-design` 另立 Task 交付，并同步补充自己的增量 SQL、权限矩阵与静态契约，不留空门禁。"""
-    return replace_pattern(text, r"## 八、新项目初始化专项（仅派生项目）\n.*?(?=\n## 十、新场景登记)", section_eight, rel, re.S)
-
-
-def tx_go_live(text: str, ctx: dict[str, str], rel: str) -> str:
-    zh = ctx["ZH_NAME"]
-    text = replace_pattern(text, r"(?m)^> 适用于维护者把.*$", f"> 适用于维护者把{zh}投入可用环境前的逐项确认。只列检查项，不包含自动执行服务器操作；推送、发布、部署与不可逆操作须按仓库红线取得明确授权。未执行项写明原因，不默认勾选。", rel)
-    version_bullet = "- [ ] 版本号在 `backend/pom.xml`、`frontend/package.json`、`frontend/src/settings.ts`、`frontend/src/config/releaseNotes.ts` 四处一致；版本范围与实际交付内容相符。"
-    text = replace_pattern(text, r"(?m)^- \[ \] 版本号在 `backend/pom\.xml`.*$", version_bullet, rel)
-    text = replace_once(text, "本模板默认不自动合入 `main`。", "默认不自动合入 `main`。", rel)
-    quality = "- [ ] `python e2e/run.py static` 全过、文档钩子与版本标注/CSV 钩子自测通过。"
-    text = replace_pattern(text, r"(?m)^- \[ \] `python e2e/run\.py static` 全过、.*?$", quality, rel)
-    old_brand = f"- [ ] 新项目已换原创品牌资产与用户可见默认文案，没有误留{zh} Logo/背景/名称或 {ctx['AUTHOR']} 版权（CHANGELOG 模板溯源除外）；如仍有占位美术，维护者知情并登记。"
-    new_brand = "- [ ] 已替换为项目原创品牌资产与最终用户文案；如初始化阶段仍使用占位美术，已在 README「初始化待办」与技术债登记，未对外宣称已完成品牌设计。"
-    text = replace_once(text, old_brand, new_brand, rel)
-    text = replace_once(text, "（模板不自动提供）", "（仓库不自动提供）", rel)
-    text = replace_pattern(text, r"(?m)^- \[ \] 模板自身保留示例工单与操作指南.*$", "- [ ] 示例模块与操作指南已清理且无死引用；首页保留并在项目品牌下可正常渲染；正式业务模块范围与设计真源一致。", rel)
-    text = replace_pattern(text, r"(?m)^- \[ \] 专用 MySQL 8 空库顺序执行三份 SQL.*$", "- [ ] 专用 MySQL 8 空库顺序执行两份基线 SQL 成功，基线表数量、内置管理员工号 `B0001` 与角色符合数据字典；业务增量由项目自行补测幂等。".replace("{{SLUG}}", ctx["SLUG"]), rel)
-    text = replace_pattern(text, r"(?m)^- \[ \] 对实际运行实例跑通登录/退出/验证码.*$", "- [ ] 对实际运行实例跑通登录/退出/验证码、通用系统管理各页读取与按钮权限、公告已读、锁屏、主题皮肤切换（含标签页图标同步）、首页快捷入口配置与更新日志。", rel)
-    text = replace_once(text, "管理员首次登录改密方式、示例角色绑定步骤、已知限制与问题反馈渠道", "管理员首次登录改密方式、工号角色绑定步骤、已知限制与问题反馈渠道", rel)
-    sync = "- [ ] 若调整了项目名/服务名/DB 或增量 SQL 文件名，Compose 项目名、服务名、卷名、Nginx 上游、外置配置、SQL 挂载与 README 已同步，配置可正常渲染。"
-    text = replace_pattern(text, r"(?m)^- \[ \] 若新项目改了 slug/服务名/DB.*$", sync, rel)
-    return text
-
-
-def tx_local_rebuild(text: str, ctx: dict[str, str], rel: str) -> str:
-    slug, version = ctx["SLUG"], ctx["VERSION"]
-    text = replace_once(text, "模板不提供自动备份、升级或组织初始化脚本。", "仓库不提供自动备份、升级或组织初始化脚本。", rel)
-    text = replace_once(text, f"（模板默认 `{slug}`，初始化后为新项目 slug）", f"（当前项目默认 `{slug}`）", rel)
-    old_sql = f"（模板源增量文件名为 `{slug}_v{version}.sql`，初始化后为 `<slug>_v{version}.sql`；均使用 UTF-8 客户端）"
-    text = replace_once(text, old_sql, f"（增量文件为 `{ctx['SQL_FILE']}`；均使用 UTF-8 客户端）", rel)
-    text = replace_once(text, "模板 0.1.0 当前参考", f"当前初始化版本 {version} 参考", rel)
-    return text
-
-
-def tx_deployment(text: str, ctx: dict[str, str], rel: str) -> str:
-    slug = ctx["SLUG"]
-    text = replace_once(text, "> 模板只提供从源码构建的最小四服务编排", "> 仓库提供从源码构建的最小四服务编排", rel)
-    text = replace_once(text, f"模板默认 {slug}", f"项目默认 {slug}", rel)
-    text = replace_once(text, "（初始化项目后第三份文件名随 slug 改名）", "", rel)
-    text = replace_once(text, "生产迁移不在模板范围", "生产迁移不在当前版本范围", rel)
-    text = replace_once(text, "修改服务名/项目 slug 时同步", "修改服务名或项目名时同步", rel)
-    return text
-
-
-DOC_TRANSFORMS = {
-    "doc/system-develop/project-development.md": tx_project_development,
-    "doc/system-develop/testing-strategy.md": tx_testing_strategy,
-    "doc/system-develop/tech-debt.md": tx_tech_debt,
-    "doc/system-develop/regression-checklist.md": tx_regression_checklist,
-    "doc/system-develop/go-live-checklist.md": tx_go_live,
-    "doc/system-develop/local-rebuild.md": tx_local_rebuild,
-    "doc/system-develop/deployment.md": tx_deployment,
+GENERATED_DOC_ASSETS = {
+    "doc/system-develop/project-development.md": "project-development.md.tmpl",
+    "doc/system-develop/testing-strategy.md": "testing-strategy.md.tmpl",
+    "doc/system-develop/regression-checklist.md": "regression-checklist.md.tmpl",
+    "doc/system-develop/go-live-checklist.md": "go-live-checklist.md.tmpl",
+    "doc/system-develop/local-rebuild.md": "local-rebuild.md.tmpl",
+    "doc/system-develop/deployment.md": "deployment.md.tmpl",
 }
+
+
+def tx_generated_doc(text: str, ctx: dict[str, str], rel: str) -> str:
+    """项目化文档按当前项目身份整篇生成，避免继承源仓库的示例、测试计数、维护分支与已删文件引用。"""
+    if not text.strip():
+        raise FinalizeError(f"{rel}: 源文档为空，拒绝生成。")
+    return asset(GENERATED_DOC_ASSETS[rel], ctx)
+
+
+DOC_TRANSFORMS = {rel: tx_generated_doc for rel in GENERATED_DOC_ASSETS}
+
+
 
 
 def rewrite_ci(root: Path, ctx: dict[str, str], plan: Plan) -> None:
@@ -605,6 +556,9 @@ def build_plan(root: Path, ctx: dict[str, str]) -> Plan:
     plan = Plan()
     plan.writes.update(generated_docs(ctx))
     plan.writes.update(skeleton_docs(ctx))
+    if (root / DEPLOY_PROFILE_REL).exists():
+        raise FinalizeError(f"已存在本机部署目标档案 {DEPLOY_PROFILE_REL}，拒绝覆盖；请先将其移出仓库/临时备份，再重新预检。")
+    plan.writes[DEPLOY_PROFILE_REL] = render_deploy_profile(root, ctx)
     rewrite_home(root, ctx, plan)
     cleanup_guide(root, plan)
     cleanup_demo(root, ctx, plan)
@@ -717,6 +671,14 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--summary", required=True, help="一句话项目定位，用于 README/AGENTS/首页/版本说明")
     parser.add_argument("--tagline", default=None, help="登录页品牌语；省略时使用 --summary")
     parser.add_argument("--release-date", default=date.today().isoformat(), help="初始版本日期 YYYY-MM-DD，默认今天")
+    parser.add_argument("--deploy-target", choices=["server", "none", "undecided"], default="undecided", help="访谈得到的服务器情况：server 已有可用服务器 / none 暂无 / undecided 未确认")
+    parser.add_argument("--deploy-host", help="仅 server：公网主机名或 IP；只写入本机忽略的部署档案")
+    parser.add_argument("--deploy-ssh-port", type=int, help="仅 server：SSH 端口，默认 22")
+    parser.add_argument("--deploy-ssh-user", help="仅 server：SSH 用户")
+    parser.add_argument("--deploy-ssh-key-ref", help="仅 server：本机私钥文件路径引用，严禁传入私钥正文")
+    parser.add_argument("--deploy-domain", help="仅 server：域名/主机名，不含协议或路径")
+    parser.add_argument("--deploy-runtime", choices=["docker-compose", "docker-no-compose", "none", "unknown"], help="仅 server：目标机容器运行时情况")
+    parser.add_argument("--deploy-dir", help="仅 server：期望部署目录，如 /opt/项目")
     parser.add_argument("--apply", action="store_true", help="写入变更；不加时只做完整预检")
     args = parser.parse_args(argv[1:])
     root = Path(args.root).resolve()
@@ -724,6 +686,7 @@ def main(argv: list[str]) -> int:
         return fail(f"目录不存在：{root}")
     try:
         ctx = load_identity(root, args.summary, args.tagline, args.release_date)
+        apply_deploy_options(ctx, args)
         plan = build_plan(root, ctx)
         hits = scan_final_state(root, plan)
         if hits:

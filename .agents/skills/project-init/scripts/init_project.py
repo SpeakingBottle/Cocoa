@@ -50,9 +50,11 @@ def fail(message: str, code: int = 1) -> int:
     return code
 
 
-def build_replacements(zh: str, en: str, slug: str, author: str, year: int) -> list[tuple[str, str]]:
-    # 长串优先，避免 © 2026 SpeakingBottle 被先行拆开。
+def build_replacements(zh: str, en: str, slug: str, author: str, year: int, version: str) -> list[tuple[str, str]]:
+    # 长串优先，避免 © 2026 SpeakingBottle 或带版本号的 SQL 文件名被通用品牌词提前拆开。
+    # 慕斯源保留历史增量名 mousse_v0.1.0.sql；派生项目从当前模板版本开始，示例增量同步改为 <slug>_v<version>.sql。
     pairs = [
+        ("mousse_v0.1.0.sql", f"{slug}_v{version}.sql"),
         (f"© {year} SpeakingBottle", f"© {year} {author}"),
         ("© 2026 SpeakingBottle", f"© {year} {author}"),
         ("Copyright (c) 2026 SpeakingBottle", f"Copyright (c) {year} {author}"),
@@ -110,7 +112,7 @@ def rename_paths(root: Path, pairs: list[tuple[str, str]], apply: bool) -> list[
             continue
         new_rel = rel
         for old, new in pairs:
-            if old in {"MOUSSE", "Mousse", "mousse"}:
+            if old in {"MOUSSE", "Mousse", "mousse"} or old.endswith(".sql"):
                 new_rel = Path(*[part.replace(old, new) for part in new_rel.parts])
         if new_rel == rel:
             continue
@@ -206,7 +208,7 @@ def main(argv: list[str]) -> int:
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     if manifest.get("template") != "Mousse":
         return fail("模板清单不是慕斯模板。")
-    pairs = build_replacements(args.zh_name.strip(), args.en_name, args.slug, args.author.strip(), args.year)
+    pairs = build_replacements(args.zh_name.strip(), args.en_name, args.slug, args.author.strip(), args.year, version)
     counts = replace_text(root, pairs, apply=False)
     renames = rename_paths(root, pairs, apply=False)
     print(f"品牌替换：{', '.join(f'{k}×{v}' for k, v in counts.items() if v)}")

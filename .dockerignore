@@ -4,6 +4,7 @@
 .agents
 doc
 deploy/.env
+deploy/target.local.env
 **/node_modules
 **/dist
 **/target

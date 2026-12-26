@@ -69,6 +69,13 @@ def main() -> int:
     releases = read("src/config/releaseNotes.ts")
     if not re.search(r"version: '\d+\.\d+\.\d+'", releases) or "summary:" not in releases:
         errors.append("releaseNotes.ts 缺少当前版本或摘要")
+    avatar = FE / "src/assets/images/profile.jpg"
+    if not avatar.is_file() or avatar.stat().st_size < 10_000:
+        errors.append("缺少默认头像 profile.jpg 或体积异常（应为优化后的有效图片）")
+    else:
+        for ref in ("src/store/modules/user.ts", "src/views/lock.vue", "src/views/system/user/view.vue"):
+            if "assets/images/profile.jpg" not in read(ref):
+                errors.append(f"{ref} 未使用统一默认头像 profile.jpg")
     for vue in (FE / "src").rglob("*.vue"):
         source = vue.read_text(encoding="utf-8")
         # Vue scoped 样式中的 `:global(html.dark) .child` 会被当前 SFC 编译链错误降为 `html.dark`，

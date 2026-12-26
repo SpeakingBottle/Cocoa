@@ -18,7 +18,7 @@
    CREATE DATABASE `<DB_NAME>` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
    ```
 
-3. 按顺序执行脚本（模板源增量文件名为 `mousse_v0.1.0.sql`，初始化后为 `<slug>_v0.1.0.sql`；均使用 UTF-8 客户端）：
+3. 按顺序执行脚本（模板源历史增量文件名为 `mousse_v0.1.0.sql`，派生项目初始化时同步改为项目当前版本对应文件；均使用 UTF-8 客户端）：
 
    ```bash
    mysql -uroot -p --default-character-set=utf8mb4 "<DB_NAME>" < backend/sql/ry_20260417.sql

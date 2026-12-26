@@ -49,7 +49,9 @@ jobs:
           for f in AGENTS.md README.md CHANGELOG.md LICENSE .editorconfig .gitignore .agents/hooks/README.md .agents/skills/system-design/SKILL.md .agents/skills/local-dev-runbook/SKILL.md .agents/skills/leader-code-review/SKILL.md; do test -f "$f"; done
           test -d doc/history-version/implementation-guide
           test -d doc/history-version/test-report
-          for f in project-development testing-strategy tech-debt regression-checklist local-rebuild deployment go-live-checklist; do test -f "doc/system-develop/$f.md"; done
+          for f in project-development testing-strategy regression-checklist local-rebuild deployment go-live-checklist; do test -f "doc/system-develop/$f.md"; done
+          test ! -e doc/system-develop/tech-debt.md
+          test ! -e doc/README.md
 
   template-selftest:
     name: 模板 · 初始化自测与生成物构建

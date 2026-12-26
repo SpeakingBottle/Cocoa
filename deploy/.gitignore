@@ -2,5 +2,7 @@
 .env
 .env.*
 !.env.example
+# 本机部署目标档案（仅非敏感环境信息；示例受跟踪）
+target.local.env
 data/
 logs/
