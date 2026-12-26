@@ -18,7 +18,7 @@ def read(rel: str) -> str:
 def main() -> int:
     errors: list[str] = []
     skins = read("src/config/skins.ts")
-    expected_skins = ["default", "vanilla", "matcha", "berry", "sea-salt"]
+    expected_skins = ["default", "amber", "pine", "rose", "indigo"]
     found = re.findall(r"^\s{4}key: '([^']+)'", skins, re.M)
     if found != expected_skins:
         errors.append(f"皮肤键或顺序不符：{found}")
@@ -30,7 +30,7 @@ def main() -> int:
             if not (FE / f"src/assets/images/skins/{name}-{suffix}.svg").is_file():
                 errors.append(f"缺少皮肤背景 SVG：{name}-{suffix}.svg")
         if not (FE / f"src/assets/logo/{name}.svg").is_file():
-            errors.append(f"缺少风味徽记 SVG：{name}.svg")
+            errors.append(f"缺少装饰徽记 SVG：{name}.svg")
     for rel in ("src/assets/logo/logo.svg", "public/favicon.svg"):
         if not (FE / rel).is_file():
             errors.append(f"缺少原创品牌资产：{rel}")

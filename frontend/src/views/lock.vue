@@ -619,7 +619,7 @@ html.dark .lock-card {
   }
 }
 
-/* 慕斯锁屏背景：原味皮肤使用清透雾光底，风味皮肤跟随当前亮/暗柔光背景；
+/* 慕斯锁屏背景：经典皮肤使用清透雾光底，装饰皮肤跟随当前亮/暗柔光背景；
    粒子画布叠在上层，解锁卡保持毛玻璃。此处放在原令牌兜底之后以覆盖纯渐变。 */
 .lock-container {
   background-image: url("../assets/images/login-mousse.svg");

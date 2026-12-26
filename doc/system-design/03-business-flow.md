@@ -189,7 +189,7 @@ flowchart TD
 
 ### 8.3 主题与外观
 
-- 外观模式三态、五套皮肤（原味+四种风味）与明暗算法见 02 第 1、3 节；纯前端本地持久化，不需要后端接口与数据库表。切换皮肤经 `settingsStore.setSkin → applySkin → storeSkin → handleThemeStyle` 一步完成样式变量、主色与本机记忆更新；`applySkin` 同时更新 `link[rel="icon"]`，侧栏标识、登录/注册卡标识与浏览器标签页图标同源。
+- 外观模式三态、五套皮肤（经典+四种装饰）与明暗算法见 02 第 1、3 节；纯前端本地持久化，不需要后端接口与数据库表。切换皮肤经 `settingsStore.setSkin → applySkin → storeSkin → handleThemeStyle` 一步完成样式变量、主色与本机记忆更新；`applySkin` 同时更新 `link[rel="icon"]`，侧栏标识、登录/注册卡标识与浏览器标签页图标同源。
 - 首页快捷入口为个人前端偏好：候选池来自当前账号可见的叶子路由；从未配置时展示默认入口，保存后（含空数组）以保存内容为准，恢复默认清除本机记录；按账号存 `localStorage`，不调用后端接口。
 - 操作指南为登录后可见的静态隐藏路由 `/guide`，不套 Layout、不占菜单与权限码；顶栏入口新标签页打开，浏览器拦截时当前页跳转。
 - 更新日志弹窗数据来自前端 `config/releaseNotes.ts`，首版仅 `v0.1.0` 条目；与 `settings.ts` 版本号一致；侧栏页脚只显示「系统版本 vX.Y.Z」。

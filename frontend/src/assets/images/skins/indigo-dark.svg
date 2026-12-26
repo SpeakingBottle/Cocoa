@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="海盐暗色背景">
-  <!-- 海盐·暗色：深海军蓝底上保留同一组斜向光束，只留低亮度冷光与柔和转折 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="靛蓝暗色背景">
+  <!-- 靛蓝·暗色：深海军蓝底上保留同一组斜向光束，只留低亮度冷光与柔和转折 -->
   <defs>
     <linearGradient id="sd-base" x1="0" y1="0" x2=".55" y2="1">
       <stop offset="0" stop-color="#081522"/>

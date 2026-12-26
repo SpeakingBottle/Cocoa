@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="抹茶暗色背景">
-  <!-- 抹茶·暗色：墨绿底上只留低亮度青绿色场与几道淡淡的山脊回光 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="青岚暗色背景">
+  <!-- 青岚·暗色：墨绿底上只留低亮度青绿色场与几道淡淡的山脊回光 -->
   <defs>
     <linearGradient id="md-base" x1="0" y1="0" x2=".6" y2="1">
       <stop offset="0" stop-color="#07110d"/>

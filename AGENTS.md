@@ -104,7 +104,7 @@
 - **状态与数据**：Service 显式数据范围，列表/详情/动作同样校验，空范围返回空集；状态更新带原状态/归属条件检查影响行数，变更与日志同事务，冲突 409 不写日志；分页只作用于列表查询，参考 `project-development.md` 的 PageHelper 陷阱。
 - **SQL**：增量幂等、按 `role_key`/唯一语义定位、规划菜单 ID 段；不建示例账号或弱口令，不写组织表；改表结构同步数据字典与部署挂载；执行过的版本脚本不原地改写。
 - **前端**：Vue 3 `<script setup lang="ts">`、组合式 API、Pinia；新代码不用 `any`；原生页面既有类型由 `typecheck-baseline.json` 棘轮管理，ESLint warning 上限在 `package.json`，两者只降不升，新增/重写文件为 0 error。
-- **设计系统**：令牌前缀 `--ms-`、类前缀 `ms-`；颜色优先 `--el-*` 与皮肤变量，风味规则只命中 `html[data-skin]:not([data-skin='default'])`；功能图标沿用原生通用 SVG，品牌美术为原创矢量；无障碍、内联错误、防重复提交、`prefers-reduced-motion` 是完成标准。
+- **设计系统**：令牌前缀 `--ms-`、类前缀 `ms-`；颜色优先 `--el-*` 与皮肤变量，装饰规则只命中 `html[data-skin]:not([data-skin='default'])`；功能图标沿用原生通用 SVG，品牌美术为原创矢量；无障碍、内联错误、防重复提交、`prefers-reduced-motion` 是完成标准。
 - **自动化门禁**：CI 包含后端单测/打包与覆盖率汇总、仓库版本标注与 CSV/静态契约、模板初始化自测、前端 lint/typecheck/构建、部署配置与卫生扫描。重复出错的约定升级为脚本，基线只许调低；技术债如实记入 `doc/system-develop/tech-debt.md`。
 - **测试分层**：单测（JUnit 5 + Mockito）→ 静态契约（`e2e/run.py static`，进 CI）→ 本地真实服务场景与数据库校验（`e2e/run.py local`）→ 浏览器与容器人工验收。禁止用单测冒充真库或浏览器证据。
 

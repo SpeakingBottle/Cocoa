@@ -25,10 +25,10 @@
 
         var SKIN_PRIMARY = {
           default: '#409EFF',
-          vanilla: '#A65F32',
-          matcha: '#467A55',
-          berry: '#B04E78',
-          'sea-salt': '#3275A3'
+          amber: '#A65F32',
+          pine: '#467A55',
+          rose: '#B04E78',
+          'indigo': '#3275A3'
         }
         var skin = 'default'
         var primary = SKIN_PRIMARY.default
@@ -58,7 +58,7 @@
           return '#' + out
         }
 
-        // 与 utils/theme.ts 同口径：暗色下风味皮肤文本主色向白提亮 30%，原味皮肤柔化 34%。
+        // 与 utils/theme.ts 同口径：暗色下装饰皮肤文本主色向白提亮 30%，经典皮肤柔化 34%。
         if (dark) primary = mixHex(primary, skin === 'default' ? '#2d3036' : '#ffffff', skin === 'default' ? 0.34 : 0.3)
         document.documentElement.style.setProperty('--ms-loader-primary', primary)
       })()

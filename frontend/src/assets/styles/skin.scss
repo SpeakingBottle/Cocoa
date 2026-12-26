@@ -1,16 +1,19 @@
 /**
- * 慕斯风味皮肤（仅 html[data-skin] 且非 default 时生效）。
+ * 慕斯装饰皮肤（仅 html[data-skin] 且非 default 时生效）。
  *
- * 皮肤 = 主色（由 handleThemeStyle 计算）+ 整页亮/暗艺术图 + 深色毛玻璃侧栏 + 浮起卡片。
- * 默认原味皮肤不命中任何规则，完整保留 Element Plus 与若依原生外观。
+ * 皮肤 = 主色（由 handleThemeStyle 计算）+ 整页亮/暗艺术图 + 深色毛玻璃侧栏 + 轻量浮起卡片。
+ * 经典皮肤不命中任何规则，完整保留 Element Plus 与若依原生外观。
  * 亮暗背景来自 config/skins.ts 注入的 --ms-skin-background / -dark，本文件只决定何时使用。
  */
 html[data-skin]:not([data-skin='default']) {
   --ms-skin-page-art: var(--ms-skin-background);
   --ms-skin-mobile-art: var(--ms-skin-mobile-background);
   --ms-skin-sidebar-surface: var(--ms-skin-sidebar-overlay-light);
-  --ms-skin-card-shadow: 0 1px 2px rgba(16, 40, 80, 0.05), 0 10px 24px rgba(16, 40, 80, 0.08);
-  --ms-skin-card-shadow-hover: 0 2px 4px rgba(16, 40, 80, 0.07), 0 16px 36px rgba(16, 40, 80, 0.14);
+  /* 卡片投影跟随当前主色轻微染色，贴合整页色调；旧版蓝灰大投影叠在暖色/绿色底上会发灰发脏。 */
+  --ms-skin-card-shadow: 0 1px 2px color-mix(in srgb, var(--el-color-primary) 7%, transparent),
+    0 5px 14px color-mix(in srgb, var(--el-color-primary) 12%, transparent);
+  --ms-skin-card-shadow-hover: 0 2px 3px color-mix(in srgb, var(--el-color-primary) 8%, transparent),
+    0 8px 20px color-mix(in srgb, var(--el-color-primary) 17%, transparent);
   --ms-skin-menu-text: rgba(255, 255, 255, 0.82);
   --ms-skin-menu-strong: #fff;
   --ms-skin-menu-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
@@ -191,7 +194,7 @@ html[data-skin]:not([data-skin='default']) {
     box-shadow: var(--ms-skin-card-shadow);
   }
 
-  /* 悬停抬升：叠加 .is-hover-shadow:hover 的更具体选择器与更深一档投影 */
+  /* 悬停只做小幅抬升：短位移、低透明度，保持卡片与浅色背景的通透感。 */
   .ms-page .el-card.is-hover-shadow:hover,
   .ms-admin-skin .el-card.is-hover-shadow:hover,
   .home .el-card.is-hover-shadow:hover {
@@ -243,8 +246,8 @@ html.dark[data-skin]:not([data-skin='default']) {
   --ms-skin-page-art: var(--ms-skin-background-dark);
   --ms-skin-mobile-art: var(--ms-skin-mobile-background-dark);
   --ms-skin-sidebar-surface: var(--ms-skin-sidebar-overlay-dark);
-  --ms-skin-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.32), 0 14px 30px rgba(0, 0, 0, 0.42);
-  --ms-skin-card-shadow-hover: 0 2px 5px rgba(0, 0, 0, 0.4), 0 20px 42px rgba(0, 0, 0, 0.55);
+  --ms-skin-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 5px 14px rgba(0, 0, 0, 0.24);
+  --ms-skin-card-shadow-hover: 0 2px 3px rgba(0, 0, 0, 0.26), 0 8px 20px rgba(0, 0, 0, 0.30);
 
   #app .navbar {
     background: rgba(16, 19, 25, 0.62) !important;

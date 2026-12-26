@@ -16,11 +16,11 @@
 
 | 令牌 | 色值 | 名称 | 用途 |
 |---|---|---|---|
-| `--ms-brand-cream` | `#FFF6EC` | 香草奶油 | 亮色皮肤/登录页底色、插画留白 |
-| `--ms-brand-caramel` | `#C9855A` | 焦糖 | 香草奶油皮肤标识底板渐变 |
-| `--ms-brand-berry` | `#B4587A` | 莓果 | 莓果皮肤标识底板渐变 |
-| `--ms-brand-matcha` | `#7FA37A` | 抹茶 | 抹茶皮肤主色 |
-| `--ms-brand-sea-salt` | `#6F9FC4` | 海盐 | 海盐皮肤主色 |
+| `--ms-brand-cream` | `#FFF6EC` | 琥珀 | 亮色皮肤/登录页底色、插画留白 |
+| `--ms-brand-caramel` | `#C9855A` | 焦糖 | 琥珀皮肤标识底板渐变 |
+| `--ms-brand-rose` | `#B4587A` | 绯霞 | 绯霞皮肤标识底板渐变 |
+| `--ms-brand-pine` | `#7FA37A` | 青岚 | 青岚皮肤主色 |
+| `--ms-brand-indigo` | `#6F9FC4` | 靛蓝 | 靛蓝皮肤主色 |
 | `--ms-brand-cocoa` | `#3B2A26` | 深可可 | 标识深色层、暗色皮肤底色（与主仓库 Cocoa 呼应但不作模板名称） |
 
 色值为美术源色；进入界面的颜色仍通过 `--el-color-primary` 与 `skins.ts` 的主色算法派生，不在业务样式里直接写死。
@@ -28,22 +28,22 @@
 ### 1.3 标识与应用图标
 
 - **统一骨架**：五枚标识共用 48×48 圆角底板 + 单色白色内芯；底板用各皮肤主色系渐变，缩小到 20px 侧栏位与 16px 标签页仍清晰。
-- **默认（原味）**：蓝色渐变底板 + 白色圆头折线字母 **M**；`public/favicon.svg` 与默认标识同源。
-- **皮肤内芯**：`vanilla` 香草奶油为白色四角星；`matcha` 抹茶为单叶加叶脉；`berry` 莓果为圆形浆果加一片小叶；`sea-salt` 海盐为水滴。
+- **默认（经典）**：蓝色渐变底板 + 白色圆头折线字母 **M**；`public/favicon.svg` 与默认标识同源。
+- **皮肤内芯**：`amber` 琥珀为白色四角星；`pine` 青岚为单叶加叶脉；`rose` 绯霞为圆形浆果加一片小叶；`indigo` 靛蓝为水滴。
 - **同步机制**：`skins.ts` 的 `mark` 是侧栏、浏览器标签页（`applySkin` 写 `link[rel="icon"]`）与登录/注册卡顶部的唯一映射；换肤时三处一起换。
 - 侧栏展开为图形标识 + 文字"慕斯"，折叠仅图形；登录卡居中单卡顶部显示当前皮肤标识。
 
-### 1.4 皮肤主题（原味 + 四种风味）
+### 1.4 皮肤主题（经典 + 四种装饰）
 
 皮肤 = 主色 + 整页低对比柔光背景（亮/暗各一张）+ 侧栏深色玻璃层 + 浮起卡片投影。默认皮肤保持若依系统原样，不铺背景。
 
 | 皮肤键 | 名称 | 亮色档意象 | 暗色档意象 | 主色倾向 |
 |---|---|---|---|---|
-| `default` | 原味 | 不铺背景，沿用若依原生蓝与卡片外观 | 仅随系统明暗切换 | Element 默认蓝 |
-| `vanilla` | 香草奶油 | 奶油白底上的暖光与柔焦丝缎褶皱，焦糖暖调 | 深可可底上的低亮度琥珀柔光与丝缎褶皱 | 暖焦糖 |
-| `matcha` | 抹茶 | 浅抹茶绿底上的柔焦色场与极淡山脊线，留白克制 | 深墨绿底上的低亮度绿色柔光与极淡山脊线 | 抹茶绿 |
-| `berry` | 莓果 | 淡莓粉白底上的丝缎褶皱与玫粉、淡紫柔光，温柔通透 | 深莓紫底上的低亮度玫粉、淡紫柔光与丝缎褶皱 | 莓果玫红 |
-| `sea-salt` | 海盐 | 海盐蓝白底上的斜向柔焦冷光束，清透干净 | 深海蓝底上的低亮度斜向冷光束 | 海盐蓝 |
+| `default` | 经典 | 不铺背景，沿用若依原生蓝与卡片外观 | 仅随系统明暗切换 | Element 默认蓝 |
+| `amber` | 琥珀 | 奶油白底上的暖光与柔焦丝缎褶皱，琥珀暖调 | 深可可底上的低亮度琥珀柔光与丝缎褶皱 | 琥珀暖棕 |
+| `pine` | 青岚 | 浅青绿底上的柔焦色场与极淡山脊线，留白克制 | 深墨绿底上的低亮度绿色柔光与极淡山脊线 | 松青 |
+| `rose` | 绯霞 | 淡绯粉白底上的丝缎褶皱与玫粉、淡紫柔光，温柔通透 | 深玫紫底上的低亮度玫粉、淡紫柔光与丝缎褶皱 | 绯玫 |
+| `indigo` | 靛蓝 | 雾蓝白底上的斜向柔焦冷光束，清透干净 | 深海蓝底上的低亮度斜向冷光束 | 靛蓝 |
 
 - 亮/暗成对，同名同母题，不靠"亮图压黑遮罩"得到暗色档。
 - 背景只使用低对比的大面积柔光、极淡轮廓、丝缎褶皱或斜向光束，不绘制茶山、浆果、盐晶、香草荚等具象物件；留白优先，不能压过表格与表单；内容区仍由浮起卡片承载。
@@ -73,9 +73,9 @@
 | 路径（`frontend/` 下） | 内容 | 来源 |
 |---|---|---|
 | `public/favicon.svg` | 默认蓝色圆角底板 + 白色 M，与 logo.svg 同源 | 重绘 |
-| `src/assets/logo/logo.svg` | 默认（原味）蓝色渐变底板 + 白色 M 标识 | 重绘 |
-| `src/assets/logo/vanilla.svg`、`matcha.svg`、`berry.svg`、`sea-salt.svg` | 四套风味皮肤同骨架单色内芯徽记 | 重绘 |
-| `src/assets/images/skins/{vanilla,matcha,berry,sea-salt}-{light,dark}.svg` | 4 套 × 亮暗成对共 8 张低对比柔光背景 | 重绘 |
+| `src/assets/logo/logo.svg` | 默认（经典）蓝色渐变底板 + 白色 M 标识 | 重绘 |
+| `src/assets/logo/amber.svg`、`pine.svg`、`rose.svg`、`indigo.svg` | 四套装饰皮肤同骨架单色内芯徽记 | 重绘 |
+| `src/assets/images/skins/{amber,pine,rose,indigo}-{light,dark}.svg` | 4 套 × 亮暗成对共 8 张低对比柔光背景 | 重绘 |
 | `src/assets/images/login-mousse.svg` | 默认皮肤登录、注册、锁屏的雾光矢量底（无具象插画） | 重绘 |
 | `src/config/loading.ts` + `src/directive/mousseLoading.ts` | 一笔波纹图形与加载指令 | 重写 |
 | `src/components/MousseEmpty/index.vue` 内嵌 SVG | 叠放表格卡片空态 | 重写 |
@@ -142,7 +142,7 @@
 
 ### 3.2 外观模式与皮肤
 
-- `settings` store 维护：外观模式 `auto | light | dark`（默认 `auto`，持久化用户选择）；皮肤键 `default | vanilla | matcha | berry | sea-salt`（默认 `default`）。
+- `settings` store 维护：外观模式 `auto | light | dark`（默认 `auto`，持久化用户选择）；皮肤键 `default | amber | pine | rose | indigo`（默认 `default`）。
 - 切换明暗：
   - `auto` 跟随系统 `prefers-color-scheme`，并监听系统变化；
   - 支持 View Transition 的浏览器保留原"从点选处扩散的圆形揭示"动画，起点为触发按钮中心；不支持或 `prefers-reduced-motion: reduce` 时直接切换不报错。

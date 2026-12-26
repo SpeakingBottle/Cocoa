@@ -10,7 +10,7 @@ export default {
   title: import.meta.env.VITE_APP_TITLE,
   /** 侧边栏主题：theme-dark 深色 / theme-light 浅色 */
   sideTheme: 'theme-dark',
-  /** 是否显示原生布局设置入口（风味皮肤统一从皮肤抽屉选择） */
+  /** 是否显示原生布局设置入口（装饰皮肤统一从皮肤抽屉选择） */
   showSettings: false,
   /** 菜单导航模式：1 纯左侧，2 混合，3 纯顶部 */
   navType: 1,
