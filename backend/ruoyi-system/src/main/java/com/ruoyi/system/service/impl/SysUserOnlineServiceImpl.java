@@ -35,14 +35,14 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
     /**
      * 通过用户名称查询信息
      * 
-     * @param userName 用户名称
+     * @param employeeId 用户名称
      * @param user 用户信息
      * @return 在线用户信息
      */
     @Override
-    public SysUserOnline selectOnlineByUserName(String userName, LoginUser user)
+    public SysUserOnline selectOnlineByUserName(String employeeId, LoginUser user)
     {
-        if (StringUtils.equals(userName, user.getUsername()))
+        if (StringUtils.equals(employeeId, user.getUsername()))
         {
             return loginUserToUserOnline(user);
         }
@@ -53,14 +53,14 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
      * 通过登录地址/用户名称查询信息
      * 
      * @param ipaddr 登录地址
-     * @param userName 用户名称
+     * @param employeeId 用户名称
      * @param user 用户信息
      * @return 在线用户信息
      */
     @Override
-    public SysUserOnline selectOnlineByInfo(String ipaddr, String userName, LoginUser user)
+    public SysUserOnline selectOnlineByInfo(String ipaddr, String employeeId, LoginUser user)
     {
-        if (StringUtils.equals(ipaddr, user.getIpaddr()) && StringUtils.equals(userName, user.getUsername()))
+        if (StringUtils.equals(ipaddr, user.getIpaddr()) && StringUtils.equals(employeeId, user.getUsername()))
         {
             return loginUserToUserOnline(user);
         }
@@ -82,7 +82,7 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
         }
         SysUserOnline sysUserOnline = new SysUserOnline();
         sysUserOnline.setTokenId(user.getToken());
-        sysUserOnline.setUserName(user.getUsername());
+        sysUserOnline.setEmployeeId(user.getUsername());
         sysUserOnline.setNickName(user.getUser().getNickName());
         sysUserOnline.setDisplayName(PersonNameUtils.display(user.getUser().getNickName(), user.getUsername()));
         sysUserOnline.setIpaddr(user.getIpaddr());

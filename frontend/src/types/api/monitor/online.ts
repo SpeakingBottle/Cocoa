@@ -5,7 +5,7 @@ export interface OnlineQueryParams extends PageDomain {
   /** 登录地址 */
   ipaddr?: string;
   /** 工号 */
-  userName?: string;
+  employeeId?: string;
 }
 
 /** 在线用户信息 */
@@ -15,7 +15,7 @@ export interface SysUserOnline {
   /** 部门名称 */
   deptName?: string;
   /** 工号 */
-  userName?: string;
+  employeeId?: string;
   /** 昵称 */
   nickName?: string;
   /** 展示名：昵称+工号 */

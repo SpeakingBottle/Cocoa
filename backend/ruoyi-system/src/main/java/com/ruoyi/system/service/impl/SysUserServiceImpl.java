@@ -108,13 +108,13 @@ public class SysUserServiceImpl implements ISysUserService
     /**
      * 通过用户名查询用户
      * 
-     * @param userName 用户名
+     * @param employeeId 用户名
      * @return 用户对象信息
      */
     @Override
-    public SysUser selectUserByUserName(String userName)
+    public SysUser selectUserByUserName(String employeeId)
     {
-        return userMapper.selectUserByUserName(userName);
+        return userMapper.selectUserByUserName(employeeId);
     }
 
     /**
@@ -132,13 +132,13 @@ public class SysUserServiceImpl implements ISysUserService
     /**
      * 查询用户所属角色组
      * 
-     * @param userName 用户名
+     * @param employeeId 用户名
      * @return 结果
      */
     @Override
-    public String selectUserRoleGroup(String userName)
+    public String selectUserRoleGroup(String employeeId)
     {
-        List<SysRole> list = roleMapper.selectRolesByUserName(userName);
+        List<SysRole> list = roleMapper.selectRolesByUserName(employeeId);
         if (CollectionUtils.isEmpty(list))
         {
             return StringUtils.EMPTY;
@@ -149,13 +149,13 @@ public class SysUserServiceImpl implements ISysUserService
     /**
      * 查询用户所属岗位组
      * 
-     * @param userName 用户名
+     * @param employeeId 用户名
      * @return 结果
      */
     @Override
-    public String selectUserPostGroup(String userName)
+    public String selectUserPostGroup(String employeeId)
     {
-        List<SysPost> list = postMapper.selectPostsByUserName(userName);
+        List<SysPost> list = postMapper.selectPostsByUserName(employeeId);
         if (CollectionUtils.isEmpty(list))
         {
             return StringUtils.EMPTY;
@@ -173,7 +173,7 @@ public class SysUserServiceImpl implements ISysUserService
     public boolean checkUserNameUnique(SysUser user)
     {
         Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
-        SysUser info = userMapper.checkUserNameUnique(user.getUserName());
+        SysUser info = userMapper.checkUserNameUnique(user.getEmployeeId());
         if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue())
         {
             return UserConstants.NOT_UNIQUE;
@@ -512,7 +512,7 @@ public class SysUserServiceImpl implements ISysUserService
             try
             {
                 // 验证是否存在这个用户
-                SysUser u = userMapper.selectUserByUserName(user.getUserName());
+                SysUser u = userMapper.selectUserByUserName(user.getEmployeeId());
                 if (StringUtils.isNull(u))
                 {
                     BeanValidators.validateWithException(validator, user);
@@ -522,7 +522,7 @@ public class SysUserServiceImpl implements ISysUserService
                     user.setCreateBy(operName);
                     userMapper.insertUser(user);
                     successNum++;
-                    successMsg.append("<br/>" + successNum + "、账号 " + user.getUserName() + " 导入成功");
+                    successMsg.append("<br/>" + successNum + "、账号 " + user.getEmployeeId() + " 导入成功");
                 }
                 else if (isUpdateSupport)
                 {
@@ -535,18 +535,18 @@ public class SysUserServiceImpl implements ISysUserService
                     user.setUpdateBy(operName);
                     userMapper.updateUser(user);
                     successNum++;
-                    successMsg.append("<br/>" + successNum + "、账号 " + user.getUserName() + " 更新成功");
+                    successMsg.append("<br/>" + successNum + "、账号 " + user.getEmployeeId() + " 更新成功");
                 }
                 else
                 {
                     failureNum++;
-                    failureMsg.append("<br/>" + failureNum + "、账号 " + user.getUserName() + " 已存在");
+                    failureMsg.append("<br/>" + failureNum + "、账号 " + user.getEmployeeId() + " 已存在");
                 }
             }
             catch (Exception e)
             {
                 failureNum++;
-                String msg = "<br/>" + failureNum + "、账号 " + user.getUserName() + " 导入失败：";
+                String msg = "<br/>" + failureNum + "、账号 " + user.getEmployeeId() + " 导入失败：";
                 failureMsg.append(msg + e.getMessage());
                 log.error(msg, e);
             }

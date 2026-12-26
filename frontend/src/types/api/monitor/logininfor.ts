@@ -5,7 +5,7 @@ export interface LogininforQueryParams extends PageDomain {
   /** 登录地址 */
   ipaddr?: string;
   /** 工号 */
-  userName?: string;
+  employeeId?: string;
   /** 状态 */
   status?: string;
   /** 登录时间 */
@@ -20,7 +20,7 @@ export interface SysLogininfor extends BaseEntity {
   /** 登录日志编号 */
   infoId?: number;
   /** 工号（登录标识） */
-  userName?: string;
+  employeeId?: string;
   /** 登录人员展示名（昵称+工号） */
   userDisplayName?: string;
   /** 登录地址 */

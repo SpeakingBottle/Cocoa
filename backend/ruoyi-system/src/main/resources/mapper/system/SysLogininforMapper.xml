@@ -6,7 +6,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 	<resultMap type="SysLogininfor" id="SysLogininforResult">
 		<id     property="infoId"        column="info_id"           />
-		<result property="userName"      column="user_name"         />
+		<result property="employeeId"      column="employee_id"         />
 		<result property="userDisplayName" column="user_display_name" />
 		<result property="status"        column="status"            />
 		<result property="ipaddr"        column="ipaddr"            />
@@ -18,13 +18,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	</resultMap>
 
 	<insert id="insertLogininfor" parameterType="SysLogininfor">
-		insert into sys_logininfor (user_name, status, ipaddr, login_location, browser, os, msg, login_time)
-		values (#{userName}, #{status}, #{ipaddr}, #{loginLocation}, #{browser}, #{os}, #{msg}, sysdate())
+		insert into sys_logininfor (employee_id, status, ipaddr, login_location, browser, os, msg, login_time)
+		values (#{employeeId}, #{status}, #{ipaddr}, #{loginLocation}, #{browser}, #{os}, #{msg}, sysdate())
 	</insert>
 	
 	<select id="selectLogininforList" parameterType="SysLogininfor" resultMap="SysLogininforResult">
-		select info_id, user_name, ipaddr, login_location, browser, os, status, msg, login_time,
-		(select concat(ifnull(u.nick_name, ''), ifnull(u.user_name, '')) from sys_user u where u.user_name = sys_logininfor.user_name limit 1) as user_display_name
+		select info_id, employee_id, ipaddr, login_location, browser, os, status, msg, login_time,
+		(select concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, '')) from sys_user u where u.employee_id = sys_logininfor.employee_id limit 1) as user_display_name
 		from sys_logininfor
 		<where>
 			<if test="ipaddr != null and ipaddr != ''">
@@ -33,8 +33,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			<if test="status != null and status != ''">
 				AND status = #{status}
 			</if>
-			<if test="userName != null and userName != ''">
-				AND user_name like concat('%', #{userName}, '%')
+			<if test="employeeId != null and employeeId != ''">
+				AND employee_id like concat('%', #{employeeId}, '%')
 			</if>
 			<if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
 				AND login_time &gt;= #{params.beginTime}

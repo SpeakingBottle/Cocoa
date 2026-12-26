@@ -6,7 +6,7 @@ import type { PageDomain, AjaxResult, BaseEntity } from "../common";
 /** 用户分页查询参数 */
 export interface UserQueryParams extends PageDomain {
   /** 工号或昵称关键词 */
-  userName?: string;
+  employeeId?: string;
   /** 手机号码 */
   phonenumber?: string;
   /** 状态（0正常 1停用） */
@@ -35,7 +35,7 @@ export interface SysUser extends BaseEntity {
   /** 部门ID */
   deptId?: number;
   /** 工号 */
-  userName?: string;
+  employeeId?: string;
   /** 昵称 */
   nickName?: string;
   /** 用户邮箱 */
@@ -75,7 +75,7 @@ export interface SysUser extends BaseEntity {
 /** 注册信息 */
 export interface SysRegister {
   /** 工号 */
-  userName?: string;
+  employeeId?: string;
   /** 密码 */
   password?: string;
   /** 验证码 */

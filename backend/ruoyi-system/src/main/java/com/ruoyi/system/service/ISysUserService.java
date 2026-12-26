@@ -38,10 +38,10 @@ public interface ISysUserService
     /**
      * 通过用户名查询用户
      * 
-     * @param userName 用户名
+     * @param employeeId 用户名
      * @return 用户对象信息
      */
-    public SysUser selectUserByUserName(String userName);
+    public SysUser selectUserByUserName(String employeeId);
 
     /**
      * 通过用户ID查询用户
@@ -54,18 +54,18 @@ public interface ISysUserService
     /**
      * 根据用户ID查询用户所属角色组
      * 
-     * @param userName 用户名
+     * @param employeeId 用户名
      * @return 结果
      */
-    public String selectUserRoleGroup(String userName);
+    public String selectUserRoleGroup(String employeeId);
 
     /**
      * 根据用户ID查询用户所属岗位组
      * 
-     * @param userName 用户名
+     * @param employeeId 用户名
      * @return 结果
      */
-    public String selectUserPostGroup(String userName);
+    public String selectUserPostGroup(String employeeId);
 
     /**
      * 校验用户名称是否唯一

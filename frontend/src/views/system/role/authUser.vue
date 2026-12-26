@@ -2,9 +2,9 @@
 <template>
    <div class="app-container">
       <el-form :model="queryParams" ref="queryRef" v-show="showSearch" :inline="true" label-width="90px">
-         <el-form-item label="工号" prop="userName">
+         <el-form-item label="工号" prop="employeeId">
             <el-input
-               v-model="queryParams.userName"
+               v-model="queryParams.employeeId"
                placeholder="请输入工号"
                clearable
                style="width: 240px"
@@ -62,7 +62,7 @@
           <MousseEmpty description="暂无数据" />
         </template>
          <el-table-column type="selection" width="55" align="center" />
-         <el-table-column label="工号" prop="userName" :show-overflow-tooltip="true" sortable="custom" />
+         <el-table-column label="工号" prop="employeeId" :show-overflow-tooltip="true" sortable="custom" />
          <el-table-column label="昵称" prop="nickName" :show-overflow-tooltip="true" sortable="custom" />
          <el-table-column label="邮箱" prop="email" :show-overflow-tooltip="true" />
          <el-table-column label="手机" prop="phonenumber" :show-overflow-tooltip="true" />
@@ -116,7 +116,7 @@ const queryParams = reactive<AuthUserQueryParams>({
   pageNum: 1,
   pageSize: 10,
   roleId: route.params.roleId,
-  userName: undefined,
+  employeeId: undefined,
   phonenumber: undefined,
 })
 const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())
@@ -163,7 +163,7 @@ function openSelectUser() {
 
 /** 取消授权按钮操作 */
 function cancelAuthUser(row: SysUser) {
-  proxy.$modal.confirm('确认要取消该用户"' + formatPersonName(row.nickName, row.userName, row.userName) + '"角色吗？').then(function () {
+  proxy.$modal.confirm('确认要取消该用户"' + formatPersonName(row.nickName, row.employeeId, row.employeeId) + '"角色吗？').then(function () {
     return authUserCancel({ userId: row.userId!, roleId: queryParams.roleId })
   }).then(() => {
     getList()

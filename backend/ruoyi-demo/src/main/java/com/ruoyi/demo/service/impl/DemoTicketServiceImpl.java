@@ -580,7 +580,7 @@ public class DemoTicketServiceImpl implements IDemoTicketService
                 }
             }
         }
-        String username = user.getUserName();
+        String username = user.getEmployeeId();
         boolean admin = SecurityUtils.isAdmin(loginUser.getUserId())
                 || roleKeys.contains(DemoTicketPolicy.ROLE_ADMIN);
         return new UserContext(loginUser.getUserId(), username, roleKeys, admin);

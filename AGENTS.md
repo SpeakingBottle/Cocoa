@@ -106,7 +106,7 @@
 - **前端**：Vue 3 `<script setup lang="ts">`、组合式 API、Pinia；新代码不用 `any`；原生页面既有类型由 `typecheck-baseline.json` 棘轮管理，ESLint warning 上限在 `package.json`，两者只降不升，新增/重写文件为 0 error。
 - **设计系统**：令牌前缀 `--ms-`、类前缀 `ms-`；颜色优先 `--el-*` 与皮肤变量，装饰规则只命中 `html[data-skin]:not([data-skin='default'])`；功能图标沿用原生通用 SVG，品牌美术为原创矢量；无障碍、内联错误、防重复提交、`prefers-reduced-motion` 是完成标准。
 - **列表排序（默认设计规则）**：所有数据表格的时间列、日期列与人员列默认支持排序，新功能与新增列自动遵守。前端用 Element Plus `sortable="custom"` 与 `useMousseTableSort` 同步查询参数、重载并清除排序状态；后端使用 `MousseSortUtils.startPage(白名单)`，只接受代码内常量映射，禁止把请求字段、表达式或排序方向拼进 SQL。人员列按姓名拼音排序：MySQL 使用 `utf8mb4_zh_0900_as_cs`（派生展示名字段同样适用），Redis 在线会话在内存用 `Collator(Locale.CHINA)`，本地全集（如角色授权弹窗）按同一语义排序后分页。新增或调整排序须同步单测、静态契约、回归清单并实测升序、降序与重置。
-- **人员口径（默认设计规则）**：登录凭据字段统一称「工号」，不再称作「账号」；业务页面展示人员统一为「昵称+工号」，中间不留空格（如「陈博文admin」）。后端 `PersonNameUtils`/SQL 派生字段与前端 `formatPersonName`、`personDisplayName` 同口径：缺昵称回退工号，缺工号回退昵称，二者相同不重复，缺失显示占位符。用户主数据、角色成员与公告读者等需同时管理两项资料的表可保留两列，但表头、表单与提示统一为「工号」「昵称」；日志、工单等引用型人员列直接返回合并展示名。新功能、导入导出与消息通知均遵守，不把展示名误当登录凭据回写。
+- **人员口径（默认设计规则）**：登录凭据字段统一称「工号」，不再称作「账号」；业务页面展示人员统一为「昵称+工号」，中间不留空格（如「陈博文admin」）。后端 `PersonNameUtils`/SQL 派生字段与前端 `formatPersonName`、`personDisplayName` 同口径：缺昵称回退工号，缺工号回退昵称，二者相同不重复，缺失显示占位符。用户主数据、角色成员与公告读者等需同时管理两项资料的表可保留两列，但表头、表单与提示统一为「工号」「昵称」；日志、工单等引用型人员列直接返回合并展示名。新功能、导入导出与消息通知均遵守，不把展示名误当登录凭据回写。工号在数据库列与接口字段统一命名 `employee_id` / `employeeId`（MyBatis 映射与前端类型同名），`user_id` 仍是自增数字主键；`create_by`、`update_by`、`oper_name` 等历史审计列继续保存工号字符串。
 - **自动化门禁**：CI 包含后端单测/打包与覆盖率汇总、仓库版本标注与 CSV/静态契约、模板初始化自测、前端 lint/typecheck/构建、部署配置与卫生扫描。重复出错的约定升级为脚本，基线只许调低；技术债如实记入 `doc/system-develop/tech-debt.md`。
 - **测试分层**：单测（JUnit 5 + Mockito）→ 静态契约（`e2e/run.py static`，进 CI）→ 本地真实服务场景与数据库校验（`e2e/run.py local`）→ 浏览器与容器人工验收。禁止用单测冒充真库或浏览器证据。
 

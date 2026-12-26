@@ -19,9 +19,9 @@ public class SysLogininfor extends BaseEntity
     @Excel(name = "序号", cellType = ColumnType.NUMERIC)
     private Long infoId;
 
-    /** 工号（登录标识，沿用库列 user_name） */
+    /** 工号（登录标识，库列 employee_id，类型字符串而非用户主键 user_id） */
     @Excel(name = "工号")
-    private String userName;
+    private String employeeId;
 
     /** 登录人员展示名（非库列）：昵称+工号，由查询语句关联 sys_user 派生。 */
     private String userDisplayName;
@@ -65,14 +65,14 @@ public class SysLogininfor extends BaseEntity
         this.infoId = infoId;
     }
 
-    public String getUserName()
+    public String getEmployeeId()
     {
-        return userName;
+        return employeeId;
     }
 
-    public void setUserName(String userName)
+    public void setEmployeeId(String employeeId)
     {
-        this.userName = userName;
+        this.employeeId = employeeId;
     }
 
     public String getStatus()

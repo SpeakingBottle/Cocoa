@@ -52,10 +52,10 @@ public interface SysRoleMapper
     /**
      * 根据用户ID查询角色
      * 
-     * @param userName 用户名
+     * @param employeeId 用户名
      * @return 角色列表
      */
-    public List<SysRole> selectRolesByUserName(String userName);
+    public List<SysRole> selectRolesByUserName(String employeeId);
 
     /**
      * 校验角色名称是否唯一

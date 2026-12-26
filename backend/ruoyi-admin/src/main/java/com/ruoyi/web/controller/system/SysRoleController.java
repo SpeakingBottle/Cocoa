@@ -191,7 +191,7 @@ public class SysRoleController extends BaseController
     public TableDataInfo allocatedList(SysUser user)
     {
         MousseSortUtils.startPage(Map.of(
-                "userName", "u.user_name",
+                "employeeId", "u.employee_id",
                 "nickName", MousseSortUtils.pinyin("u.nick_name"),
                 "createTime", "u.create_time"));
         List<SysUser> list = userService.selectAllocatedList(user);
@@ -206,7 +206,7 @@ public class SysRoleController extends BaseController
     public TableDataInfo unallocatedList(SysUser user)
     {
         MousseSortUtils.startPage(Map.of(
-                "userName", "u.user_name",
+                "employeeId", "u.employee_id",
                 "nickName", MousseSortUtils.pinyin("u.nick_name"),
                 "createTime", "u.create_time"));
         List<SysUser> list = userService.selectUnallocatedList(user);

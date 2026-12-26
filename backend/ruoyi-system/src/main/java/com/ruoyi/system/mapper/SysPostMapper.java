@@ -44,10 +44,10 @@ public interface SysPostMapper
     /**
      * 查询用户所属岗位组
      * 
-     * @param userName 用户名
+     * @param employeeId 用户名
      * @return 结果
      */
-    public List<SysPost> selectPostsByUserName(String userName);
+    public List<SysPost> selectPostsByUserName(String employeeId);
 
     /**
      * 删除岗位信息

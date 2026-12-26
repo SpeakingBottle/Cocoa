@@ -10,9 +10,9 @@
                @keyup.enter="handleQuery"
             />
          </el-form-item>
-         <el-form-item label="工号" prop="userName">
+         <el-form-item label="工号" prop="employeeId">
             <el-input
-               v-model="queryParams.userName"
+               v-model="queryParams.employeeId"
                placeholder="请输入工号"
                clearable
                style="width: 240px;"
@@ -98,7 +98,7 @@
          <el-table-column label="访问编号" align="center" prop="infoId" />
          <el-table-column label="登录人员" align="center" prop="userDisplayName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" min-width="140">
             <template #default="scope">
-               <span>{{ scope.row.userDisplayName || scope.row.userName || '—' }}</span>
+               <span>{{ scope.row.userDisplayName || scope.row.employeeId || '—' }}</span>
             </template>
          </el-table-column>
          <el-table-column label="地址" align="center" prop="ipaddr" :show-overflow-tooltip="true" />
@@ -152,7 +152,7 @@ const queryParams = ref<LogininforQueryParams>({
   pageNum: 1,
   pageSize: 10,
   ipaddr: undefined,
-  userName: undefined,
+  employeeId: undefined,
   status: undefined,
   orderByColumn: undefined,
   isAsc: undefined
@@ -189,8 +189,8 @@ function handleSelectionChange(selection: SysLogininfor[]) {
   ids.value = selection.map(item => item.infoId!)
   multiple.value = !selection.length
   single.value = selection.length != 1
-  selectName.value = selection.map(item => item.userName!)
-  selectDisplayName.value = selection.map(item => item.userDisplayName || item.userName || '—')
+  selectName.value = selection.map(item => item.employeeId!)
+  selectDisplayName.value = selection.map(item => item.userDisplayName || item.employeeId || '—')
 }
 
 /** 删除按钮操作 */

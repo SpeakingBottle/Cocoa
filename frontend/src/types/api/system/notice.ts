@@ -43,7 +43,7 @@ export interface NoticeReadUserQueryParams extends PageDomain {
 /** 公告已读用户 */
 export interface NoticeReadUser {
   userId?: number
-  userName?: string
+  employeeId?: string
   nickName?: string
   deptName?: string
   phonenumber?: string

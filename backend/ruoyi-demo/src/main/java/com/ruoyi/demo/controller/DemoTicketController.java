@@ -46,8 +46,8 @@ public class DemoTicketController extends BaseController
         MousseSortUtils.startPage(Map.of(
                 "expectedDate", "t.expected_date",
                 "createTime", "t.create_time",
-                "applicantName", MousseSortUtils.pinyin("concat(ifnull(u.nick_name, ''), ifnull(u.user_name, ''))"),
-                "handlerName", MousseSortUtils.pinyin("concat(ifnull(h.nick_name, ''), ifnull(h.user_name, ''))")));
+                "applicantName", MousseSortUtils.pinyin("concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, ''))"),
+                "handlerName", MousseSortUtils.pinyin("concat(ifnull(h.nick_name, ''), ifnull(h.employee_id, ''))")));
         try
         {
             List<DemoTicketVo> list = demoTicketService.selectTicketList(query);

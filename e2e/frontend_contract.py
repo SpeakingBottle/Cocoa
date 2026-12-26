@@ -185,7 +185,7 @@ def main() -> int:
         if token not in table_sort:
             errors.append(f"useMousseTableSort 缺少排序/清空箭头语义：{token}")
     user_tpl2 = read("src/views/system/user/index.vue")
-    for label, prop in (("工号", "userName"), ("昵称", "nickName"), ("创建时间", "createTime")):
+    for label, prop in (("工号", "employeeId"), ("昵称", "nickName"), ("创建时间", "createTime")):
         if not re.search(rf'<el-table-column\s+label="{label}"[^>]*prop="{prop}"[^>]*sortable="custom"', user_tpl2, re.S):
             errors.append(f"用户主数据应按“{label}”独立成列且可排序（prop={prop}）")
     if 'label="用户账号"' in user_tpl2 or 'label="用户昵称"' in user_tpl2 or 'label="用户名称"' in user_tpl2:
@@ -214,6 +214,22 @@ def main() -> int:
             errors.append(f"PersonNameUtils 缺少昵称+工号约定语义：{token}")
     if not all((ROOT / f).is_file() for f in ("backend/ruoyi-common/src/test/java/com/ruoyi/common/utils/MousseSortUtilsTest.java", "backend/ruoyi-common/src/test/java/com/ruoyi/common/utils/PersonNameUtilsTest.java")):
         errors.append("公共排序/人员展示工具缺少单元测试")
+    user_entity = (ROOT / "backend/ruoyi-common/src/main/java/com/ruoyi/common/core/domain/entity/SysUser.java").read_text(encoding="utf-8")
+    for token in ("private String employeeId;", "public String getEmployeeId()", "public void setEmployeeId(String employeeId)"):
+        if token not in user_entity:
+            errors.append(f"SysUser 工号属性未统一为 employeeId：缺少 {token}")
+    if "private String userName;" in user_entity or "getUserName(" in user_entity:
+        errors.append("SysUser 仍残留旧工号属性 userName")
+    for rel in ("backend/ruoyi-system/src/main/resources/mapper/system/SysUserMapper.xml", "backend/ruoyi-system/src/main/resources/mapper/system/SysLogininforMapper.xml", "backend/ruoyi-system/src/main/resources/mapper/system/SysNoticeReadMapper.xml", "backend/ruoyi-demo/src/main/resources/mapper/demo/DemoTicketMapper.xml", "backend/ruoyi-quartz/src/main/resources/mapper/quartz/SysJobMapper.xml"):
+        path = ROOT / rel
+        if path.is_file() and "user_name" in path.read_text(encoding="utf-8"):
+            errors.append(f"Mapper 仍引用旧列 user_name：{rel}")
+    sql_file = ROOT / "backend/sql/ry_20260417.sql"
+    sql_base = sql_file.read_text(encoding="utf-8")
+    if not re.search(r"employee_id\s+varchar\(30\)\s+not null\s+comment '工号'", sql_base) or not re.search(r"employee_id\s+varchar\(50\)\s+default ''\s+comment '工号'", sql_base):
+        errors.append("基线 sys_user / sys_logininfor 的工号列应统一命名为 employee_id")
+    if re.search(r"\buser_name\b", sql_base):
+        errors.append("基线 SQL 仍残留旧列名 user_name")
     backend_roots = ("backend/ruoyi-admin/src/main/java/com/ruoyi/web/controller", "backend/ruoyi-demo/src/main/java/com/ruoyi/demo/controller", "backend/ruoyi-quartz/src/main/java/com/ruoyi/quartz/controller")
     def controller_source(suffix: str) -> str:
         for base in backend_roots:
@@ -221,9 +237,9 @@ def main() -> int:
                 return candidate.read_text(encoding="utf-8")
         return ""
     whitelist_contract = {
-        "SysUserController.java": ('"userName", "u.user_name"', '"nickName", MousseSortUtils.pinyin("u.nick_name")', '"createTime", "u.create_time"'),
-        "SysRoleController.java": ('"createTime", "r.create_time"', '"userName", "u.user_name"', '"nickName", MousseSortUtils.pinyin("u.nick_name")', '"createTime", "u.create_time"'),
-        "SysNoticeController.java": ('"createByName", MousseSortUtils.pinyin("create_by_name")', '"createTime", "create_time"', '"userName", "u.user_name"', '"readTime", "r.read_time"'),
+        "SysUserController.java": ('"employeeId", "u.employee_id"', '"nickName", MousseSortUtils.pinyin("u.nick_name")', '"createTime", "u.create_time"'),
+        "SysRoleController.java": ('"createTime", "r.create_time"', '"employeeId", "u.employee_id"', '"nickName", MousseSortUtils.pinyin("u.nick_name")', '"createTime", "u.create_time"'),
+        "SysNoticeController.java": ('"createByName", MousseSortUtils.pinyin("create_by_name")', '"createTime", "create_time"', '"employeeId", "u.employee_id"', '"readTime", "r.read_time"'),
         "SysOperlogController.java": ('"operByName", MousseSortUtils.pinyin("oper_by_name")', '"operTime", "oper_time"', '"costTime", "cost_time"'),
         "SysLogininforController.java": ('"userDisplayName", MousseSortUtils.pinyin("user_display_name")', '"loginTime", "login_time"'),
         "DemoTicketController.java": ('"expectedDate", "t.expected_date"', '"createTime", "t.create_time"', '"applicantName", MousseSortUtils.pinyin(', '"handlerName", MousseSortUtils.pinyin('),

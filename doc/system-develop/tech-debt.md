@@ -7,7 +7,7 @@
 | 项 | 当前水位 | 守护 | 规则 |
 |---|---|---|---|
 | 后端单测 | `ruoyi-common` 6 个（排序白名单/拼音 3 + 人员展示 3）、`ruoyi-demo` 25 个（Policy 5 + Service 20）；全模块共 31 | `mvn -B -ntp test`，CI `backend` | 改动受影响范围必过；修 bug 补回归断言；冻结跑全量 |
-| 后端打包 | `backend/ruoyi-admin/target/ruoyi-admin.jar` 约 83.7 MiB（Task30 实测 87,798,924 字节） | `mvn -B -ntp -DskipTests package`，CI | 只产构建物不入库 |
+| 后端打包 | `backend/ruoyi-admin/target/ruoyi-admin.jar` 约 83.7 MiB（Task32 实测 87,799,062 字节） | `mvn -B -ntp -DskipTests package`，CI | 只产构建物不入库 |
 | 覆盖率 | JaCoCo 只统计不设阈值 | CI 汇总各模块 jacoco.csv | 先建基线再决定是否收紧；不拿低覆盖模块平均掩盖业务 |
 | ESLint | 2026-12-26 实测 0 error / 247 warning，上限 252 | `frontend/package.json` 的 `--max-warnings` | 只降不升；新文件零新增 |
 | vue-tsc | 存量 169 条，基线 169（已从 173 调低 4 条） | `frontend/typecheck-baseline.json` 与 `npm run typecheck` | 新写/重写慕斯文件 0 error；修旧只降基线 |

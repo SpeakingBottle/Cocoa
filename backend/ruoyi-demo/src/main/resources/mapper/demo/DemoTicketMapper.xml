@@ -44,10 +44,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <!-- 列表列：不读取 description 全文，减少传输 -->
     <sql id="ticketVoColumnsWithoutDescription">
         t.ticket_id, t.ticket_no, t.title, t.ticket_type, t.priority, t.status,
-        t.applicant_id, coalesce(concat(ifnull(u.nick_name, ''), ifnull(u.user_name, '')), t.create_by, '') as applicant_name,
-        t.handler_id, concat(ifnull(h.nick_name, ''), ifnull(h.user_name, '')) as handler_name,
+        t.applicant_id, coalesce(concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, '')), t.create_by, '') as applicant_name,
+        t.handler_id, concat(ifnull(h.nick_name, ''), ifnull(h.employee_id, '')) as handler_name,
         t.expected_date, t.create_by, t.create_time,
-        t.update_by, coalesce(concat(ifnull(w.nick_name, ''), ifnull(w.user_name, '')), t.update_by, '') as update_by_name, t.update_time
+        t.update_by, coalesce(concat(ifnull(w.nick_name, ''), ifnull(w.employee_id, '')), t.update_by, '') as update_by_name, t.update_time
     </sql>
 
     <!-- 服务端数据范围条件；scope 由 DemoTicketPolicy 计算，不接受客户端传值 -->
@@ -69,7 +69,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         from demo_ticket t
         left join sys_user u on u.user_id = t.applicant_id
         left join sys_user h on h.user_id = t.handler_id
-        left join sys_user w on w.user_name = t.update_by
+        left join sys_user w on w.employee_id = t.update_by
         <where>
             <if test="q.ticketNo != null and q.ticketNo != ''">
                 and t.ticket_no like concat('%', #{q.ticketNo}, '%')
@@ -105,7 +105,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         from demo_ticket t
         left join sys_user u on u.user_id = t.applicant_id
         left join sys_user h on h.user_id = t.handler_id
-        left join sys_user w on w.user_name = t.update_by
+        left join sys_user w on w.employee_id = t.update_by
         where t.ticket_id = #{ticketId}
         <include refid="dataScope"/>
     </select>

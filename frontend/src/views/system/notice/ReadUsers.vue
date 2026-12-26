@@ -27,7 +27,7 @@
         <MousseEmpty description="暂无数据" />
       </template>
       <el-table-column type="index" label="序号" width="55" align="center" />
-      <el-table-column label="工号" prop="userName" align="center" :show-overflow-tooltip="true" sortable="custom" />
+      <el-table-column label="工号" prop="employeeId" align="center" :show-overflow-tooltip="true" sortable="custom" />
       <el-table-column label="昵称" prop="nickName" align="center" :show-overflow-tooltip="true" sortable="custom" />
       <el-table-column label="所属部门" prop="deptName" align="center" :show-overflow-tooltip="true" />
       <el-table-column label="手机号码" prop="phonenumber" align="center" width="120" />

@@ -47,3 +47,7 @@ demo_ticket_action,accept,受理,dict_value,varchar(100),是,无,dict_sort=2；�
 demo_ticket_action,reject,驳回,dict_value,varchar(100),是,无,dict_sort=3；前态 pending；目标状态 rejected；必须填写原因；写入 demo_ticket_log
 demo_ticket_action,complete,完成,dict_value,varchar(100),是,无,dict_sort=4；前态 processing；目标状态 completed；仅受理人本人可执行；写入 demo_ticket_log
 demo_ticket_action,cancel,取消,dict_value,varchar(100),是,无,dict_sort=5；前态 pending；目标状态 cancelled；仅申请人本人可执行；写入 demo_ticket_log
+sys_user,user_id,用户ID,bigint,20；主键自增,是,自增,系统内部数字主键；外键关联依据；不是工号
+sys_user,employee_id,工号,varchar,30；非空；登录唯一标识,是,无,字符串登录凭据；模板内置管理员为 admin；接口属性 employeeId；引用型展示与昵称拼接
+sys_user,nick_name,昵称,varchar,30；非空,是,无,展示优先项；与 employee_id 直接拼接为昵称+工号
+sys_logininfor,employee_id,登录工号,varchar,50；默认空字符串,是,'',登录成功或失败时记录的工号；接口属性 employeeId；展示时关联昵称

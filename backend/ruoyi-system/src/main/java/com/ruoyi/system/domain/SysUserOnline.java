@@ -14,7 +14,7 @@ public class SysUserOnline
     private String deptName;
 
     /** 工号（登录标识） */
-    private String userName;
+    private String employeeId;
 
     /** 昵称 */
     private String nickName;
@@ -57,14 +57,14 @@ public class SysUserOnline
         this.deptName = deptName;
     }
 
-    public String getUserName()
+    public String getEmployeeId()
     {
-        return userName;
+        return employeeId;
     }
 
-    public void setUserName(String userName)
+    public void setEmployeeId(String employeeId)
     {
-        this.userName = userName;
+        this.employeeId = employeeId;
     }
 
     public String getNickName()

@@ -94,7 +94,7 @@ class DemoTicketServiceImplTest
     {
         SysUser user = new SysUser();
         user.setUserId(userId);
-        user.setUserName(username);
+        user.setEmployeeId(username);
         user.setNickName(username);
         List<SysRole> roles = new ArrayList<>();
         for (String roleKey : roleKeys)

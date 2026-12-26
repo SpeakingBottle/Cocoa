@@ -15,7 +15,7 @@
                   <ul class="list-group list-group-striped">
                      <li class="list-group-item">
                         <svg-icon icon-class="user" />工号
-                        <div class="pull-right">{{ state.user.userName }}</div>
+                        <div class="pull-right">{{ state.user.employeeId }}</div>
                      </li>
                      <li class="list-group-item">
                         <svg-icon icon-class="peoples" />昵称

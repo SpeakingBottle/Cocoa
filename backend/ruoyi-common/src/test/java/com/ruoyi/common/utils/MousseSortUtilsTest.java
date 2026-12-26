@@ -10,7 +10,7 @@ class MousseSortUtilsTest
 {
     private static final Map<String, String> WHITELIST = Map.of(
             "createTime", "t.create_time",
-            "personName", MousseSortUtils.pinyin("concat(t.nick_name, t.user_name)"));
+            "personName", MousseSortUtils.pinyin("concat(t.nick_name, t.employee_id)"));
 
     @Test
     void resolvesWhitelistedColumnsInBothDirections()
@@ -23,7 +23,7 @@ class MousseSortUtilsTest
     @Test
     void personColumnUsesPinyinCollation()
     {
-        assertEquals("concat(t.nick_name, t.user_name) collate utf8mb4_zh_0900_as_cs desc",
+        assertEquals("concat(t.nick_name, t.employee_id) collate utf8mb4_zh_0900_as_cs desc",
                 MousseSortUtils.resolveOrderBy(WHITELIST, "personName", "desc"));
     }
 

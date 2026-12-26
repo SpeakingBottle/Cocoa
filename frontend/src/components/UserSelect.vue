@@ -40,7 +40,7 @@ import { formatPersonName } from '@/utils/person'
 export interface UserOption {
   userId?: number | string | null
   nickName?: string | null
-  userName?: string | null
+  employeeId?: string | null
 }
 
 const props = withDefaults(defineProps<{
@@ -156,7 +156,7 @@ function handleVisibleChange(visible: boolean) {
 
 /** 统一标签：昵称 + 工号，缺一项回退另一项，都缺回退「用户#id」。 */
 function userLabel(user: UserOption) {
-  return formatPersonName(user?.nickName, user?.userName, `用户#${user?.userId ?? ''}`)
+  return formatPersonName(user?.nickName, user?.employeeId, `用户#${user?.userId ?? ''}`)
 }
 
 /** 候选标签 = 统一标签 + 宿主附加注记。 */

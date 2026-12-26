@@ -67,7 +67,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectReadUsersByNoticeId" resultType="java.util.Map">
         select
             u.user_id      as userId,
-            u.user_name    as userName,
+            u.employee_id    as employeeId,
             u.nick_name    as nickName,
             d.dept_name    as deptName,
             u.phonenumber  as phonenumber,
@@ -78,7 +78,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where r.notice_id = #{noticeId}
         <if test="searchValue != null and searchValue != ''">
             and (
-                u.user_name like concat('%', #{searchValue}, '%')
+                u.employee_id like concat('%', #{searchValue}, '%')
                 or u.nick_name like concat('%', #{searchValue}, '%')
             )
         </if>

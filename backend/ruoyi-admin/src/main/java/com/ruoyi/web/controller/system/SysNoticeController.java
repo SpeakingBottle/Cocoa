@@ -136,7 +136,7 @@ public class SysNoticeController extends BaseController
     public TableDataInfo readUsersList(Long noticeId, String searchValue)
     {
         MousseSortUtils.startPage(Map.of(
-                "userName", "u.user_name",
+                "employeeId", "u.employee_id",
                 "nickName", MousseSortUtils.pinyin("u.nick_name"),
                 "readTime", "r.read_time"));
         List<?> list = noticeReadService.selectReadUsersByNoticeId(noticeId, searchValue);

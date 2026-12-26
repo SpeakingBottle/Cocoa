@@ -1,8 +1,8 @@
 <template>
   <div class="app-container">
         <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="90px">
-          <el-form-item label="工号 / 昵称" prop="userName">
-            <el-input v-model="queryParams.userName" placeholder="请输入工号或昵称" clearable style="width: 240px" @keyup.enter="handleQuery" />
+          <el-form-item label="工号 / 昵称" prop="employeeId">
+            <el-input v-model="queryParams.employeeId" placeholder="请输入工号或昵称" clearable style="width: 240px" @keyup.enter="handleQuery" />
           </el-form-item>
           <el-form-item label="手机号码" prop="phonenumber">
             <el-input v-model="queryParams.phonenumber" placeholder="请输入手机号码" clearable style="width: 240px" @keyup.enter="handleQuery" />
@@ -58,9 +58,9 @@
           </template>
           <el-table-column type="selection" width="50" align="center" />
           <el-table-column label="用户编号" align="center" key="userId" prop="userId" />
-          <el-table-column label="工号" align="center" key="userName" prop="userName" :show-overflow-tooltip="true" sortable="custom">
+          <el-table-column label="工号" align="center" key="employeeId" prop="employeeId" :show-overflow-tooltip="true" sortable="custom">
             <template #default="scope">
-              <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.userName }}</a>
+              <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.employeeId }}</a>
             </template>
          </el-table-column>
           <el-table-column label="昵称" align="center" key="nickName" prop="nickName" :show-overflow-tooltip="true" sortable="custom" />
@@ -128,8 +128,8 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="工号" prop="userName">
-              <el-input v-model="form.userName" placeholder="请输入工号" maxlength="30" />
+            <el-form-item v-if="form.userId == undefined" label="工号" prop="employeeId">
+              <el-input v-model="form.employeeId" placeholder="请输入工号" maxlength="30" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -236,13 +236,13 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    userName: undefined,
+    employeeId: undefined,
     phonenumber: undefined,
     status: undefined,
     deptId: undefined
   } as UserQueryParams,
   rules: {
-    userName: [{ required: true, message: "工号不能为空", trigger: "blur" }, { min: 2, max: 20, message: "工号长度必须介于 2 和 20 之间", trigger: "blur" }],
+    employeeId: [{ required: true, message: "工号不能为空", trigger: "blur" }, { min: 2, max: 20, message: "工号长度必须介于 2 和 20 之间", trigger: "blur" }],
     nickName: [{ required: true, message: "昵称不能为空", trigger: "blur" }],
     email: [{ type: "email", message: "请输入正确的邮箱地址", trigger: ["blur", "change"] }],
     phonenumber: [{ pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: "请输入正确的手机号码", trigger: "blur" }]
@@ -333,7 +333,7 @@ function handleExport() {
 /** 用户状态修改  */
 function handleStatusChange(row: SysUser) {
   const text = row.status === "0" ? "启用" : "停用"
-  proxy.$modal.confirm('确认要"' + text + '""' + formatPersonName(row.nickName, row.userName, row.userName) + '"用户吗?').then(function () {
+  proxy.$modal.confirm('确认要"' + text + '""' + formatPersonName(row.nickName, row.employeeId, row.employeeId) + '"用户吗?').then(function () {
     return changeUserStatus(row.userId!, row.status!)
   }).then(() => {
     proxy.$modal.msgSuccess(text + "成功")
@@ -363,7 +363,7 @@ function handleAuthRole(row: SysUser) {
 
 /** 重置密码按钮操作 */
 function handleResetPwd(row: SysUser) {
-  proxy.$prompt(`请输入「${formatPersonName(row.nickName, row.userName, row.userName)}」的新密码`, "重置密码", {
+  proxy.$prompt(`请输入「${formatPersonName(row.nickName, row.employeeId, row.employeeId)}」的新密码`, "重置密码", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     closeOnClickModal: false,
@@ -397,7 +397,7 @@ function reset() {
   form.value = {
     userId: undefined,
     deptId: undefined,
-    userName: undefined,
+    employeeId: undefined,
     nickName: undefined,
     password: undefined,
     phonenumber: undefined,

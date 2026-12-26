@@ -10,9 +10,9 @@
                @keyup.enter="handleQuery"
             />
          </el-form-item>
-         <el-form-item label="工号" prop="userName">
+         <el-form-item label="工号" prop="employeeId">
             <el-input
-               v-model="queryParams.userName"
+               v-model="queryParams.employeeId"
                placeholder="请输入用户工号"
                clearable
                style="width: 200px"
@@ -42,7 +42,7 @@
          <el-table-column label="会话编号" align="center" prop="tokenId" :show-overflow-tooltip="true" />
          <el-table-column label="登录人员" align="center" prop="displayName" :show-overflow-tooltip="true" min-width="150" sortable="custom">
             <template #default="scope">
-               <span>{{ scope.row.displayName || formatPersonName(scope.row.nickName, scope.row.userName, scope.row.userName || '—') }}</span>
+               <span>{{ scope.row.displayName || formatPersonName(scope.row.nickName, scope.row.employeeId, scope.row.employeeId || '—') }}</span>
             </template>
          </el-table-column>
          <el-table-column label="所属部门" align="center" prop="deptName" :show-overflow-tooltip="true" />
@@ -82,7 +82,7 @@ const pageSize = ref<number>(10)
 
 const queryParams = ref<OnlineQueryParams>({
   ipaddr: undefined,
-  userName: undefined,
+  employeeId: undefined,
   orderByColumn: undefined,
   isAsc: undefined
 })
@@ -113,7 +113,7 @@ function resetQuery() {
 
 /** 强退按钮操作 */
 function handleForceLogout(row: SysUserOnline) {
-  proxy.$modal.confirm('是否确认强退名称为"' + (row.displayName || formatPersonName(row.nickName, row.userName, row.userName || '—')) + '"的用户?').then(function () {
+  proxy.$modal.confirm('是否确认强退名称为"' + (row.displayName || formatPersonName(row.nickName, row.employeeId, row.employeeId || '—')) + '"的用户?').then(function () {
     return forceLogout(row.tokenId!)
   }).then(() => {
     getList()

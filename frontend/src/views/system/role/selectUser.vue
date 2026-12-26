@@ -2,9 +2,9 @@
    <!-- 授权用户 -->
    <el-dialog title="选择用户" v-model="visible" width="800px" top="5vh" append-to-body>
       <el-form :model="queryParams" ref="queryRef" :inline="true">
-         <el-form-item label="工号" prop="userName">
+         <el-form-item label="工号" prop="employeeId">
             <el-input
-               v-model="queryParams.userName"
+               v-model="queryParams.employeeId"
                placeholder="请输入工号"
                clearable
                style="width: 180px"
@@ -31,7 +31,7 @@
              <MousseEmpty description="暂无数据" />
            </template>
             <el-table-column type="selection" width="55"></el-table-column>
-            <el-table-column label="工号" prop="userName" :show-overflow-tooltip="true" sortable="custom" />
+            <el-table-column label="工号" prop="employeeId" :show-overflow-tooltip="true" sortable="custom" />
             <el-table-column label="昵称" prop="nickName" :show-overflow-tooltip="true" sortable="custom" />
             <el-table-column label="邮箱" prop="email" :show-overflow-tooltip="true" />
             <el-table-column label="手机" prop="phonenumber" :show-overflow-tooltip="true" />
@@ -86,7 +86,7 @@ const queryParams = reactive<UserQueryParams>({
   pageNum: 1,
   pageSize: 10,
   roleId: undefined,
-  userName: undefined,
+  employeeId: undefined,
   phonenumber: undefined
 })
 const { tableRef, handleSortChange, resetSort } = useMousseTableSort(queryParams, () => getList())

@@ -20,7 +20,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <sql id="selectNoticeVo">
         select notice_id, notice_title, notice_type, cast(notice_content as char) as notice_content, status, create_by, create_time, update_by, update_time, remark,
-        (select concat(ifnull(u.nick_name, ''), ifnull(u.user_name, '')) from sys_user u where u.user_name = sys_notice.create_by limit 1) as create_by_name
+        (select concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, '')) from sys_user u where u.employee_id = sys_notice.create_by limit 1) as create_by_name
 		from sys_notice
     </sql>
     

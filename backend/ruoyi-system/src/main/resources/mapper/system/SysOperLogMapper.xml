@@ -27,7 +27,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 	<sql id="selectOperLogVo">
         select oper_id, title, business_type, method, request_method, operator_type, oper_name, dept_name, oper_url, oper_ip, oper_location, oper_param, json_result, status, error_msg, oper_time, cost_time,
-        (select concat(ifnull(u.nick_name, ''), ifnull(u.user_name, '')) from sys_user u where u.user_name = sys_oper_log.oper_name limit 1) as oper_by_name
+        (select concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, '')) from sys_user u where u.employee_id = sys_oper_log.oper_name limit 1) as oper_by_name
         from sys_oper_log
     </sql>
     

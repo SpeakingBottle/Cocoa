@@ -32,9 +32,9 @@ public class SysUser extends BaseEntity
     @Excel(name = "部门编号", type = Type.IMPORT)
     private Long deptId;
 
-    /** 工号（登录标识，沿用库列 user_name） */
+    /** 工号（登录标识，库列 employee_id，类型字符串而非用户主键 user_id） */
     @Excel(name = "工号")
-    private String userName;
+    private String employeeId;
 
     /** 昵称 */
     @Excel(name = "昵称")
@@ -158,14 +158,14 @@ public class SysUser extends BaseEntity
     @Xss(message = "工号不能包含脚本字符")
     @NotBlank(message = "工号不能为空")
     @Size(min = 0, max = 30, message = "工号长度不能超过30个字符")
-    public String getUserName()
+    public String getEmployeeId()
     {
-        return userName;
+        return employeeId;
     }
 
-    public void setUserName(String userName)
+    public void setEmployeeId(String employeeId)
     {
-        this.userName = userName;
+        this.employeeId = employeeId;
     }
 
     @Email(message = "邮箱格式不正确")
@@ -367,7 +367,7 @@ public class SysUser extends BaseEntity
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("userId", getUserId())
             .append("deptId", getDeptId())
-            .append("userName", getUserName())
+            .append("employeeId", getEmployeeId())
             .append("nickName", getNickName())
             .append("email", getEmail())
             .append("phonenumber", getPhonenumber())

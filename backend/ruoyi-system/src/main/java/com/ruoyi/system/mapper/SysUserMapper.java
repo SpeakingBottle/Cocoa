@@ -39,10 +39,10 @@ public interface SysUserMapper
     /**
      * 通过用户名查询用户
      * 
-     * @param userName 用户名
+     * @param employeeId 用户名
      * @return 用户对象信息
      */
-    public SysUser selectUserByUserName(String userName);
+    public SysUser selectUserByUserName(String employeeId);
 
     /**
      * 通过用户ID查询用户
@@ -124,10 +124,10 @@ public interface SysUserMapper
     /**
      * 校验用户名称是否唯一
      * 
-     * @param userName 用户名称
+     * @param employeeId 用户名称
      * @return 结果
      */
-    public SysUser checkUserNameUnique(String userName);
+    public SysUser checkUserNameUnique(String employeeId);
 
     /**
      * 校验手机号码是否唯一

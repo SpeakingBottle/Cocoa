@@ -77,10 +77,10 @@ public class SysLogininforController extends BaseController
 
     @PreAuthorize("@ss.hasPermi('monitor:logininfor:unlock')")
     @Log(title = "登录日志", businessType = BusinessType.OTHER)
-    @GetMapping("/unlock/{userName}")
-    public AjaxResult unlock(@PathVariable("userName") String userName)
+    @GetMapping("/unlock/{employeeId}")
+    public AjaxResult unlock(@PathVariable("employeeId") String employeeId)
     {
-        passwordService.clearLoginRecordCache(userName);
+        passwordService.clearLoginRecordCache(employeeId);
         return success();
     }
 }

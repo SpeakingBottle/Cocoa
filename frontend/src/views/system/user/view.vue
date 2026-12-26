@@ -31,7 +31,7 @@
           </div>
           <div class="user-detail-row">
             <span class="user-detail-row__label">工号</span>
-            <span class="user-detail-row__value">{{ text(info.userName) }}</span>
+            <span class="user-detail-row__value">{{ text(info.employeeId) }}</span>
           </div>
           <div class="user-detail-row">
             <span class="user-detail-row__label">部门</span>

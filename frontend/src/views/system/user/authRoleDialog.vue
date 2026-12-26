@@ -18,7 +18,7 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="工号">
-            <el-input v-model="user.userName" disabled />
+            <el-input v-model="user.employeeId" disabled />
           </el-form-item>
         </el-col>
       </el-row>
