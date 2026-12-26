@@ -9,7 +9,7 @@ description: "Use only when the user explicitly asks for 组长验收代码 / le
 
 ## 输入与边界
 
-- 范围：优先 `git diff --stat <base>...<head>` 看文件面，再逐文件读 diff 与必要上下文；默认 base 为 `main` 或用户指定。当前分支与 base 无共同历史（例如独立导入的历史）时，以用户给定的提交区间或文件范围为准，不把“无 merge-base”误报为产品缺陷。
+- 范围：优先 `git diff --stat <base>...<head>` 看文件面，再逐文件读 diff 与必要上下文；默认 base 为当前项目的集成分支或用户指定。当前分支与 base 无共同历史（例如独立导入的历史）时，以用户给定的提交区间或文件范围为准，不把“无 merge-base”误报为产品缺陷。
 - 判断依据：`AGENTS.md`、`doc/system-design/` 四件套、`doc/system-develop/project-development.md`、当前版本实现指南与测试策略。文档与代码不一致时按四件套报设计偏差，不拿实现反推需求。
 - 不评：历史归档、主观品牌风格偏好、纯格式工具已能发现的问题、已被证实仍在使用却被猜测“没人用”的代码。
 - 输出仅一个临时报告，如 `doc/vX.Y.Z-review-report.md`；不入 `history-version`、不写进 AGENTS 文档表、不提交成永久资产。修完或用户确认处理后删除。

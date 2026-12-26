@@ -122,7 +122,7 @@ description: "Use when creating a new project from the Mousse admin template —
 
    示例地址取自文档保留网段，仅作演示；实际命令由访谈答案替换。`--deploy-target server` 时可选 `--deploy-host --deploy-ssh-port --deploy-ssh-user --deploy-ssh-key-ref --deploy-domain --deploy-runtime --deploy-dir`；`none`/`undecided` 不得同时提供这些字段。脚本拒绝含换行、私钥正文特征或明显令牌的参数；其余 OS/容量/公开 URL/备份可在只读核查后在本机档案补充。预检会构建完整内存计划、校验锚点并扫描生成后品牌/模板残留；不写入任何文件，包括私有目标档案。确认后追加 `--apply`，才执行归档移动、生成/更新、本机档案落盘、删除模板入口与状态；已有 `deploy/target.local.env` 时拒绝覆盖。
 
-4. **项目集成分支切到 `main`**：派生仓库若本地当前仍在基座的维护分支（慕斯为 `admin-penal`）且尚无本项目自己的提交，使用 `git branch -m main` 改名；若已在 `main` 保持不动，其他分支/游离 HEAD 先与用户确认再建 `main`。这是项目自己的分支，不得向源模板仓库推送或改写其分支。`git branch --show-current` 应为 `main`，后续从 `main` 拉 `feature/vX.Y.Z` / `fix/vX.Y.Z`，按固定顺序完成人工复核、全面审查、系统部署、版本归档后，由发布流程自动合回 `main`。
+4. **项目集成分支切到 `main`**：派生仓库若本地当前仍在基座的维护分支（慕斯为 `Mousse`）且尚无本项目自己的提交，使用 `git branch -m main` 改名；若已在 `main` 保持不动，其他分支/游离 HEAD 先与用户确认再建 `main`。这是项目自己的分支，不得向源模板仓库推送或改写其分支。`git branch --show-current` 应为 `main`，后续从 `main` 拉 `feature/vX.Y.Z` / `fix/vX.Y.Z`，按固定顺序完成人工复核、全面审查、系统部署、版本归档后，由发布流程自动合回 `main`。
 
 5. 逐项审阅生成结果：README/AGENTS 的定位与部署访谈记录是否符合实际，用户更新说明是否只描述已具备能力，正式设计四件套确实还是待办，示例参考目录带说明，`deploy/target.local.env` 的状态与字段正确且 `git check-ignore` 确认不被跟踪。需要调整就在生成稿基础上改；不要回头重新运行已删除的初始化脚本。
 
