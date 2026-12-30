@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -88,7 +89,8 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 首页顶部公告列表（返回全部正常公告，带当前用户已读标记，最多5条）
+     * 顶栏公告列表：按公告 ID 倒序限量返回正常公告，并附带当前用户未读总数。
+     * 未读数按全部正常公告统计，不能用限量后的列表推导，否则公告超过 5 条时角标会被低估。
      */
     @GetMapping("/listTop")
     @ResponseBody
@@ -96,7 +98,7 @@ public class SysNoticeController extends BaseController
     {
         Long userId = getUserId();
         List<SysNotice> list = noticeReadService.selectNoticeListWithReadStatus(userId, 5);
-        long unreadCount = list.stream().filter(n -> !n.getIsRead()).count();
+        int unreadCount = noticeReadService.selectUnreadCount(userId);
         AjaxResult result = AjaxResult.success(list);
         result.put("unreadCount", unreadCount);
         return result;
@@ -149,8 +151,10 @@ public class SysNoticeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:notice:remove')")
     @Log(title = "通知公告", businessType = BusinessType.DELETE)
     @DeleteMapping("/{noticeIds}")
+    @Transactional(rollbackFor = Exception.class)
     public AjaxResult remove(@PathVariable Long[] noticeIds)
     {
+        // 删除公告与清理已读记录必须同事务提交，避免任一步失败后留下孤儿记录或误删已读状态。
         noticeReadService.deleteByNoticeIds(noticeIds);
         return toAjax(noticeService.deleteNoticeByIds(noticeIds));
     }
