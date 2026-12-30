@@ -23,7 +23,7 @@ export interface ReleaseNote {
 
 export const releaseNotes: ReleaseNote[] = [
   {
-    version: '1.1.7',
+    version: '0.2.2',
     date: '2026-12-30',
     summary: '公告未读数改为按全部正常公告统计；工号创建后不可修改，注册与导入补齐取号和占用校验；清理旧口径与文档说明。',
     groups: [
