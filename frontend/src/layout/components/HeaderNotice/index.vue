@@ -54,8 +54,8 @@ const noticeVisible = ref<boolean>(false)
 const noticeLeaveTimer = ref<ReturnType<typeof setTimeout> | null>(null)
 const proxy = getCurrentInstance()!.proxy!
 
-/** 没有未读公告时「全部已读」不可点：加载中、列表为空、全部已读都算没有未读 */
-const hasUnread = computed(() => !noticeLoading.value && unreadCount.value > 0)
+/** 角标统计全部正常公告的未读数；「全部已读」只作用于当前列出的公告，因此按列表判断是否可点 */
+const hasUnread = computed(() => !noticeLoading.value && noticeList.value.some((n: SysNotice) => !n.isRead))
 
 // 加载顶部公告列表
 function loadNoticeTop(): void {
@@ -91,25 +91,31 @@ function onNoticeLeave(): void {
   noticeLeaveTimer.value = setTimeout(() => { noticeVisible.value = false }, 150)
 }
 
-// 预览公告详情
+// 预览公告详情：标记已读成功后再更新本地状态，接口失败时保持未读并等待下次重试
 function previewNotice(item: SysNotice): void {
-  if (!item.isRead) {
-    markNoticeRead(item.noticeId!).catch(() => {})
-    const idx = noticeList.value.indexOf(item)
-    if (idx !== -1) noticeList.value[idx] = { ...item, isRead: true }
-    unreadCount.value = Math.max(0, unreadCount.value - 1)
+  if (!item.isRead && item.noticeId != null) {
+    markNoticeRead(item.noticeId).then(() => {
+      const idx = noticeList.value.findIndex((n: SysNotice) => n.noticeId === item.noticeId)
+      if (idx !== -1 && !noticeList.value[idx].isRead) {
+        noticeList.value[idx] = { ...noticeList.value[idx], isRead: true }
+        unreadCount.value = Math.max(0, unreadCount.value - 1)
+      }
+    }).catch(() => {})
   }
   proxy.$refs["noticeViewRef"].open(item.noticeId)
 }
 
-// 全部已读
+// 全部已读：只提交当前列出且未读的公告；成功后再扣除本次新增已读数，角标仍保留列表外的未读总数
 function markAllRead(): void {
   if (!hasUnread.value) return
-  const ids = noticeList.value.map((n: SysNotice) => n.noticeId).join(',')
-  if (!ids) return
-  markNoticeReadAll(ids).catch(() => {})
-  noticeList.value = noticeList.value.map((n: SysNotice) => ({ ...n, isRead: true }))
-  unreadCount.value = 0
+  const unreadIds = noticeList.value
+    .filter((n: SysNotice) => !n.isRead && n.noticeId != null)
+    .map((n: SysNotice) => n.noticeId)
+  if (!unreadIds.length) return
+  markNoticeReadAll(unreadIds.join(',')).then(() => {
+    noticeList.value = noticeList.value.map((n: SysNotice) => ({ ...n, isRead: true }))
+    unreadCount.value = Math.max(0, unreadCount.value - unreadIds.length)
+  }).catch(() => {})
 }
 </script>
 
