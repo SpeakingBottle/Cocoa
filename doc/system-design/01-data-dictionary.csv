@@ -9,7 +9,7 @@ demo_ticket,description,问题描述,text,应用层限制 1–2000 字符,是,�
 demo_ticket,applicant_id,申请人ID,bigint,20；普通索引 idx_applicant_status（applicant_id，status）,是,无,关联 sys_user.user_id；提交时取当前登录用户；不可由前端指定；申请人数据范围判定依据
 demo_ticket,handler_id,受理人ID,bigint,20；普通索引 idx_handler_status（handler_id，status）,否,NULL,关联 sys_user.user_id；仅受理动作写入当前操作人；其余动作不改写；待受理时为 NULL
 demo_ticket,expected_date,期望完成日期,date,无,否,NULL,选填；填写时不得早于服务器当前日期；仅作展示，不驱动状态流转
-demo_ticket,create_by,创建者,varchar,64,是,''（空字符串）,系统自动填充为提交人工号（如 admin）；引用型展示按昵称+工号；写入后不变
+demo_ticket,create_by,创建者,varchar,64,是,''（空字符串）,系统自动填充为提交人工号（如 B0001）；引用型展示按昵称+工号；写入后不变
 demo_ticket,create_time,创建时间,datetime,无,是,CURRENT_TIMESTAMP,服务器时间；即提交时间；列表默认按此倒序
 demo_ticket,update_by,更新者,varchar,64,是,''（空字符串）,系统自动填充为最近一次修改或流转的操作人工号；引用型展示按昵称+工号
 demo_ticket,update_time,更新时间,datetime,无,否,NULL,服务器时间；每次修改或流转时刷新；新建提交时初始化为创建时间
@@ -20,7 +20,7 @@ demo_ticket_log,from_status,变更前状态,varchar,20,否,NULL,字典 demo_tick
 demo_ticket_log,to_status,变更后状态,varchar,20,是,无,字典 demo_ticket_status；submit→pending；accept→processing；reject→rejected；complete→completed；cancel→cancelled
 demo_ticket_log,operator_id,操作人ID,bigint,20,是,无,关联 sys_user.user_id；取当前登录用户；不可由前端指定；时间线展示按 user_id 关联的昵称+工号
 demo_ticket_log,remark,备注或原因,varchar,500,否,NULL,reject 必填（驳回原因）；cancel 与 complete 选填；submit 与 accept 不写入；去除首尾空白后保存
-demo_ticket_log,create_time,操作时间,datetime,无,是,CURRENT_TIMESTAMP,服务器时间；与工单状态更新处于同一事务；时间线展示按 log_id 升序，列表执行时间支持排序
+demo_ticket_log,create_time,操作时间,datetime,无,是,CURRENT_TIMESTAMP,服务器时间；与工单状态更新处于同一事务；时间线展示按 log_id 升序
 sys_notice_read,read_id,已读记录ID,bigint,20；主键自增,是,自增,同一用户同一公告仅一条记录
 sys_notice_read,notice_id,公告ID,int,4；联合唯一索引 uk_notice_user（notice_id，user_id）,是,无,关联 sys_notice.notice_id；仅统计 status 为 0 的正常公告；删除公告时按 notice_id 清理已读记录
 sys_notice_read,user_id,用户ID,bigint,20；联合唯一索引 uk_notice_user（notice_id，user_id）,是,无,关联 sys_user.user_id；取当前登录用户；用于未读数与已读用户查询
@@ -48,7 +48,7 @@ demo_ticket_action,reject,驳回,dict_value,varchar(100),是,无,dict_sort=3；�
 demo_ticket_action,complete,完成,dict_value,varchar(100),是,无,dict_sort=4；前态 processing；目标状态 completed；仅受理人本人可执行；写入 demo_ticket_log
 demo_ticket_action,cancel,取消,dict_value,varchar(100),是,无,dict_sort=5；前态 pending；目标状态 cancelled；仅申请人本人可执行；写入 demo_ticket_log
 sys_user,user_id,用户ID,bigint,20；主键自增,是,自增,系统内部数字主键；外键关联依据；不是工号
-sys_user,employee_id,工号,varchar,30；非空；唯一索引 uk_employee_id；登录唯一标识,是,未指定时服务端生成 B0001 起顺序号,字符串登录凭据；内置管理员 B0001、示例人员 B0002–B0004；新增留空自动分配；逻辑删除后不复用；接口属性 employeeId；引用型展示与昵称拼接
+sys_user,employee_id,工号,varchar,30；非空；唯一索引 uk_employee_id；登录唯一标识,是,未指定时服务端生成 B0001 起顺序号,字符串登录凭据；内置管理员 B0001、示例人员 B0002–B0004；新增留空自动分配；创建后不可修改；逻辑删除后不复用；接口属性 employeeId；引用型展示与昵称拼接
 sys_user,nick_name,昵称,varchar,30；非空,是,无,展示优先项；与 employee_id 直接拼接为昵称+工号
 sys_logininfor,employee_id,登录工号,varchar,50；默认空字符串,是,'',登录成功或失败时记录的工号；接口属性 employeeId；展示时关联昵称
 sys_employee_sequence,seq_name,序列名称,varchar,64；主键,是,固定 employee_id,工号分配序列的唯一名称；内部表不参与业务外键

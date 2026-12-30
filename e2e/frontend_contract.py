@@ -296,7 +296,11 @@ def main() -> int:
                 "backend/ruoyi-system/src/main/resources/mapper/system/SysOperLogMapper.xml",
                 "backend/ruoyi-system/src/main/resources/mapper/system/SysUserMapper.xml",
                 "backend/ruoyi-quartz/src/main/resources/mapper/quartz/SysJobMapper.xml"):
-        mapper_text = (ROOT / rel).read_text(encoding="utf-8-sig")
+        mapper_path = ROOT / rel
+        if not mapper_path.is_file():
+            # 初始化收尾后的新项目已移除示例模块（DemoTicketMapper/DemoTicketLogMapper）
+            continue
+        mapper_text = mapper_path.read_text(encoding="utf-8-sig")
         if "concat(ifnull(" in mapper_text:
             errors.append(f"SQL 人员展示派生名仍用未去重/未 trim 的 concat(ifnull(...))：{rel}")
         if "trim(ifnull(" not in mapper_text or "then trim(ifnull(" not in mapper_text:

@@ -22,8 +22,8 @@
       </div>
     </el-card>
 
-    <!-- 快捷入口：与操作指南同一套个人配置口径——候选池取当前账号可见的叶子菜单，
-         入口是一排白色胶囊；个人配置只保存在当前浏览器并按账号隔离。 -->
+    <!-- 快捷入口：与操作指南同一套个人配置口径——候选池取当前用户可见的叶子菜单，
+         入口是一排白色胶囊；个人配置只保存在当前浏览器并按用户主键隔离。 -->
     <el-card shadow="hover" class="ms-block home-shortcut">
       <template #header>
         <div class="ms-block__header">
@@ -51,7 +51,7 @@
     <el-dialog v-model="configVisible" title="快捷入口配置" width="680px" append-to-body>
       <div class="cfg-tip">
         从左侧点选加入、右侧拖动排序，最多 {{ SHORTCUT_MAX }} 个；
-        <b>右侧每一行可直接改名称（留空 = 用菜单原名），只对当前账号在当前浏览器生效</b>。
+        <b>右侧每一行可直接改名称（留空 = 用菜单原名），只对当前工号在当前浏览器生效</b>。
         <b>全部移除后保存 = 首页不再显示快捷入口</b>；点「恢复默认」才回到系统推荐的默认入口（自定义名称一并清除）。
       </div>
       <div class="cfg-body">

@@ -95,14 +95,11 @@ const ADMIN_DESCRIPTIONS: Array<[string, string]> = [
   ['/system/notice', '发布与维护系统公告，查看公告的阅读情况。'],
   ['/system/log/operlog', '查看系统操作日志，按操作人、模块与结果检索审计记录。'],
   ['/system/log/logininfor', '查看登录日志，按工号跟踪登录来源与成功失败情况。'],
-  ['/monitor/operlog', '查看系统操作日志，按操作人、模块与结果检索审计记录。'],
-  ['/monitor/logininfor', '查看登录日志，按工号跟踪登录来源与成功失败情况。'],
   ['/monitor/online', '查看当前在线会话，必要时强制退出指定工号。'],
   ['/monitor/job-log', '查看定时任务的调度日志，按执行结果排查任务问题。'],
   ['/monitor/job', '维护定时任务与执行策略，查看调度日志。'],
   ['/monitor/server', '查看服务器 CPU、内存、磁盘与运行状态。'],
   ['/monitor/cacheList', '查看缓存键列表，按名称检索并清理指定缓存。'],
-  ['/monitor/cache/cacheList', '查看缓存键列表，按名称检索并清理指定缓存。'],
   ['/monitor/cache', '查看缓存运行状态与键空间使用情况。']
 ]
 

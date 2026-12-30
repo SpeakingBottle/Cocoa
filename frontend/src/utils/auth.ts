@@ -2,7 +2,7 @@ import Cookies from 'js-cookie'
 
 const TokenKey = 'Admin-Token'
 
-/** 读取本地登录凭证（仅账号密码登录）。 */
+/** 读取本地登录凭证（仅工号密码登录）。 */
 export function getToken(): string | undefined {
   return Cookies.get(TokenKey)
 }

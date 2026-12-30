@@ -230,7 +230,7 @@ const refreshPalette = () => {
 }
 
 const buildParticles = () => {
-  // 窄屏少画一些：锁屏可能长时间停留，移动端省电优先
+  // 窄屏少画一些：锁屏可能长时间停留，窄屏设备省电优先
   const count = viewW <= 640 ? 36 : 80
   particles = Array.from({ length: count }, () => ({
     x: Math.random() * viewW,
