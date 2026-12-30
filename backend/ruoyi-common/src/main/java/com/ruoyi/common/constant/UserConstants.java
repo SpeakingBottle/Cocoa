@@ -68,10 +68,10 @@ public class UserConstants
     public final static boolean NOT_UNIQUE = false;
 
     /**
-     * 用户名长度限制
+     * 工号（登录凭据）长度限制：与 sys_user.employee_id varchar(30) 对齐，保证后台可创建的工号都能登录。
      */
-    public static final int USERNAME_MIN_LENGTH = 2;
-    public static final int USERNAME_MAX_LENGTH = 20;
+    public static final int USERNAME_MIN_LENGTH = 1;
+    public static final int USERNAME_MAX_LENGTH = 30;
 
     /**
      * 密码长度限制

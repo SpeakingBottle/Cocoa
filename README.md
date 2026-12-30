@@ -9,7 +9,7 @@
 ## 项目简介
 
 <!-- init:replace id="readme-intro" -->
-慕斯是 Cocoa 面向后台管理场景的领域项目模板，也是可直接运行的通用后台与派生新项目的起点。当前版本 `0.2.1`。
+慕斯是 Cocoa 面向后台管理场景的领域项目模板，也是可直接运行的通用后台与派生新项目的起点。当前版本 `0.2.2`。
 
 - **通用后台**：内置用户、角色、菜单、部门、岗位、字典、参数、通知公告、操作与登录日志、在线用户、定时任务与服务监控等原生系统管理能力。
 - **界面与外观**：登录、注册、锁屏、首页与个人中心体验一致；五套皮肤均支持亮色、暗色与跟随系统，提供加载、空态、更新日志与响应式窄窗口。
@@ -49,7 +49,7 @@
 
 ### 1. 准备数据库
 
-在同一 MySQL 库中按顺序执行两份基线脚本。脚本不创建业务工号，请登录后自行创建工号并分配角色：
+在同一 MySQL 库中按顺序执行两份基线脚本。基线只内置管理员 `B0001`，其余工号请登录后自行创建并分配角色：
 
 ```bash
 mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS mousse DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
@@ -57,8 +57,19 @@ mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/ry_20260417
 mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/quartz.sql
 ```
 
+<!-- init:replace id="readme-demo-sql" -->
+如果要直接体验慕斯模板自带的示例工单与示例角色，再执行示例模块增量（幂等，可重复执行）：
+
+```bash
+mysql -uroot -p --default-character-set=utf8mb4 mousse < backend/sql/mousse_v0.1.0.sql
+```
+<!-- /init:replace -->
+
 - `ry_20260417.sql` 是清洗后的原生基线，仅包含通用系统表与内置管理员数据，不包含系统工具、代码生成表、冗余参数或上游内置资料；`quartz.sql` 创建定时任务表。业务模块的表、字典、角色、菜单与授权由项目自行编写幂等增量脚本。
-- 内置管理员工号为 `B0001`（昵称「慕斯」），初始口令沿用上游公开占位值 `admin123`；新增用户时工号可留空，由系统从 `B0002` 起自动分配。**首次登录后应尽快自行修改初始密码**（登录后不再弹出改密提示，可在「个人中心 → 修改密码」完成）；非本地环境上线前必须在数据库中替换公开口令散列，或由管理员完成初始化后禁用默认口令。
+<!-- init:replace id="readme-demo-sql-note" -->
+- **模板源示例模块**：`backend/sql/mousse_v0.1.0.sql` 幂等创建示例工单表与流转日志表、四组示例字典、三个示例角色及内置示例人员 `B0002`–`B0004`，并把默认工号序列推进到 `B0005`；可重复执行且不写演示工单。派生新项目时该增量随示例模块一并清理，只保留上面两份基线。
+<!-- /init:replace -->
+- 内置管理员工号为 `B0001`（昵称「慕斯」），初始口令沿用上游公开占位值 `admin123`；新增用户时工号可留空，由系统自动分配下一个可用的 B 系列工号（按序跳过已占用与历史工号）。**首次登录后应尽快自行修改初始密码**（登录后不再弹出改密提示，可在「个人中心 → 修改密码」完成）；非本地环境上线前必须在数据库中替换公开口令散列，或由管理员完成初始化后禁用默认口令。
 - 重建开发库会清空数据，仅对确认可丢弃的本机库执行，详见[本地重建手册](doc/system-develop/local-rebuild.md)。
 
 ### 2. 启动后端
@@ -97,7 +108,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-默认从 `http://localhost:8088` 访问（`HTTP_PORT` 可调）。MySQL、Redis 与后端端口不对外发布；Nginx 仅放行 `/prod-api/profile/avatar/` 只读头像直链，其他 `/prod-api/profile/` 访问返回 403。首次创建数据卷才会导入基线 SQL；已有卷不会自动重跑脚本，`docker compose down -v` 会清空本机卷，仅在确认可丢弃并获授权后使用。详细配置与排障见[部署手册](doc/system-develop/deployment.md)。仅校验编排可解析：
+默认从 `http://localhost:8088` 访问（`HTTP_PORT` 可调）。MySQL、Redis 与后端端口不对外发布；Nginx 仅放行 `/prod-api/profile/avatar/` 只读头像直链，其他 `/prod-api/profile/` 访问返回 403。首次创建数据卷才会导入初始化 SQL；已有卷不会自动重跑脚本，`docker compose down -v` 会清空本机卷，仅在确认可丢弃并获授权后使用。详细配置与排障见[部署手册](doc/system-develop/deployment.md)。仅校验编排可解析：
 
 ```bash
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet

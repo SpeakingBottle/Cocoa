@@ -207,7 +207,7 @@ def main() -> int:
     for token in ("export function formatPersonName", "export function personDisplayName", "if (!nick || nick === workNo)", "return nick + workNo"):
         if token not in person_ts:
             errors.append(f"前端人员展示单一入口缺少约定语义：{token}")
-    for rel, tokens in (("src/views/login.vue", ("请输入您的工号",)), ("src/components/UserSelect/index.vue", ("formatPersonName", "昵称或工号")),
+    for rel, tokens in (("src/views/login.vue", ("请输入您的工号",)), ("src/components/UserSelect.vue", ("formatPersonName", "昵称或工号")),
                         ("src/views/index.vue", ("formatPersonName", "userStore.nickName", "userStore.name")),
                         ("src/views/lock.vue", ("formatPersonName", "userStore.nickName", "userStore.name"))):
         target = FE / rel
@@ -267,6 +267,7 @@ def main() -> int:
         "DemoTicketController.java": ('"expectedDate", "t.expected_date"', '"createTime", "t.create_time"', '"applicantName", MousseSortUtils.pinyin(', '"handlerName", MousseSortUtils.pinyin('),
         "SysConfigController.java": ('"createTime", "create_time"',), "SysDictTypeController.java": ('"createTime", "create_time"',),
         "SysDictDataController.java": ('"createTime", "create_time"',), "SysPostController.java": ('"createTime", "create_time"',), "SysJobLogController.java": ('"createTime", "create_time"',),
+        "SysJobController.java": ('"createTime", "create_time"', '"createByName", MousseSortUtils.pinyin("create_by_name")'),
     }
     for controller, tokens in whitelist_contract.items():
         source = controller_source(controller)
@@ -284,6 +285,40 @@ def main() -> int:
     role_ctrl = re.sub(r"\s+", " ", controller_source("SysRoleController.java"))
     if role_ctrl.count('"nickName", MousseSortUtils.pinyin("u.nick_name")') < 2:
         errors.append("角色成员已分配/未分配两个列表都应支持昵称拼音排序")
+    job_ctrl = controller_source("SysJobController.java")
+    if "startPage();" in job_ctrl or "PageHelper.startPage(" in job_ctrl:
+        errors.append("定时任务列表仍使用原生 startPage() 透传排序列，应改用 MousseSortUtils 白名单")
+    # 人员展示 SQL 派生口径必须与 PersonNameUtils 一致：trim、缺项回退、昵称与工号相同不重复拼接。
+    for rel in ("backend/ruoyi-demo/src/main/resources/mapper/demo/DemoTicketMapper.xml",
+                "backend/ruoyi-demo/src/main/resources/mapper/demo/DemoTicketLogMapper.xml",
+                "backend/ruoyi-system/src/main/resources/mapper/system/SysNoticeMapper.xml",
+                "backend/ruoyi-system/src/main/resources/mapper/system/SysLogininforMapper.xml",
+                "backend/ruoyi-system/src/main/resources/mapper/system/SysOperLogMapper.xml",
+                "backend/ruoyi-system/src/main/resources/mapper/system/SysUserMapper.xml",
+                "backend/ruoyi-quartz/src/main/resources/mapper/quartz/SysJobMapper.xml"):
+        mapper_path = ROOT / rel
+        if not mapper_path.is_file():
+            # 初始化收尾后的新项目已移除示例模块（DemoTicketMapper/DemoTicketLogMapper）
+            continue
+        mapper_text = mapper_path.read_text(encoding="utf-8-sig")
+        if "concat(ifnull(" in mapper_text:
+            errors.append(f"SQL 人员展示派生名仍用未去重/未 trim 的 concat(ifnull(...))：{rel}")
+        if "trim(ifnull(" not in mapper_text or "then trim(ifnull(" not in mapper_text:
+            errors.append(f"SQL 人员展示派生名缺少去空白与相等去重分支：{rel}")
+    # 公告未读数必须按全部正常公告统计，不能从限量列表推导；已读记录只允许写入存在且正常的公告。
+    notice_ctrl_src = controller_source("SysNoticeController.java")
+    if "noticeReadService.selectUnreadCount(userId)" not in notice_ctrl_src or "filter(n -> !n.getIsRead()).count()" in notice_ctrl_src:
+        errors.append("顶栏公告未读数应按正常公告总数与当前用户已读记录计算，不能只统计限量返回的列表")
+    notice_read_mapper = (ROOT / "backend/ruoyi-system/src/main/resources/mapper/system/SysNoticeReadMapper.xml").read_text(encoding="utf-8-sig")
+    if notice_read_mapper.count("from sys_notice n") < 3 or notice_read_mapper.count("n.status = '0'") < 3:
+        errors.append("公告已读写入与未读统计均应限定存在且状态正常的公告")
+    notice_js = read("src/layout/components/HeaderNotice/index.vue")
+    if "unreadCount.value = 0" in notice_js or "unreadCount.value > 0)" in notice_js:
+        errors.append("公告铃铛不应把列表内全部已读等同于全部公告已读，也不能用总未读数判断「全部已读」是否可点")
+    # 业务取值校验只接受启用字典项，停用值不得继续创建或编辑。
+    dict_mapper = (ROOT / "backend/ruoyi-system/src/main/resources/mapper/system/SysDictDataMapper.xml").read_text(encoding="utf-8-sig")
+    if not re.search(r'id="selectDictLabel"[\s\S]*?and status = \'0\'', dict_mapper):
+        errors.append("selectDictLabel 应只匹配启用状态（status='0'）的字典项")
     dept_ctrl = controller_source("SysDeptController.java")
     for token in ('"createTime".equals(pageDomain.getOrderByColumn())', "Comparator.nullsLast(dateOrder)", "thenComparing(SysDept::getDeptId"):
         if token not in dept_ctrl:

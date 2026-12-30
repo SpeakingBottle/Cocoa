@@ -56,10 +56,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select u.user_id, u.dept_id, u.employee_id, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.pwd_update_date, u.create_by, u.create_time, u.update_by, u.update_time, u.remark,
         d.dept_id, d.parent_id, d.ancestors, d.dept_name, d.order_num, d.leader, d.status as dept_status,
         r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status,
-        coalesce(nullif(case when ifnull(creator.nick_name, '') = ifnull(creator.employee_id, '') then creator.employee_id
-                              else concat(ifnull(creator.nick_name, ''), ifnull(creator.employee_id, '')) end, ''), u.create_by, '') as create_by_name,
-        coalesce(nullif(case when ifnull(updater.nick_name, '') = ifnull(updater.employee_id, '') then updater.employee_id
-                              else concat(ifnull(updater.nick_name, ''), ifnull(updater.employee_id, '')) end, ''), u.update_by, '') as update_by_name
+        coalesce(nullif(case when trim(ifnull(creator.nick_name, '')) = '' or trim(ifnull(creator.nick_name, '')) = trim(ifnull(creator.employee_id, ''))
+                              then trim(ifnull(creator.employee_id, ''))
+                              when trim(ifnull(creator.employee_id, '')) = '' then trim(ifnull(creator.nick_name, ''))
+                              else concat(trim(ifnull(creator.nick_name, '')), trim(ifnull(creator.employee_id, ''))) end, ''), u.create_by, '') as create_by_name,
+        coalesce(nullif(case when trim(ifnull(updater.nick_name, '')) = '' or trim(ifnull(updater.nick_name, '')) = trim(ifnull(updater.employee_id, ''))
+                              then trim(ifnull(updater.employee_id, ''))
+                              when trim(ifnull(updater.employee_id, '')) = '' then trim(ifnull(updater.nick_name, ''))
+                              else concat(trim(ifnull(updater.nick_name, '')), trim(ifnull(updater.employee_id, ''))) end, ''), u.update_by, '') as update_by_name
         from sys_user u
 		    left join sys_dept d on u.dept_id = d.dept_id
 		    left join sys_user_role ur on u.user_id = ur.user_id
@@ -163,7 +167,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	</select>
 	
 	<select id="checkUserNameUnique" parameterType="String" resultMap="SysUserResult">
-		select user_id, employee_id from sys_user where employee_id = #{employeeId} and del_flag = '0' limit 1
+		<!-- 工号唯一约束 uk_employee_id 覆盖逻辑删除行，唯一性校验不能过滤 del_flag，否则会漏报历史占用 -->
+		select user_id, employee_id from sys_user where employee_id = #{employeeId} limit 1
 	</select>
 	
 	<select id="checkPhoneUnique" parameterType="String" resultMap="SysUserResult">

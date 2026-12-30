@@ -143,7 +143,7 @@ public class SysUserController extends BaseController
         }
         else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user))
         {
-            return error("新增用户'" + user.getEmployeeId() + "'失败，邮箱账号已存在");
+            return error("新增用户'" + user.getEmployeeId() + "'失败，邮箱已存在");
         }
         user.setCreateBy(getUsername());
         user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
@@ -167,6 +167,16 @@ public class SysUserController extends BaseController
         {
             return error("修改用户失败，工号不能为空");
         }
+        SysUser existing = userService.selectUserById(user.getUserId());
+        if (StringUtils.isNull(existing))
+        {
+            return error("修改用户失败，用户不存在");
+        }
+        // 工号是登录凭据与审计归属依据，创建后不可修改；请求中的工号与库中不一致时明确拒绝，不能静默忽略。
+        if (!user.getEmployeeId().equals(existing.getEmployeeId()))
+        {
+            return error("修改用户失败，工号创建后不可修改");
+        }
         if (!userService.checkUserNameUnique(user))
         {
             return error("修改用户'" + user.getEmployeeId() + "'失败，工号已存在");
@@ -177,7 +187,7 @@ public class SysUserController extends BaseController
         }
         else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user))
         {
-            return error("修改用户'" + user.getEmployeeId() + "'失败，邮箱账号已存在");
+            return error("修改用户'" + user.getEmployeeId() + "'失败，邮箱已存在");
         }
         user.setUpdateBy(getUsername());
         return toAjax(userService.updateUser(user));

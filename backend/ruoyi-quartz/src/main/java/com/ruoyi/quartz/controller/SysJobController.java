@@ -1,6 +1,7 @@
 package com.ruoyi.quartz.controller;
 
 import java.util.List;
+import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.exception.job.TaskException;
+import com.ruoyi.common.utils.MousseSortUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.quartz.domain.SysJob;
@@ -46,7 +48,10 @@ public class SysJobController extends BaseController
     @GetMapping("/list")
     public TableDataInfo list(SysJob sysJob)
     {
-        startPage();
+        // 与其余列表一致只接受代码内白名单排序，不再透传原生 orderByColumn/isAsc 拼接 SQL。
+        MousseSortUtils.startPage(Map.of(
+                "createTime", "create_time",
+                "createByName", MousseSortUtils.pinyin("create_by_name")));
         List<SysJob> list = jobService.selectJobList(sysJob);
         return getDataTable(list);
     }

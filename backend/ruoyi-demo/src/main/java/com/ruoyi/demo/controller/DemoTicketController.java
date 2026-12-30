@@ -43,11 +43,12 @@ public class DemoTicketController extends BaseController
     @GetMapping("/list")
     public TableDataInfo list(@Validated DemoTicketQuery query)
     {
+        // 人员列按列表同一派生展示名（applicant_name / handler_name）做中文拼音排序，展示与排序口径一致。
         MousseSortUtils.startPage(Map.of(
                 "expectedDate", "t.expected_date",
                 "createTime", "t.create_time",
-                "applicantName", MousseSortUtils.pinyin("concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, ''))"),
-                "handlerName", MousseSortUtils.pinyin("concat(ifnull(h.nick_name, ''), ifnull(h.employee_id, ''))")));
+                "applicantName", MousseSortUtils.pinyin("applicant_name"),
+                "handlerName", MousseSortUtils.pinyin("handler_name")));
         try
         {
             List<DemoTicketVo> list = demoTicketService.selectTicketList(query);

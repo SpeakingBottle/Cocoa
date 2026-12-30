@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """原生后台定制点的真实 HTTP 回归（本地专用测试实例）。
 
-覆盖默认工号分配、显式工号推进序列、用户管理科室子树/角色叠加筛选与排序白名单。
+覆盖默认工号分配、显式工号推进序列、工号不可修改与历史占用校验、用户管理科室子树/角色叠加筛选、排序白名单，
+以及公告未读总数、已读写入边界与批量已读扣减。
 只通过公开 HTTP 接口操作管理员与新建的 `E2E基线-` 测试组织/人员；需要可丢弃的专用库并临时关闭验证码。
 脚本不连接数据库、不删除数据；重新初始化专用库或丢弃它即可。配置见 e2e/README.md。
 """
@@ -173,7 +174,74 @@ def main() -> int:
     rows, total = users(admin)
     expect(total == 8 and employee_ids(rows) != [] , "默认查询应恢复返回全集")
 
-    print(f"原生后台真实 HTTP 回归通过：{checks} 项断言，新建测试部门 2 个、测试用户 4 名（前缀 E2E基线-{STAMP}，保留在专用测试库）")
+    # 9. 工号创建后不可修改：编辑成其他工号被明确拒绝，原值保持不变。
+    changed_payload = {**edit_payload, "employeeId": "B0099"}
+    changed = admin.put("/system/user", changed_payload)
+    expect(changed.code != 200 and "工号创建后不可修改" in str(changed.msg), f"编辑修改工号应被拒：{changed!r} {changed.msg}")
+    after_change = ok(admin.get(f"/system/user/{user_a['userId']}"), "复核修改工号被拒后的用户甲详情").data
+    expect(isinstance(after_change, dict) and after_change.get("employeeId") == "B0005", f"修改工号被拒后原工号应保持 B0005：{after_change!r}")
+
+    # 10. 逻辑删除的历史工号不可复用：新增后删除，再用同一 Bnnnn 新增应收到明确的工号已存在提示。
+    history_nick = f"E2E基线历史-{STAMP}"
+    ok(admin.post("/system/user", new_user(history_nick, parent_id, [], "B0050")), "显式工号 B0050 新增历史测试用户")
+    rows, _ = users(admin)
+    history_user = next((row for row in rows if row.get("nickName") == history_nick), None)
+    expect(history_user is not None and history_user.get("employeeId") == "B0050", f"应能创建 B0050 历史测试用户：{history_user}")
+    ok(admin.delete(f"/system/user/{history_user['userId']}"), "逻辑删除 B0050 历史测试用户")
+    rows, total = users(admin)
+    expect(total == 8 and "B0050" not in employee_ids(rows), "逻辑删除后活跃用户应恢复为 8 人且不再列出 B0050")
+    reuse = admin.post("/system/user", new_user(f"E2E基线复用-{STAMP}", parent_id, [], "B0050"))
+    expect(reuse.code != 200 and "工号已存在" in str(reuse.msg), f"复用逻辑删除工号应被明确拒绝：{reuse!r} {reuse.msg}")
+    rows, total = users(admin)
+    expect(total == 8, f"复用被拒后活跃用户总数应保持 8，实际 {total}")
+
+    # 11. 公告未读角标按全部正常公告统计；已读只写正常公告；全部已读只标记当前列出项并按实际数量扣减。
+    prefix = f"E2E公告-{STAMP}-"
+    for index in range(1, 7):
+        ok(admin.post("/system/notice", {
+            "noticeTitle": f"{prefix}{index}",
+            "noticeType": "1" if index % 2 else "2",
+            "noticeContent": f"<p>E2E 公告正文 {index}</p>",
+            "status": "0",
+        }), f"新增第 {index} 条正常公告")
+    ok(admin.post("/system/notice", {
+        "noticeTitle": f"{prefix}closed",
+        "noticeType": "1",
+        "noticeContent": "<p>E2E 已关闭公告</p>",
+        "status": "1",
+    }), "新增已关闭公告")
+    notice_rows, notice_total = table(admin, f"/system/notice/list?pageNum=1&pageSize=50&noticeTitle={q(prefix)}", "查询 E2E 公告")
+    expect(notice_total == 7, f"应创建 6 条正常公告与 1 条已关闭公告，实际 {notice_total}")
+    normal_ids = sorted(int(row["noticeId"]) for row in notice_rows if row.get("status") == "0")
+    closed_ids = [int(row["noticeId"]) for row in notice_rows if row.get("status") != "0"]
+    expect(len(normal_ids) == 6 and len(closed_ids) == 1, f"公告状态分组不符：{notice_rows}")
+    top = ok(admin.get("/system/notice/listTop"), "查询顶栏公告").body
+    top_rows = top.get("data") or []
+    expect(len(top_rows) == 5 and [int(row["noticeId"]) for row in top_rows] == sorted(normal_ids, reverse=True)[:5], f"顶栏应只列最近 5 条正常公告：{top_rows}")
+    expect(top.get("unreadCount") == 6, f"未读角标应统计全部 6 条正常公告，不能只统计限量列表：{top.get('unreadCount')}")
+    newest = normal_ids[-1]
+    ok(admin.post(f"/system/notice/markRead?noticeId={newest}", {}), "标记最新正常公告已读")
+    top = ok(admin.get("/system/notice/listTop"), "标记单条后查询顶栏公告").body
+    expect(top.get("unreadCount") == 5 and int(top["data"][0]["noticeId"]) == newest and top["data"][0].get("isRead") is True, f"单条已读后角标应减 1 且最新项为已读：{top}")
+    ok(admin.post(f"/system/notice/markRead?noticeId={newest}", {}), "重复标记同一公告已读（幂等）")
+    readers = ok(admin.get(f"/system/notice/readUsers/list?noticeId={newest}&pageNum=1&pageSize=10"), "查询已读用户").body
+    expect(readers.get("total") == 1 and readers["rows"][0].get("employeeId") == "B0001", f"重复标记不应新增已读记录：{readers}")
+    closed_id = closed_ids[0]
+    ok(admin.post(f"/system/notice/markRead?noticeId={closed_id}", {}), "尝试标记已关闭公告已读")
+    closed_readers = ok(admin.get(f"/system/notice/readUsers/list?noticeId={closed_id}&pageNum=1&pageSize=10"), "查询已关闭公告已读用户").body
+    expect(closed_readers.get("total") == 0, f"已关闭公告不应写入已读记录：{closed_readers}")
+    top = ok(admin.get("/system/notice/listTop"), "全部已读前查询顶栏公告").body
+    listed_unread = [int(row["noticeId"]) for row in top["data"] if not row.get("isRead")]
+    expect(len(listed_unread) == 4 and top.get("unreadCount") == 5, f"当前列出应余 4 条未读、总未读 5：{top}")
+    ok(admin.post(f"/system/notice/markReadAll?ids={','.join(str(i) for i in listed_unread)}", {}), "批量标记当前列出未读公告")
+    top = ok(admin.get("/system/notice/listTop"), "全部已读后查询顶栏公告").body
+    expect(top.get("unreadCount") == 1 and all(row.get("isRead") is True for row in top["data"]), f"批量已读后角标应只扣减 4 条并保留列表外的 1 条未读：{top}")
+    oldest = sorted(normal_ids)[0]
+    ok(admin.post(f"/system/notice/markRead?noticeId={oldest}", {}), "标记列表外的未读公告已读")
+    top = ok(admin.get("/system/notice/listTop"), "标记最后一条后查询顶栏公告").body
+    expect(top.get("unreadCount") == 0, f"全部正常公告已读后角标应为 0：{top.get('unreadCount')}")
+
+    print(f"原生后台真实 HTTP 回归通过：{checks} 项断言，新建测试部门 2 个、测试用户 5 名（其中 1 名逻辑删除）、测试公告 7 条（前缀 E2E基线-{STAMP} / E2E公告-{STAMP}，保留在专用测试库）")
     return 0
 
 

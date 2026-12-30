@@ -9,7 +9,7 @@ import { getSkin } from '@/config/skins'
  * （#ecf5ff 量级）；而这里的变量是**内联写在 `<html>` 上**的，优先级高于 EP 的
  * element-plus/theme-chalk/dark/css-vars.css，于是暗色下所有 `var(--el-color-primary-light-*)`
  * 背景都变成近白底、撞上暗色的 `--el-text-color-primary: #ffffff` → 白底白字
- * （「流程配置」选中节点、标签栏激活页签、移动端卡片等一律中招）。
+ * （选中节点、激活页签、浅底卡片等使用主色浅阶的场景一律中招）。
  */
 const DARK_LIGHT_MIX_BASE = '#141414'
 

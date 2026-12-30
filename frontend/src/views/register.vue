@@ -3,11 +3,12 @@
     <el-form ref="registerRef" :model="registerForm" :rules="registerRules" class="register-form">
       <h3 class="title">{{ title }}</h3>
       <el-form-item prop="username">
-        <el-input 
-          v-model="registerForm.username" 
-          type="text" 
-          size="large" 
-          auto-complete="off" 
+        <el-input
+          v-model="registerForm.username"
+          type="text"
+          size="large"
+          maxlength="30"
+          auto-complete="off"
           placeholder="工号"
         >
           <template #prefix><svg-icon icon-class="user" class="el-input__icon input-icon" /></template>
@@ -64,7 +65,7 @@
           <span v-else>注 册 中...</span>
         </el-button>
         <div style="float: right;">
-          <router-link class="link-type" :to="'/login'">使用已有账户登录</router-link>
+          <router-link class="link-type" :to="'/login'">使用已有工号登录</router-link>
         </div>
       </el-form-item>
     </el-form>
@@ -107,7 +108,7 @@ const equalToPassword = (rule: any, value: string, callback: (error?: Error) => 
 const registerRules = {
   username: [
     { required: true, trigger: "blur", message: "请输入您的工号" },
-    { min: 2, max: 20, message: "工号长度必须介于 2 和 20 之间", trigger: "blur" }
+    { min: 1, max: 30, message: "工号长度必须介于 1 和 30 之间", trigger: "blur" }
   ],
   confirmPassword: [
     { required: true, trigger: "blur", message: "请再次输入您的密码" },
@@ -124,10 +125,10 @@ function handleRegister(): void {
   proxy.$refs.registerRef.validate((valid: boolean) => {
     if (valid) {
       loading.value = true
-      register(registerForm.value).then(() => {
-        const username = registerForm.value.username
-        ElMessageBox.alert("<font color='red'>恭喜你，您的工号 " + username + " 注册成功！</font>", "系统提示", {
-          dangerouslyUseHTMLString: true,
+      const payload: RegisterForm = { ...registerForm.value, username: registerForm.value.username.trim() }
+      register(payload).then(() => {
+        const username = payload.username
+        ElMessageBox.alert("恭喜你，您的工号 " + username + " 注册成功！", "系统提示", {
           type: "success",
         }).then(() => {
           router.push("/login")

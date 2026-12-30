@@ -24,7 +24,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	
 	<select id="selectLogininforList" parameterType="SysLogininfor" resultMap="SysLogininforResult">
 		select info_id, employee_id, ipaddr, login_location, browser, os, status, msg, login_time,
-		(select concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, '')) from sys_user u where u.employee_id = sys_logininfor.employee_id limit 1) as user_display_name
+		(select case when trim(ifnull(u.nick_name, '')) = '' or trim(ifnull(u.nick_name, '')) = trim(ifnull(u.employee_id, ''))
+		             then trim(ifnull(u.employee_id, ''))
+		             when trim(ifnull(u.employee_id, '')) = '' then trim(ifnull(u.nick_name, ''))
+		             else concat(trim(ifnull(u.nick_name, '')), trim(ifnull(u.employee_id, ''))) end
+		 from sys_user u where u.employee_id = sys_logininfor.employee_id limit 1) as user_display_name
 		from sys_logininfor
 		<where>
 			<if test="ipaddr != null and ipaddr != ''">

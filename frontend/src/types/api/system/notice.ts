@@ -36,7 +36,7 @@ export interface SysNoticeTopResult extends AjaxResult<SysNotice[]> {
 export interface NoticeReadUserQueryParams extends PageDomain {
   /** 公告编号 */
   noticeId?: number
-  /** 关键字（登录名/用户名） */
+  /** 关键字（工号 / 昵称） */
   searchValue?: string
 }
 

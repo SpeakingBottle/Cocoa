@@ -119,8 +119,7 @@ export function deptTreeSelect(roleId: number): Promise<RoleDeptTreeResult> {
   })
 }
 
-// 获取角色选择框列表（全量启用角色，供「流程配置 → 处理人 = 按角色」下拉取候选）
-// 后端权限串：@ss.hasPermi('system:role:query')——使用方为仅 admin 可进的配置页
+// 获取角色选择框列表（全量角色，供需要按角色筛选或选择的下拉使用）
 export function roleOptionselect(): Promise<AjaxResult<SysRole[]>> {
   return request({
     url: '/system/role/optionselect',
