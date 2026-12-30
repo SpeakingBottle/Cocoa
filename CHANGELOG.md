@@ -2,6 +2,47 @@
 
 本文件记录慕斯模板自身的工程变更，使用中文标题与中文说明；面向使用者的版本说明在 `frontend/src/config/releaseNotes.ts`。由 `project-init` 派生的新项目会重置本文件并从自己的 `[未发布]` 开始，只保留基于慕斯模板初始化的溯源条目。
 
+## [1.1.7] - 2026-12-30
+
+本版为慕斯模板的审查修复版本，产品版本由 `0.2.1` 同步为 `1.1.7`。只修复已确认的代码缺陷、文档口径偏差与旧残留，不新增业务功能、不改数据库结构、不改已发布版本脚本。
+
+### 公告未读与已读边界
+
+- 顶栏公告 `listTop` 的 `unreadCount` 改为调用 `selectUnreadCount` 统计全部正常公告的总未读数，不再只统计限量返回的 5 条列表；公告超过 5 条时角标不再低估。
+- 铃铛「全部已读」改为只提交当前列出且未读的公告，接口成功后按实际标记数量扣减角标，不再直接清零；单条/批量标记失败时保持未读状态，不再提前把本地显示改成已读。
+- 已读记录写入改为只对仍存在且 `status='0'` 的公告生效，已关闭、不存在或空值的公告 ID 不产生孤儿已读记录；删除公告与清理其已读记录加同一事务，任一步失败整体回滚。
+
+### 用户工号生命周期
+
+- 工号唯一性校验 `checkUserNameUnique` 不再过滤 `del_flag='0'`，与覆盖逻辑删除行的 `uk_employee_id` 唯一约束同口径；新增或编辑为历史已删除工号时返回明确的「工号已存在」，不再通过校验后落到数据库唯一键异常。
+- 工号创建后不可修改：`SysUserController.edit` 读取库中用户并比对工号，清空仍返回「工号不能为空」，改为其他工号明确返回「工号创建后不可修改」，不再出现接口校验了唯一性却因 Mapper 不更新 `employee_id` 而静默忽略的情况。编辑弹窗本就不提供工号输入项，本次把该约束在接口层显式化。
+- `SysUserServiceImpl` 抽出 `prepareEmployeeIdForInsert` 供后台新增、`registerUser`、导入新用户共用：空工号在事务内从 `sys_employee_sequence` 行锁分配下一个可用 B 系列工号；显式 `Bnnnn` 工号 trim 后推进序列；非 B 格式按自定义工号保留。`registerUser` 补上 `@Transactional`；`importUser` 新用户改走代理的 `insertUser` 事务入口，空工号自动分配、显式工号推进序列，历史逻辑删除工号提示不可复用，导入提示统一称「工号」。
+- 登录/注册的工号长度限制由 2–20 调整为 1–30，与 `sys_user.employee_id varchar(30)` 及用户新增/编辑校验对齐，后台创建的长工号可正常登录与注册；`SysRegisterService` 去除工号首尾空白，提示语统一为工号口径，i18n 中「账号删除」「帐户锁定」改为工号/工号锁定。
+- 前端注册页同步 1–30 长度规则与 `maxlength=30`，提交前 trim；注册成功提示去掉 `dangerouslyUseHTMLString` 的 HTML 拼接，改为纯文本提示；登录/注册页及用户状态管理中的「注册账号」「使用已有账户登录」「账号密码登录」改为工号口径。
+
+### 人员展示、字典校验与排序白名单
+
+- 统一 SQL 派生展示名与 `PersonNameUtils.display`、前端 `formatPersonName` 的规则：先 `TRIM`，缺昵称回退工号、缺工号回退昵称，昵称与工号相同不重复拼接，用户记录缺失时为空串由前端显示占位符。覆盖示例工单列表/详情/流转记录的申请人、受理人、最近更新人、操作人，公告创建人，登录日志登录人员，操作日志操作人员，定时任务创建人，以及用户联表的创建者/更新者展示名。修复了自助注册（昵称=工号）等场景下展示名重复为「B0001B0001」的问题。
+- 示例工单列表的人员列排序改用与展示同一派生列别名（`applicant_name`/`handler_name`）做 `utf8mb4_zh_0900_as_cs` 拼音排序，展示与排序口径一致。
+- `SysDictDataMapper.selectDictLabel` 只匹配 `status='0'` 的启用字典项；示例工单提交/编辑时停用的类型或优先级返回 400「工单类型/优先级不合法」，不再被接口接受。
+- `SysJobController.list` 弃用原生 `startPage()` 透传排序列，改用 `MousseSortUtils.startPage` 白名单（`createTime`、`createByName` 拼音）；`e2e/frontend_contract.py` 增加对应守护，并修正 `UserSelect.vue` 契约路径使其不再静默跳过，新增公告未读/已读写入、SQL 派生名去重与启用字典校验的静态断言。
+
+### 文档、模板初始化与旧残留清理
+
+- `doc/system-design/03-business-flow.md` 同步当前口径：项目初始化保留首页与操作指南（仅移除示例工单章节并把个人中心顺延为第五章）；内置人员默认不弹改密提示但应尽快自行改密；显式 Bnnnn 在新增/注册/导入推进序列；工号创建后不可修改；部署说明区分模板源三份脚本与新项目两份基线；快捷入口按用户主键 `userId` 存 `localStorage`。
+- `doc/system-design/01-data-dictionary.csv` 的创建者示例由旧 `admin` 改为 `B0001`，补充工号创建后不可修改，删除流转日志不存在的「列表执行时间支持排序」描述；`02-page-design.md` 更新顶栏入口顺序与锁屏位置、铃铛未读与「全部已读」语义、快捷入口存储键、工单空态默认文案「暂无数据」、详情抽屉宽度与工号不可修改约束。
+- `README.md` 与 `doc/system-develop/deployment.md` 用 `init:replace` 条件区块补齐模板源示例增量 `mousse_v0.1.0.sql` 的执行/首启说明，派生项目收尾时整块移除；`finalize_project.py` 注册新片段并保持生成项目只保留两份基线。README 默认工号表述改为通用「下一个可用 B 系列工号」，`local-rebuild.md`、`regression-checklist.md` 与生成的 `releaseNotes.ts.tmpl` 同步工号不可修改口径。
+- 操作指南与前端文案清理：顶栏顺序与当前界面一致、工号创建后不可修改、点击工号查看详情；`AppMain` 移除已不存在的 `/monitor/operlog`、`/monitor/logininfor`、`/monitor/cache/cacheList` 说明项；清理 `MousseChangelog` 的移动端「我的」页、`useThemeMode` 的 `4.7.0`、`theme.ts` 的「流程配置/移动端卡片」、`api/system/role.ts` 的「流程配置」、`Sidebar` 的父项目示例等旧注释残留；删除未被引用且硬编码旧账号 `admin/editor` 的 `validUsername`；`PersonNameUtils`/`person.ts` 示例改为「慕斯B0001」「陈博文B0100」并同步单测。
+- 版本元数据同步为 `1.1.7`：`.template-version`、Maven 父工程与六个子模块父版本、`ruoyi.version`、前后端与部署 `application.yml`、Compose 头与前后端镜像标签、`package.json` 与 `package-lock.json` 根版本、`settings.ts`、`releaseNotes.ts` 与 README 当前版本。
+
+### 自测与验证
+
+- **后端全量单测与打包**（Windows 11，JDK 21.0.5 以 release 17 构建，Maven 3.9.14）：`cd backend && mvn -B -ntp clean package` **BUILD SUCCESS**（50.1 秒）：`ruoyi-common` 9、`ruoyi-system` 10（含新增 4 项注册/导入工号用例）、`ruoyi-demo` 25，合计 **44 个测试**通过，0 失败/错误/跳过；`ruoyi-admin/target/ruoyi-admin.jar` **87,802,409 字节**。
+- **前端检查**（Node 24.19.0 / npm 11.1.0，`npm ci` 后）：`npm run lint` 退出码 0，**0 error / 247 warning**（上限 252）；`npm run typecheck` 退出码 0，**169 条 = 基线 169**；`npm run build:prod` 成功，`dist` 295 个文件、约 5.4 MiB。
+- **静态契约与钩子**：`python e2e/run.py static -v` **5/5 通过**（版本四处一致 1.1.7、SQL 契约、权限四方对账、前端契约含新增守护、Vue SFC 87 个文件）；`python .agents/hooks/check_version_annotations.py .`、`check_doc_tables.py .` 通过；`python -B .agents/hooks/check_template.py .` **246 项检查通过**（含两阶段初始化、收尾后生成项目静态契约与残留扫描）；`git diff --check` 通过。
+- **真实服务回归**：在一次性临时目录初始化独立 MySQL 8.0.43 实例（`127.0.0.1:3308`），新建可丢弃库导入 `ry_20260417.sql` → `quartz.sql` → `mousse_v0.1.0.sql`（示例增量重复执行验证幂等，32 张表、4 名内置人员、4 个角色、15 条角色授权、7 项参数），仅在该临时库关闭验证码；用最终 `1.1.7` jar 连接该库与本机 Redis 11 号库在 `127.0.0.1:18080` 启动专用实例（调试过程中的前两轮临时实例使用过 12、13 号库，只写入本次登录令牌与配置/字典缓存键，未清空本机 Redis），`GET /captchaImage` HTTP 200。`python e2e/run.py local -v` **2/2 场景通过、63 项断言**：原生基线 44 项（含新增：编辑改成其他工号被明确拒绝且原值不变、逻辑删除的 B0050 不可复用并提示「工号已存在」、6 条正常公告+1 条关闭公告下 `unreadCount=6` 且只列最近 5 条、单条/重复标记幂等、关闭公告不写已读、批量已读后角标由 5 扣减为 1 而非清零、列表外最后一条读后为 0）；示例工单 19 项。另用临时 HTTP 脚本实测：开启自助注册后注册显式 `B0070`（首尾带空白）成功且随后自动分配为 `B0071`；昵称与工号相同的 `dupcheck` 登录后登录日志展示名只显示一次；示例工单按 `applicantName`/`handlerName` 升序均返回 200；停用 `demo_ticket_priority.urgent` 后提交返回 400「工单优先级不合法」、启用值 `medium` 仍可提交成功。测试完成后已终止本次专用后端与临时 mysqld，并删除本次创建的 `D:/tmp/mousse-review-*` 临时数据目录；未触碰本机 3306 的既有 MySQL 数据。
+- **未执行边界**：未重新做浏览器界面、五皮肤/明暗、窄窗与读屏验收；未实跑 Docker 容器（本机 Docker 守护进程不可用，仅做 Compose 配置渲染）；未执行任何真实服务器部署；未重新运行 `check_template.py --with-build` 的生成项目 Maven/npm 构建冒烟。按 `AGENTS.md` H1，本分支为待人工复核的本地修复提交，未 push、未打 tag、未创建 PR 或发布。
+
 ## [0.2.1] - 2026-12-26
 
 本版修复模板在派生采购后台实测与复核中暴露的接入问题，并调整初始化体验；通用后台功能与演示业务流程保持不变。
