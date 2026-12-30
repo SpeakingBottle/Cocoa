@@ -311,5 +311,9 @@ jobs:
       - name: Release tag changelog consistency
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
+          # 发布标签按模板归属带 -Mousse / -Cocoa 后缀，CHANGELOG 版本节只写纯语义化版本；
+          # 先去掉前缀与模板后缀再匹配，避免模板发布标签在 tag CI 被误报缺节。
           version="${GITHUB_REF_NAME#v}"
+          version="${version%-Mousse}"
+          version="${version%-Cocoa}"
           if ! grep -qE "^## \[${version}\]" CHANGELOG.md; then echo "CHANGELOG.md missing [$version]"; exit 1; fi

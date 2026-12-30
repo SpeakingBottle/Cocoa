@@ -43,11 +43,26 @@ def main() -> int:
         errors.append("CHANGELOG.md 必须使用中文标题")
     if not re.search(r"^## \[(?:未发布|未釋放|Unreleased|" + re.escape(str(version)) + r")\]", changelog, re.M):
         errors.append("CHANGELOG.md 缺少未发布或当前版本节")
+    # 模板发布标签带 -Mousse / -Cocoa 后缀，tag CI 校验前必须还原为 CHANGELOG 的纯语义化版本节。
+    try:
+        ci = read(".github/workflows/ci.yml")
+    except OSError:
+        ci = ""
+    if ci:
+        tag_step = ci.split("Release tag changelog consistency", 1)[-1]
+        if 'version="${GITHUB_REF_NAME#v}"' not in tag_step:
+            errors.append("CI 发布标签一致性步骤缺少从 GITHUB_REF_NAME 取版本的逻辑")
+        for suffix in ("-Mousse", "-Cocoa"):
+            if f'version="${{version%{suffix}}}"' not in tag_step:
+                errors.append(f"CI 发布标签一致性步骤未剥离模板后缀 {suffix}，模板 tag CI 会误报缺少 CHANGELOG 版本节")
+        if 'grep -qE "^## \\[${version}\\]" CHANGELOG.md' not in tag_step:
+            errors.append("CI 发布标签一致性步骤未按 CHANGELOG 版本节核对")
+
     for item in errors:
         print(f"[version] {item}", file=sys.stderr)
     if errors:
         return 1
-    print(f"[version] 四处版本一致：{version}；CHANGELOG 中文口径通过")
+    print(f"[version] 四处版本一致：{version}；CHANGELOG 中文口径与模板发布标签校验通过")
     return 0
 
 
