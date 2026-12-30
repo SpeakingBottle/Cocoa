@@ -263,16 +263,7 @@ public class SysUserServiceImpl implements ISysUserService
     public int insertUser(SysUser user)
     {
         // 未指定工号时在事务内从序列表分配 B0001、B0002……；手工指定默认格式工号时推进序列避免后续撞号。
-        String providedEmployeeId = StringUtils.trim(user.getEmployeeId());
-        if (StringUtils.isEmpty(providedEmployeeId))
-        {
-            user.setEmployeeId(nextEmployeeId());
-        }
-        else
-        {
-            user.setEmployeeId(providedEmployeeId);
-            advanceEmployeeIdSequence(providedEmployeeId);
-        }
+        prepareEmployeeIdForInsert(user);
         // 新增用户信息
         int rows = userMapper.insertUser(user);
         if (rows <= 0)
@@ -284,6 +275,24 @@ public class SysUserServiceImpl implements ISysUserService
         // 新增用户与角色管理
         insertUserRole(user);
         return rows;
+    }
+
+    /**
+     * 新增类入口（后台新增、注册、导入）共用的工号处理：
+     * 未指定时在事务内分配下一个默认工号；显式 Bnnnn 工号推进序列到其后，非默认格式按自定义工号保留。
+     */
+    private void prepareEmployeeIdForInsert(SysUser user)
+    {
+        String providedEmployeeId = StringUtils.trim(user.getEmployeeId());
+        if (StringUtils.isEmpty(providedEmployeeId))
+        {
+            user.setEmployeeId(nextEmployeeId());
+        }
+        else
+        {
+            user.setEmployeeId(providedEmployeeId);
+            advanceEmployeeIdSequence(providedEmployeeId);
+        }
     }
 
     /**
@@ -331,8 +340,11 @@ public class SysUserServiceImpl implements ISysUserService
      * @return 结果
      */
     @Override
+    @Transactional
     public boolean registerUser(SysUser user)
     {
+        // 自助注册使用显式工号：同样要推进默认工号序列，避免后续自动分配与注册工号撞号。
+        prepareEmployeeIdForInsert(user);
         return userMapper.insertUser(user) > 0;
     }
 
@@ -565,42 +577,52 @@ public class SysUserServiceImpl implements ISysUserService
         {
             try
             {
-                // 验证是否存在这个用户
-                SysUser u = userMapper.selectUserByUserName(user.getEmployeeId());
-                if (StringUtils.isNull(u))
+                String providedEmployeeId = StringUtils.trim(user.getEmployeeId());
+                user.setEmployeeId(providedEmployeeId);
+                // 占用判断包含逻辑删除的历史工号；uk_employee_id 覆盖全部行，历史工号不可复用。
+                boolean occupied = StringUtils.isNotEmpty(providedEmployeeId)
+                        && userMapper.countEmployeeId(providedEmployeeId) > 0;
+                SysUser existing = occupied ? userMapper.selectUserByUserName(providedEmployeeId) : null;
+                if (!occupied)
                 {
                     BeanValidators.validateWithException(validator, user);
                     deptService.checkDeptDataScope(user.getDeptId());
                     String password = configService.selectConfigByKey("sys.user.initPassword");
                     user.setPassword(SecurityUtils.encryptPassword(password));
                     user.setCreateBy(operName);
-                    userMapper.insertUser(user);
+                    // 与后台新增共用同一事务入口：空工号自动分配，显式 Bnnnn 推进序列。
+                    SpringUtils.getAopProxy(this).insertUser(user);
                     successNum++;
-                    successMsg.append("<br/>" + successNum + "、账号 " + user.getEmployeeId() + " 导入成功");
+                    successMsg.append("<br/>" + successNum + "、工号 " + user.getEmployeeId() + " 导入成功");
                 }
-                else if (isUpdateSupport)
+                else if (StringUtils.isNull(existing))
+                {
+                    failureNum++;
+                    failureMsg.append("<br/>" + failureNum + "、工号 " + providedEmployeeId + " 已被历史人员占用，不可复用");
+                }
+                else if (Boolean.TRUE.equals(isUpdateSupport))
                 {
                     BeanValidators.validateWithException(validator, user);
-                    checkUserAllowed(u);
-                    checkUserDataScope(u.getUserId());
+                    checkUserAllowed(existing);
+                    checkUserDataScope(existing.getUserId());
                     deptService.checkDeptDataScope(user.getDeptId());
-                    user.setUserId(u.getUserId());
-                    user.setDeptId(u.getDeptId());
+                    user.setUserId(existing.getUserId());
+                    user.setDeptId(existing.getDeptId());
                     user.setUpdateBy(operName);
                     userMapper.updateUser(user);
                     successNum++;
-                    successMsg.append("<br/>" + successNum + "、账号 " + user.getEmployeeId() + " 更新成功");
+                    successMsg.append("<br/>" + successNum + "、工号 " + user.getEmployeeId() + " 更新成功");
                 }
                 else
                 {
                     failureNum++;
-                    failureMsg.append("<br/>" + failureNum + "、账号 " + user.getEmployeeId() + " 已存在");
+                    failureMsg.append("<br/>" + failureNum + "、工号 " + user.getEmployeeId() + " 已存在");
                 }
             }
             catch (Exception e)
             {
                 failureNum++;
-                String msg = "<br/>" + failureNum + "、账号 " + user.getEmployeeId() + " 导入失败：";
+                String msg = "<br/>" + failureNum + "、工号 " + user.getEmployeeId() + " 导入失败：";
                 failureMsg.append(msg + e.getMessage());
                 log.error(msg, e);
             }
