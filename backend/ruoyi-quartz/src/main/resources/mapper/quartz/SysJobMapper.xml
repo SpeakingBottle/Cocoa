@@ -23,7 +23,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	
 	<sql id="selectJobVo">
         select job_id, job_name, job_group, invoke_target, cron_expression, misfire_policy, concurrent, status, create_by, create_time, update_by, update_time, remark,
-        (select concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, '')) from sys_user u where u.employee_id = sys_job.create_by limit 1) as create_by_name
+        (select case when trim(ifnull(u.nick_name, '')) = '' or trim(ifnull(u.nick_name, '')) = trim(ifnull(u.employee_id, ''))
+                     then trim(ifnull(u.employee_id, ''))
+                     when trim(ifnull(u.employee_id, '')) = '' then trim(ifnull(u.nick_name, ''))
+                     else concat(trim(ifnull(u.nick_name, '')), trim(ifnull(u.employee_id, ''))) end
+         from sys_user u where u.employee_id = sys_job.create_by limit 1) as create_by_name
 		from sys_job
     </sql>
 	

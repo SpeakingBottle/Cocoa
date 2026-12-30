@@ -46,9 +46,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		where status = '0' and dict_type = #{dictType} order by dict_sort asc
 	</select>
 	
+	<!-- 按类型与值精确取启用项标签；业务校验用它判定取值是否仍可用，停用项不得再通过 -->
 	<select id="selectDictLabel" resultType="String">
 		select dict_label from sys_dict_data
-		where dict_type = #{dictType} and dict_value = #{dictValue}
+		where dict_type = #{dictType} and dict_value = #{dictValue} and status = '0'
+		limit 1
 	</select>
 	
 	<select id="selectDictDataById" parameterType="Long" resultMap="SysDictDataResult">

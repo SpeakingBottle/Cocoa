@@ -22,7 +22,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectLogsByTicketId" resultMap="DemoTicketLogVoResult">
         select l.log_id, l.action, l.from_status, l.to_status, l.operator_id,
-               concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, '')) as operator_name,
+               case when trim(ifnull(u.nick_name, '')) = '' or trim(ifnull(u.nick_name, '')) = trim(ifnull(u.employee_id, ''))
+                    then trim(ifnull(u.employee_id, ''))
+                    when trim(ifnull(u.employee_id, '')) = '' then trim(ifnull(u.nick_name, ''))
+                    else concat(trim(ifnull(u.nick_name, '')), trim(ifnull(u.employee_id, ''))) end as operator_name,
                l.remark, l.create_time
         from demo_ticket_log l
         left join sys_user u on u.user_id = l.operator_id
