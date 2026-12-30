@@ -493,6 +493,10 @@ INIT_MARKER_RE = re.compile(r"<!--\s*/?init:(?:drop|replace)")
 # 根文档里的 init:replace 区块在模板源展示慕斯自身口径，收尾时整块替换为项目口径。
 INIT_SNIPPETS: dict[str, str] = {
     "deploy-target-note": "{{DEPLOY_TARGET_NOTE}}",
+    # 根仓库自带示例模块增量；初始化收尾后新项目只保留两份基线，示例增量说明整块移除。
+    "readme-demo-sql": "",
+    "readme-demo-sql-note": "",
+    "deploy-demo-sql-note": "",
     "project-dev-intro": "{{ZH_NAME}}（{{EN_NAME}}）当前处于初始化阶段：通用后台基座与治理资产可运行，正式业务尚未开工；先按 `system-design` 技能产出并确认设计，再另立 Task 实现。",
     "readme-tagline": '''<p align="center">{{TAGLINE}}</p>''',
     "readme-intro": """> {{SUMMARY}}
@@ -518,9 +522,9 @@ INIT_SNIPPETS: dict[str, str] = {
 # 每份共享文档必须出现的替换区块，防止根文档改动时悄悄丢掉派生口径。
 SHARED_DOC_BLOCKS: dict[str, frozenset[str]] = {
     "AGENTS.md": frozenset({"agents-positioning", "agents-branch-flow", "agents-deploy-note", "agents-release-target"}),
-    "README.md": frozenset({"readme-tagline", "readme-intro", "readme-deploy-note", "readme-init-todo"}),
+    "README.md": frozenset({"readme-tagline", "readme-intro", "readme-deploy-note", "readme-init-todo", "readme-demo-sql", "readme-demo-sql-note"}),
     "doc/system-develop/project-development.md": frozenset({"project-dev-intro", "deploy-target-note"}),
-    "doc/system-develop/deployment.md": frozenset({"deploy-target-note"}),
+    "doc/system-develop/deployment.md": frozenset({"deploy-target-note", "deploy-demo-sql-note"}),
 }
 SHARED_DOC_DROPS = {"README.md": 1, "doc/system-develop/project-development.md": 1}
 

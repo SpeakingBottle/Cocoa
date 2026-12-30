@@ -9,7 +9,7 @@ export const SHORTCUT_NAME_MAX = 20
 /** 首页自身不作为快捷入口候选 */
 const EXCLUDED_PATHS = ['/index']
 
-/** 未配置时按顺序尝试推荐的默认入口，最终仍以当前账号真实可访问的菜单为准 */
+/** 未配置时按顺序尝试推荐的默认入口，最终仍以当前用户真实可访问的菜单为准 */
 export const DEFAULT_SHORTCUT_PATHS = ['/demo/ticket', '/system/user', '/system/role', '/system/menu']
 
 /** 可作为快捷入口的候选（来自可见路由树的叶子菜单） */
@@ -77,7 +77,7 @@ function walk(list: RouteLike[], basePath: string, hiddenAncestor: boolean, out:
   }
 }
 
-/** 没有任何已保存配置时使用的默认入口（按当前账号可见的候选过滤） */
+/** 没有任何已保存配置时使用的默认入口（按当前用户可见的候选过滤） */
 export function defaultShortcutItems(options: ShortcutOption[]): ShortcutDisplay[] {
   const map = new Map(options.map((o) => [o.path, o]))
   const out: ShortcutDisplay[] = []
@@ -113,7 +113,7 @@ export function toShortcutPayload(selected: ShortcutDisplay[]): ShortcutEntry[] 
   return selected.map((s) => ({ path: s.path, name: s.name.trim() || null }))
 }
 
-/* ---------------- 本机存储（按账号隔离） ---------------- */
+/* ---------------- 本机存储（按当前登录用户的主键隔离） ---------------- */
 
 export function shortcutStorageKey(userKey: string | number): string {
   return `ms-shortcut:${String(userKey || 'guest')}`
@@ -125,7 +125,7 @@ function isEntry(value: unknown): value is ShortcutEntry {
   return typeof entry.path === 'string' && entry.path.length > 0 && (entry.name === undefined || entry.name === null || typeof entry.name === 'string')
 }
 
-/** 读取本账号保存的快捷入口；没有保存或内容损坏时返回 null（使用默认入口） */
+/** 读取本用户保存的快捷入口；没有保存或内容损坏时返回 null（使用默认入口） */
 export function readStoredShortcut(key: string): ShortcutEntry[] | null {
   try {
     const raw = localStorage.getItem(key)
@@ -138,7 +138,7 @@ export function readStoredShortcut(key: string): ShortcutEntry[] | null {
   }
 }
 
-/** 保存本账号的快捷入口；存储不可用时返回 false，由调用方提示 */
+/** 保存本用户的快捷入口；存储不可用时返回 false，由调用方提示 */
 export function writeStoredShortcut(key: string, items: ShortcutEntry[]): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(items))
@@ -148,7 +148,7 @@ export function writeStoredShortcut(key: string, items: ShortcutEntry[]): boolea
   }
 }
 
-/** 恢复默认：清除本账号的保存记录，回到未配置状态 */
+/** 恢复默认：清除本用户的保存记录，回到未配置状态 */
 export function clearStoredShortcut(key: string): void {
   try {
     localStorage.removeItem(key)

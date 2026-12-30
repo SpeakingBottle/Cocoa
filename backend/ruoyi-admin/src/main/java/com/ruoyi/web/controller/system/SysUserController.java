@@ -143,7 +143,7 @@ public class SysUserController extends BaseController
         }
         else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user))
         {
-            return error("新增用户'" + user.getEmployeeId() + "'失败，邮箱账号已存在");
+            return error("新增用户'" + user.getEmployeeId() + "'失败，邮箱已存在");
         }
         user.setCreateBy(getUsername());
         user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
@@ -187,7 +187,7 @@ public class SysUserController extends BaseController
         }
         else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user))
         {
-            return error("修改用户'" + user.getEmployeeId() + "'失败，邮箱账号已存在");
+            return error("修改用户'" + user.getEmployeeId() + "'失败，邮箱已存在");
         }
         user.setUpdateBy(getUsername());
         return toAjax(userService.updateUser(user));

@@ -82,7 +82,7 @@ const menuRef = ref<{ updateActiveIndex: (index: string) => void }>()
  *
  * 菜单项的选中态由 el-menu 内部的 activeIndex 驱动、**不看路由**（菜单项里 active = index === rootMenu.activeIndex）：
  * 点菜单项时 el-menu 先把高亮切到被点的那一项，导航才是之后才发生的事。若这次导航被目标页面的离开守卫拦下
- * （如流程配置页「本页有未提交的改动」选「留在本页」→ next(false)），route.path 没变则 activeMenu 也没变，
+ * （如页面离开守卫提示有未提交改动并选择留在本页 → next(false)），route.path 没变则 activeMenu 也没变，
  * 而 el-menu 只在 default-active **变化**时才重新同步，于是高亮就永久停在「点了但没进去」的那一项上。
  * 故在导航以失败收尾时（afterEach 的 failure 非空，含离开守卫拦截与浏览器后退被拦两种）重新同步一次；
  * 正常导航 failure 为空、这里什么都不做，点击时的即时高亮不受影响。

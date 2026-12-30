@@ -70,7 +70,7 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example confi
 
 ## 7. 初始化顺序与验证排障
 
-1. `mousse-mysql` 首次建卷导入清洗后的两份基线 `backend/sql/ry_20260417.sql` 与 `quartz.sql`；healthcheck 可用后 `mousse-redis` 以 AOF 与 `requirepass` 启动；`mousse-backend` 等两者 healthy 后启动，`mousse-frontend` 再等待后端 healthy。已有卷不会自动重跑 SQL；业务表由项目自己的幂等增量挂载并验证首次/重跑。
+1. `mousse-mysql` 首次建卷按 Compose 挂载顺序导入清洗后的原生基线 `backend/sql/ry_20260417.sql` 与 `backend/sql/quartz.sql`<!-- init:replace id="deploy-demo-sql-note" -->，以及模板源示例模块增量 `backend/sql/mousse_v0.1.0.sql`（示例工单表、四组字典、三个示例角色、内置示例人员 B0002–B0004，并把默认工号序列推进到 B0005）<!-- /init:replace -->；healthcheck 可用后 `mousse-redis` 以 AOF 与 `requirepass` 启动；`mousse-backend` 等两者 healthy 后启动，`mousse-frontend` 再等待后端 healthy。已有卷不会自动重跑 SQL；业务表由项目自己的幂等增量挂载并验证首次/重跑。
 2. 后端非 root，运行配置只读、日志/上传落命名卷；`DB_URL`、`REDIS_HOST`、`JWT_SECRET` 等由 Compose 环境注入。前端 `/prod-api/` 去前缀反代后端，Nginx 仅允许只读头像 `/prod-api/profile/avatar/`，其它 `/prod-api/profile/` 直链返回 403；受保护附件仍走鉴权接口，后端端口不得对外暴露。
 3. 在目标机记录实际结果：
 
