@@ -58,6 +58,9 @@ class Api:
     def put(self, path: str, payload: dict) -> ApiResponse:
         return self.request("PUT", path, payload)
 
+    def delete(self, path: str) -> ApiResponse:
+        return self.request("DELETE", path)
+
 
 def env(name: str) -> str:
     value = os.environ.get(name, "")
