@@ -62,7 +62,7 @@
       </el-form-item>
       <div class="login-options">
         <el-checkbox v-model="loginForm.rememberMe">记住密码</el-checkbox>
-        <router-link v-if="register" class="link-type" to="/register">注册账号</router-link>
+        <router-link v-if="register" class="link-type" to="/register">注册工号</router-link>
       </div>
       <el-form-item style="width: 100%">
         <el-button :loading="loading" size="large" type="primary" style="width: 100%" @click.prevent="handleLogin">

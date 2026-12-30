@@ -163,7 +163,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	</select>
 	
 	<select id="checkUserNameUnique" parameterType="String" resultMap="SysUserResult">
-		select user_id, employee_id from sys_user where employee_id = #{employeeId} and del_flag = '0' limit 1
+		<!-- 工号唯一约束 uk_employee_id 覆盖逻辑删除行，唯一性校验不能过滤 del_flag，否则会漏报历史占用 -->
+		select user_id, employee_id from sys_user where employee_id = #{employeeId} limit 1
 	</select>
 	
 	<select id="checkPhoneUnique" parameterType="String" resultMap="SysUserResult">

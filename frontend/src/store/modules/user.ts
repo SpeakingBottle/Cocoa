@@ -28,7 +28,7 @@ const useUserStore = defineStore('user', {
     permissions: []
   }),
   actions: {
-    /** 账号密码登录，成功后保存本地凭证并解除锁屏状态。 */
+    /** 工号密码登录，成功后保存本地凭证并解除锁屏状态。 */
     login(userInfo: { username: string; password: string; code: string; uuid: string }) {
       const username = userInfo.username.trim()
       return new Promise<void>((resolve, reject) => {
