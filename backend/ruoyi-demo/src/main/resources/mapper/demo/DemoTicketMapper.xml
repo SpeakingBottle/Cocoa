@@ -41,13 +41,28 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateTime" column="update_time"/>
     </resultMap>
 
-    <!-- 列表列：不读取 description 全文，减少传输 -->
+    <!-- 列表列：不读取 description 全文，减少传输。
+         人员展示名与 PersonNameUtils.display 同口径：先去首尾空白，缺昵称回退工号、缺工号回退昵称、
+         两者相同不重复拼接；用户记录缺失时为空串，由前端显示占位符。 -->
     <sql id="ticketVoColumnsWithoutDescription">
         t.ticket_id, t.ticket_no, t.title, t.ticket_type, t.priority, t.status,
-        t.applicant_id, coalesce(concat(ifnull(u.nick_name, ''), ifnull(u.employee_id, '')), t.create_by, '') as applicant_name,
-        t.handler_id, concat(ifnull(h.nick_name, ''), ifnull(h.employee_id, '')) as handler_name,
+        t.applicant_id,
+        case when trim(ifnull(u.nick_name, '')) = '' or trim(ifnull(u.nick_name, '')) = trim(ifnull(u.employee_id, ''))
+             then trim(ifnull(u.employee_id, ''))
+             when trim(ifnull(u.employee_id, '')) = '' then trim(ifnull(u.nick_name, ''))
+             else concat(trim(ifnull(u.nick_name, '')), trim(ifnull(u.employee_id, ''))) end as applicant_name,
+        t.handler_id,
+        case when trim(ifnull(h.nick_name, '')) = '' or trim(ifnull(h.nick_name, '')) = trim(ifnull(h.employee_id, ''))
+             then trim(ifnull(h.employee_id, ''))
+             when trim(ifnull(h.employee_id, '')) = '' then trim(ifnull(h.nick_name, ''))
+             else concat(trim(ifnull(h.nick_name, '')), trim(ifnull(h.employee_id, ''))) end as handler_name,
         t.expected_date, t.create_by, t.create_time,
-        t.update_by, coalesce(concat(ifnull(w.nick_name, ''), ifnull(w.employee_id, '')), t.update_by, '') as update_by_name, t.update_time
+        t.update_by,
+        case when trim(ifnull(w.nick_name, '')) = '' or trim(ifnull(w.nick_name, '')) = trim(ifnull(w.employee_id, ''))
+             then trim(ifnull(w.employee_id, ''))
+             when trim(ifnull(w.employee_id, '')) = '' then trim(ifnull(w.nick_name, ''))
+             else concat(trim(ifnull(w.nick_name, '')), trim(ifnull(w.employee_id, ''))) end as update_by_name,
+        t.update_time
     </sql>
 
     <!-- 服务端数据范围条件；scope 由 DemoTicketPolicy 计算，不接受客户端传值 -->

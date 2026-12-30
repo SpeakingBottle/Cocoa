@@ -523,6 +523,7 @@ public class DemoTicketServiceImpl implements IDemoTicketService
 
     private boolean isEnabledDictValue(String dictType, String dictValue)
     {
+        // selectDictLabel 只返回启用状态（status='0'）的字典项，停用或删除的值视为不合法
         return StringUtils.isNotEmpty(dictDataService.selectDictLabel(dictType, dictValue));
     }
 
