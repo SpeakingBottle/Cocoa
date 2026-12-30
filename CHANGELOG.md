@@ -35,13 +35,17 @@
 - 操作指南与前端文案清理：顶栏顺序与当前界面一致、工号创建后不可修改、点击工号查看详情；`AppMain` 移除已不存在的 `/monitor/operlog`、`/monitor/logininfor`、`/monitor/cache/cacheList` 说明项；清理 `MousseChangelog` 的移动端「我的」页、`useThemeMode` 的 `4.7.0`、`theme.ts` 的「流程配置/移动端卡片」、`api/system/role.ts` 的「流程配置」、`Sidebar` 的父项目示例等旧注释残留；删除未被引用且硬编码旧账号 `admin/editor` 的 `validUsername`；`PersonNameUtils`/`person.ts` 示例改为「慕斯B0001」「陈博文B0100」并同步单测。
 - 版本元数据同步为 `1.1.7`：`.template-version`、Maven 父工程与六个子模块父版本、`ruoyi.version`、前后端与部署 `application.yml`、Compose 头与前后端镜像标签、`package.json` 与 `package-lock.json` 根版本、`settings.ts`、`releaseNotes.ts` 与 README 当前版本。
 
+### 工程门禁
+
+- **模板发布标签 CI 修复**：`.github/workflows/ci.yml` 的 tag 一致性步骤原先直接用 `GITHUB_REF_NAME` 去掉 `v` 后匹配 `CHANGELOG.md`，对带 `-Mousse`/`-Cocoa` 后缀的模板标签必然误报缺节（历史 `v0.2.1-Mousse` 的 hygiene job 实测失败 `CHANGELOG.md missing [0.2.1-Mousse]`）。现先剥离 `-Mousse`/`-Cocoa` 模板后缀再匹配纯语义化版本节；`e2e/version_contract.py` 增加对应守护，避免模板发布 tag CI 被误拦。
+
 ### 自测与验证
 
-- **后端全量单测与打包**（Windows 11，JDK 21.0.5 以 release 17 构建，Maven 3.9.14）：`cd backend && mvn -B -ntp clean package` **BUILD SUCCESS**（50.1 秒）：`ruoyi-common` 9、`ruoyi-system` 10（含新增 4 项注册/导入工号用例）、`ruoyi-demo` 25，合计 **44 个测试**通过，0 失败/错误/跳过；`ruoyi-admin/target/ruoyi-admin.jar` **87,802,409 字节**。
+- **后端全量单测与打包**（Windows 11，JDK 21.0.5 以 release 17 构建，Maven 3.9.14）：`cd backend && mvn -B -ntp clean package` **BUILD SUCCESS**（最终冻结代码复跑 44.8 秒）：`ruoyi-common` 9、`ruoyi-system` 10（含新增 4 项注册/导入工号用例）、`ruoyi-demo` 25，合计 **44 个测试**通过，0 失败/错误/跳过；`ruoyi-admin/target/ruoyi-admin.jar` **87,802,409 字节**。
 - **前端检查**（Node 24.19.0 / npm 11.1.0，`npm ci` 后）：`npm run lint` 退出码 0，**0 error / 247 warning**（上限 252）；`npm run typecheck` 退出码 0，**169 条 = 基线 169**；`npm run build:prod` 成功，`dist` 295 个文件、约 5.4 MiB。
-- **静态契约与钩子**：`python e2e/run.py static -v` **5/5 通过**（版本四处一致 1.1.7、SQL 契约、权限四方对账、前端契约含新增守护、Vue SFC 87 个文件）；`python .agents/hooks/check_version_annotations.py .`、`check_doc_tables.py .` 通过；`python -B .agents/hooks/check_template.py .` **246 项检查通过**（含两阶段初始化、收尾后生成项目静态契约与残留扫描）；`git diff --check` 通过。
+- **静态契约与钩子**：`python e2e/run.py static -v` **5/5 通过**（版本四处一致 1.1.7、SQL 契约、权限四方对账、前端契约含新增守护、Vue SFC 87 个文件）；`python .agents/hooks/check_version_annotations.py .`、`check_doc_tables.py .`、`test_check_version_annotations.py`（18 项）通过；`python -B .agents/hooks/check_template.py .` **246 项通过**，`python -B .agents/hooks/check_template.py . --with-build` **253 项检查通过**（含两阶段初始化、收尾后生成项目静态契约与残留扫描，以及生成项目的真实 `mvn package`、`npm ci`/lint/typecheck/生产构建冒烟）；`git diff --check` 通过。
 - **真实服务回归**：在一次性临时目录初始化独立 MySQL 8.0.43 实例（`127.0.0.1:3308`），新建可丢弃库导入 `ry_20260417.sql` → `quartz.sql` → `mousse_v0.1.0.sql`（示例增量重复执行验证幂等，32 张表、4 名内置人员、4 个角色、15 条角色授权、7 项参数），仅在该临时库关闭验证码；用最终 `1.1.7` jar 连接该库与本机 Redis 11 号库在 `127.0.0.1:18080` 启动专用实例（调试过程中的前两轮临时实例使用过 12、13 号库，只写入本次登录令牌与配置/字典缓存键，未清空本机 Redis），`GET /captchaImage` HTTP 200。`python e2e/run.py local -v` **2/2 场景通过、63 项断言**：原生基线 44 项（含新增：编辑改成其他工号被明确拒绝且原值不变、逻辑删除的 B0050 不可复用并提示「工号已存在」、6 条正常公告+1 条关闭公告下 `unreadCount=6` 且只列最近 5 条、单条/重复标记幂等、关闭公告不写已读、批量已读后角标由 5 扣减为 1 而非清零、列表外最后一条读后为 0）；示例工单 19 项。另用临时 HTTP 脚本实测：开启自助注册后注册显式 `B0070`（首尾带空白）成功且随后自动分配为 `B0071`；昵称与工号相同的 `dupcheck` 登录后登录日志展示名只显示一次；示例工单按 `applicantName`/`handlerName` 升序均返回 200；停用 `demo_ticket_priority.urgent` 后提交返回 400「工单优先级不合法」、启用值 `medium` 仍可提交成功。测试完成后已终止本次专用后端与临时 mysqld，并删除本次创建的 `D:/tmp/mousse-review-*` 临时数据目录；未触碰本机 3306 的既有 MySQL 数据。
-- **未执行边界**：未重新做浏览器界面、五皮肤/明暗、窄窗与读屏验收；未实跑 Docker 容器（本机 Docker 守护进程不可用，仅做 Compose 配置渲染）；未执行任何真实服务器部署；未重新运行 `check_template.py --with-build` 的生成项目 Maven/npm 构建冒烟。按 `AGENTS.md` H1，本分支为待人工复核的本地修复提交，未 push、未打 tag、未创建 PR 或发布。
+- **未执行边界**：未重新做浏览器界面、五皮肤/明暗、窄窗与读屏验收；未实跑 Docker 容器（本机 Docker 守护进程不可用，仅做 Compose 配置渲染）；未执行任何真实服务器部署。用户于 2026-12-30 指示「进行版本收尾」，按 `AGENTS.md` 视为人工复核确认通过并授权按规定顺序推进；实际远端 CI、PR 合入、标签与发布记录在归档后的测试报告中追加。
 
 ## [0.2.1] - 2026-12-26
 
